@@ -5,6 +5,7 @@ import { FamilyChip } from "@/components/ui/family-chip";
 import { Price } from "@/components/ui/price";
 import { sizeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { WishlistButton } from "./wishlist-button";
 
 const TYPE_LABEL: Record<string, string> = {
   perfume: "Perfume",
@@ -48,8 +49,9 @@ export function ProductCard({ product, rank, priority = false, className }: { pr
         {product.family && (
           <FamilyChip name={product.family.name} gem={product.family.gem} onPhoto className="absolute top-3 left-3" />
         )}
+        <WishlistButton productId={product.id} name={`${brand} ${product.displayName}`} className="absolute top-3 right-3" />
         {rank !== undefined && (
-          <span className="tabular absolute top-3 right-3 flex size-7 items-center justify-center bg-ink text-meta text-on-ink">{rank}</span>
+          <span className="tabular absolute right-3 bottom-3 flex size-7 items-center justify-center bg-ink text-meta text-on-ink">{rank}</span>
         )}
         {soldOut && <span className="absolute bottom-3 left-3 bg-canvas px-2.5 py-1 text-meta">Sold out</span>}
         {!soldOut && product.stock === "low_stock" && <span className="absolute bottom-3 left-3 bg-canvas px-2.5 py-1 text-meta">Only a few left</span>}

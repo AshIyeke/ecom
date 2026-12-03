@@ -9,6 +9,7 @@ import { FamilyChip } from "@/components/ui/family-chip";
 import { Stars } from "@/components/ui/stars";
 import { Gallery } from "@/components/product/gallery";
 import { BuyBox } from "@/components/product/buy-box";
+import { WishlistButton } from "@/components/product/wishlist-button";
 import { ProductCard, ProductGrid } from "@/components/product/product-card";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { naira, shortDate } from "@/lib/format";
@@ -98,7 +99,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <Link href={`/brands/${p.brandSlug}`} className="link-quiet">{p.brandName}</Link>
             )}
           </p>
-          <h1 className="text-pdp-name mt-3">{p.displayName}</h1>
+          <div className="mt-3 flex items-start justify-between gap-4">
+            <h1 className="text-pdp-name">{p.displayName}</h1>
+            <WishlistButton productId={p.id} name={name} className="-mt-1 shrink-0" />
+          </div>
           <p className="mt-2 text-body text-soft">{[p.collection, p.concentration].filter(Boolean).join(" · ")}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {p.family && (

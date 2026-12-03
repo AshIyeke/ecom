@@ -7,6 +7,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CookieBanner } from "@/components/layout/cookie-banner";
 import { getBagCount } from "@/lib/data/bag";
+import { SavedProvider } from "@/components/product/saved-provider";
 import { createClient } from "@/lib/supabase/server";
 
 const dmSans = DM_Sans({
@@ -39,6 +40,9 @@ export const viewport: Viewport = { themeColor: "#FFFEFC" };
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const supabase = await createClient();
   const [{ data: auth }, bagCount] = await Promise.all([supabase.auth.getUser(), getBagCount().catch(() => 0)]);
+  const savedIds = auth.user
+    ? ((await supabase.from("wishlist_items").select("product_id").eq("user_id", auth.user.id)).data ?? []).map((r) => r.product_id)
+    : [];
 
   return (
     <html lang="en-NG" className={`${dmSans.variable} ${cormorant.variable}`}>
@@ -47,6 +51,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           Skip to content
         </a>
         <MotionProvider>
+          <SavedProvider ids={savedIds}>
           <div className="contents print:hidden">
             <AnnouncementBar />
             <Header bagCount={bagCount} signedIn={!!auth.user} />
@@ -58,6 +63,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <Footer />
             <CookieBanner />
           </div>
+          </SavedProvider>
         </MotionProvider>
       </body>
     </html>
