@@ -1,0 +1,51 @@
+# OUD & ORIGIN
+
+Online shop for a Lagos perfume house with two shelves in one bag: **our own perfumes** (single-origin oud, numbered by batch, e.g. "Smoked Agarwood | 07") and **designer brands** (Tom Ford, Creed, Kayali, Amouage…). This repo was the old "Opal Scents" shop and is being rebuilt on branch `refactor/oud-and-origin`.
+
+## Sources of truth
+- Developer handoff (tokens, type, components, motion, 65-page Figma map, known conflicts): https://claude.ai/artifact/7VSsTV8cemmiPbgJcSRxy8. **Designs win over data.**
+- Store plan (agreed URLs, phases, workflows, data model, admin, messages, open decisions): https://claude.ai/artifact/RvviFHC1WGtLyVfmeU5h25. Its URLs win over the handoff's suggested routes (redirects in `next.config.ts`).
+- Data files: `catalogue/` (200 designer products, 4 own perfumes + harvests, `shop-settings.json`, `sample-data.json`). Sample data only.
+- Full build plan: `C:\Users\DELL\.claude\plans\do-you-see-the-snuggly-blanket-of-1575552e-c1f3-430b-b338-4d9c5f469b79.md`.
+
+## Decisions taken
+- Keep Supabase (no Medusa). Phase 1 (launch) in full; Phase 2/3 only as schema.
+- Sign-in by **email code only** (`signInWithOtp` / `verifyOtp`), no passwords.
+- Emails: Resend + React Email. WhatsApp/SMS go through a log-only provider until one is chosen.
+- Payments: Paystack (card, bank transfer, USSD). Webhook is the only thing that marks an order paid.
+- Open decisions (return window, fees, cut-off, layering %, loyalty, provider…) are **never hard-coded**: they live in the `settings` table (seeded from `shop-settings.json`) and are read via `getSettings()`.
+
+## Stack
+Next 16 (App Router; `proxy.ts` replaces middleware) · React 19 · Tailwind v4 (`@theme` in `app/globals.css`) · Supabase (`@supabase/ssr`) · GSAP + Lenis · zod · react-hook-form · lucide-react. No Redux: Server Components read, server actions write.
+
+## Layout
+- `app/` routes. `proxy.ts` + `lib/supabase/proxy.ts`: public by default, `/account/*` needs sign-in, `/admin/*` needs staff, maintenance mode from settings.
+- `lib/supabase/`: `server.ts` (user, RLS), `public.ts` (anon, cacheable), `admin.ts` (service role: only after an explicit check), `client.ts` (browser). All typed with `types/database.ts`.
+- `lib/auth/guards.ts`: `requireUser()`, `requireStaff(roles)`. Every server action that uses `supabaseAdmin` authorises itself first.
+- `lib/data/` server-only reads (`catalogue.ts`, `settings.ts`, `bag.ts`), cached with `unstable_cache` tags `catalogue`, `settings`, `content`.
+- `lib/actions/` server actions (zod-validated). `lib/domain/` pure logic. `lib/format.ts` (`naira()` → `₦185,000`).
+- `components/ui` (Button, fields, Price, FamilyChip, Section…), `components/layout` (Header, Footer, CookieBanner…), `components/product`, `components/motion`.
+
+## Database (Supabase project `ueadpcijcoweapbxzevn`, linked; no Docker locally)
+- Migrations in `supabase/migrations/`, applied with `npx supabase db push --remote --yes`. Reads: `npx supabase db query --remote --read-only -f file.sql`. Types: `npx supabase gen types typescript --remote > types/database.ts`.
+- Money is integer **naira** (`*_ngn`); shelf prices include 7.5% VAT.
+- Order numbers `OO-#####` (new from OO-10600), returns `RT-####`. Status machine enforced in SQL by `transition_order()`: awaiting_payment → paid → packed → with_rider / ready_to_collect → delivered → return_requested → returned → refunded, plus cancelled.
+- Key RPCs (service role only): `quote_cart`, `place_order`, `mark_order_paid` (returns paid/duplicate/mismatch/late/not_found), `transition_order`, `transition_return`, `expire_unpaid_orders`, `enqueue_notification`. `search_products` is public.
+- Notifications go to `notification_outbox`; templates switched on/off in `message_templates`.
+- Staff roles owner / manager / fulfilment in `user_roles` → `app_metadata.role` (legacy `admin` = owner).
+- RLS on every table; anon cannot read `variants.cost_ngn`, orders, profiles or payments (`npx tsx scripts/check-rls.mts`).
+- Old tables kept as `legacy_*`. `supabase/backup/` holds a private snapshot of the old DB: gitignored, never commit.
+- Seed: `npx tsx scripts/seed.ts` (`--reference` skips people and orders). Ada = `cus_001`; her orders OO-10482 (₦204,200), OO-10377, OO-10291, OO-10519 must match the designs.
+
+## Design rules (handoff)
+Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero and #OudAndOrigin band only), caramel `#935C37` (eyebrows, focus ring), berry `#B4002A` (errors, sale). Square corners everywhere. DM Sans; Cormorant Garamond for the logo only. Headings Light caps. Prices SemiBold tabular. Focus: 2 px caramel ring outside. Motion is quiet and fully off under reduced motion. Custom type utilities (`text-h2`, `text-btn-lg`…) are registered with tailwind-merge in `lib/utils.ts`: add new ones there too.
+- Designer images come from the brands' CDNs and are **for development only**: do not ship without permission.
+
+## Working agreements
+- Commit after each finished, building stage (milestone or self-contained piece). Never push unless asked.
+- Before committing: `npx tsc --noEmit`, `npx eslint app components lib proxy.ts scripts`, `npm run build`.
+- Writes to the live Supabase project are authorised for this rebuild; still dry-run risky SQL in a `begin … rollback` first.
+- Never send the owner's personal details to outside services.
+
+## Build order
+M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages · M4 bag, checkout, Paystack · M5 email-code auth, account · M6 Resend emails, outbox, cron · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact · M8 admin · M9 content pages, SEO, accessibility. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.
