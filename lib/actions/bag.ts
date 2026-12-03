@@ -91,3 +91,101 @@ export async function addToBag(input: { variantId: string; qty?: number }): Prom
     return { ok: false, message: "That didn't go through. Try again." };
   }
 }
+
+// ---------------------------------------------------------------------------
+// Editing the bag. Every action re-finds the visitor's cart on the server and
+// only touches lines in it.
+// ---------------------------------------------------------------------------
+async function ownLine(lineId: string) {
+  const cartId = await findOpenCartId();
+  if (!cartId) return null;
+  const { data } = await supabaseAdmin
+    .from("cart_lines")
+    .select("id, cart_id, variant_id, bundle_id, qty")
+    .eq("id", lineId)
+    .eq("cart_id", cartId)
+    .maybeSingle();
+  return data;
+}
+
+function done() {
+  revalidatePath("/", "layout");
+}
+
+export async function updateLineQty(lineId: string, qty: number): Promise<BagResult> {
+  const parsed = z.object({ lineId: z.string().uuid(), qty: z.number().int().min(0).max(20) }).safeParse({ lineId, qty });
+  if (!parsed.success) return { ok: false, message: "Choose a quantity between 1 and 20." };
+  const line = await ownLine(lineId);
+  if (!line) return { ok: false, message: "That item is no longer in your bag." };
+  if (qty === 0) {
+    await supabaseAdmin.from("cart_lines").delete().eq("id", line.id);
+  } else {
+    if (line.variant_id && qty > line.qty) {
+      const left = await available(line.variant_id);
+      if (qty > left) return { ok: false, message: left > 0 ? `Only ${left} left.` : "Sold out." };
+    }
+    await supabaseAdmin.from("cart_lines").update({ qty }).eq("id", line.id);
+  }
+  done();
+  return { ok: true, count: await countLines(line.cart_id) };
+}
+
+export async function removeLine(lineId: string): Promise<BagResult> {
+  return updateLineQty(lineId, 0);
+}
+
+export type CodeResult = { ok: boolean; message?: string };
+
+export async function applyDiscountCode(raw: string): Promise<CodeResult> {
+  const code = raw.trim().toUpperCase().slice(0, 40);
+  if (!code) return { ok: false, message: "Enter a code." };
+  const cartId = await findOpenCartId();
+  if (!cartId) return { ok: false, message: "Your bag is empty." };
+
+  await supabaseAdmin.from("carts").update({ discount_code: code }).eq("id", cartId);
+  const { data } = await supabaseAdmin.rpc("quote_cart", { p_cart_id: cartId });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const disc = (data as any)?.discount;
+  if (!disc?.ok) {
+    await supabaseAdmin.from("carts").update({ discount_code: null }).eq("id", cartId);
+    return { ok: false, message: disc?.message ?? "That code isn't valid." };
+  }
+  done();
+  return { ok: true };
+}
+
+export async function removeDiscountCode(): Promise<CodeResult> {
+  const cartId = await findOpenCartId();
+  if (cartId) await supabaseAdmin.from("carts").update({ discount_code: null }).eq("id", cartId);
+  done();
+  return { ok: true };
+}
+
+export async function setFreeSamples(productIds: string[]): Promise<CodeResult> {
+  const parsed = z.array(z.string().uuid()).max(5).safeParse(productIds);
+  if (!parsed.success) return { ok: false, message: "Choose up to two samples." };
+  const cartId = await findOpenCartId();
+  if (!cartId) return { ok: false, message: "Your bag is empty." };
+  const { data: s } = await supabaseAdmin.from("settings").select("value").eq("key", "samples").single();
+  const max = Number((s?.value as { free_per_order?: number })?.free_per_order ?? 2);
+  await supabaseAdmin.from("carts").update({ free_samples: [...new Set(parsed.data)].slice(0, max) }).eq("id", cartId);
+  done();
+  return { ok: true };
+}
+
+const giftSchema = z.object({
+  wrap: z.boolean().default(false),
+  message: z.string().trim().max(200).optional(),
+  hide_prices: z.boolean().default(false),
+  recipient: z.object({ name: z.string().trim().max(80).optional(), phone: z.string().trim().max(20).optional() }).optional(),
+});
+
+export async function setGiftOptions(input: z.input<typeof giftSchema>): Promise<CodeResult> {
+  const parsed = giftSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  const cartId = await findOpenCartId();
+  if (!cartId) return { ok: false, message: "Your bag is empty." };
+  await supabaseAdmin.from("carts").update({ gift: parsed.data }).eq("id", cartId);
+  done();
+  return { ok: true };
+}

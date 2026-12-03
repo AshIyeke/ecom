@@ -37,6 +37,15 @@ Next 16 (App Router; `proxy.ts` replaces middleware) · React 19 · Tailwind v4 
 - Old tables kept as `legacy_*`. `supabase/backup/` holds a private snapshot of the old DB: gitignored, never commit.
 - Seed: `npx tsx scripts/seed.ts` (`--reference` skips people and orders). Ada = `cus_001`; her orders OO-10482 (₦204,200), OO-10377, OO-10291, OO-10519 must match the designs.
 
+## Checkout and payments
+- Bag: `carts` + `cart_lines`; guests get an httpOnly `oo_bag` cookie. All edits in `lib/actions/bag.ts`; prices only from `quote_cart`.
+- `placeOrder` (`lib/actions/checkout.ts`): zod-validates (`lib/domain/checkout.ts`), quietly withdraws any earlier unpaid order from the same bag (`supersede_unpaid_orders`), calls `place_order`, inserts a `payments` row, then opens Paystack (card/USSD hosted checkout, or a one-time transfer account via `/charge`).
+- Paid only via `mark_order_paid`: from the webhook (`/api/webhooks/paystack`, signature + `webhook_events` dedupe) or server-side verify on the thanks/transfer pages (`lib/payments/confirm.ts`).
+- Guest order pages need the HMAC link token (`lib/order-link.ts`); owners and staff see their orders signed in.
+- Test webhooks locally: `npx tsx scripts/simulate-paystack-webhook.mts <reference> <amount_ngn> [--id=N] [--bad-signature]` (refuses live keys).
+- Expiry: `/api/cron/expire-unpaid` on Vercel Schedules (`vercel.json`, path target + `CRON_SECRET`, every 15 min). Stock holds lapse at `expires_at` regardless.
+- Env names are in `.env.example`.
+
 ## Design rules (handoff)
 Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero and #OudAndOrigin band only), caramel `#935C37` (eyebrows, focus ring), berry `#B4002A` (errors, sale). Square corners everywhere. DM Sans; Cormorant Garamond for the logo only. Headings Light caps. Prices SemiBold tabular. Focus: 2 px caramel ring outside. Motion is quiet and fully off under reduced motion. Custom type utilities (`text-h2`, `text-btn-lg`…) are registered with tailwind-merge in `lib/utils.ts`: add new ones there too.
 - Designer images come from the brands' CDNs and are **for development only**: do not ship without permission.
@@ -48,4 +57,4 @@ Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero
 - Never send the owner's personal details to outside services.
 
 ## Build order
-M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages · M4 bag, checkout, Paystack · M5 email-code auth, account · M6 Resend emails, outbox, cron · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact · M8 admin · M9 content pages, SEO, accessibility. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.
+M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages ✓ · M4 bag, checkout, Paystack ✓ · M5 email-code auth, account · M6 Resend emails, outbox, cron · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact · M8 admin · M9 content pages, SEO, accessibility. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.
