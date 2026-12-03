@@ -10,6 +10,7 @@ import { Stars } from "@/components/ui/stars";
 import { Gallery } from "@/components/product/gallery";
 import { BuyBox } from "@/components/product/buy-box";
 import { WishlistButton } from "@/components/product/wishlist-button";
+import { ReviewForm } from "@/components/product/review-form";
 import { ProductCard, ProductGrid } from "@/components/product/product-card";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { naira, shortDate } from "@/lib/format";
@@ -238,7 +239,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <Section id="reviews">
         <SectionHeading eyebrow="Reviews" title={p.ratingCount ? `${p.ratingAvg?.toFixed(1)} from ${p.ratingCount} ${p.ratingCount === 1 ? "review" : "reviews"}` : "No reviews yet"} />
         {p.reviews.length === 0 ? (
-          <p className="text-body-lg max-w-xl text-soft">Bought this? You&rsquo;ll get an email ten days after delivery asking how it wears.</p>
+          <p className="text-body-lg max-w-xl text-soft">Be the first to say how it wears.</p>
         ) : (
           <ul className="grid gap-6 lg:grid-cols-2">
             {p.reviews.map((r) => (
@@ -268,6 +269,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             ))}
           </ul>
         )}
+        <ReviewForm productId={p.id} productName={name} />
       </Section>
 
       {similar.length > 0 && (
