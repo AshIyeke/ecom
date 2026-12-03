@@ -71,6 +71,8 @@ export async function transferStock(_: AdminFormState, form: FormData): Promise<
   if (!Number.isInteger(n) || n <= 0) return { error: "Enter a whole number of units." };
   const { data: lvl } = await supabaseAdmin.from("stock_levels").select("on_hand").eq("variant_id", variantId).eq("location_id", from).maybeSingle();
   if ((lvl?.on_hand ?? 0) < n) return { error: `Only ${lvl?.on_hand ?? 0} there.` };
+  const { data: v } = await supabaseAdmin.from("variants").select("sku").eq("id", variantId).maybeSingle();
+  if (!v) return { error: "Size not found." };
   const { data: names } = await supabaseAdmin.from("locations").select("id, name").in("id", [from, to]);
   const nm = (id: string) => names?.find((l) => l.id === id)?.name ?? id;
   const note = `Transfer ${nm(from)} → ${nm(to)}`;
@@ -79,7 +81,7 @@ export async function transferStock(_: AdminFormState, form: FormData): Promise<
     { variant_id: variantId, location_id: to, qty: n, reason: "transferred", staff_id: staff.user.id, note },
   ]);
   if (error) return { error: error.message };
-  await audit({ id: staff.user.id, role: staff.role }, "stock.transfer", "variant", variantId, { from, to, qty: n });
+  await audit({ id: staff.user.id, role: staff.role }, "stock.transfer", "variant", v.sku, { from, to, qty: n });
   revalidatePath(`/admin/inventory/${variantId}`);
   return { ok: true, message: `Moved ${n}.`, at: Date.now() };
 }
