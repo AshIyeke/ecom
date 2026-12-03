@@ -4200,6 +4200,10 @@ export type Database = {
         }
         Returns: string
       }
+      merge_guest_cart: {
+        Args: { p_guest_token: string; p_user_id: string }
+        Returns: string
+      }
       notify_staff: {
         Args: { p_dedupe?: string; p_payload: Json; p_template: string }
         Returns: undefined

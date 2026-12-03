@@ -47,13 +47,17 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           Skip to content
         </a>
         <MotionProvider>
-          <AnnouncementBar />
-          <Header bagCount={bagCount} signedIn={!!auth.user} />
+          <div className="contents print:hidden">
+            <AnnouncementBar />
+            <Header bagCount={bagCount} signedIn={!!auth.user} />
+          </div>
           <main id="main" className="flex-1">
             {children}
           </main>
-          <Footer />
-          <CookieBanner />
+          <div className="contents print:hidden">
+            <Footer />
+            <CookieBanner />
+          </div>
         </MotionProvider>
       </body>
     </html>

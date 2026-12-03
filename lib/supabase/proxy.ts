@@ -54,9 +54,8 @@ export async function updateSessionProxy(request: NextRequest) {
   const isStaff = role !== null && STAFF.has(role);
 
   const redirect = (to: string, next?: string) => {
-    const url = request.nextUrl.clone();
-    url.pathname = to;
-    url.search = next ? `?next=${encodeURIComponent(next)}` : "";
+    const url = new URL(to, request.url); // `to` may carry its own query (a `next` path)
+    if (next) url.search = `?next=${encodeURIComponent(next)}`;
     const r = NextResponse.redirect(url);
     response.cookies.getAll().forEach((c) => r.cookies.set(c));
     return r;
@@ -77,7 +76,7 @@ export async function updateSessionProxy(request: NextRequest) {
 
   if (path.startsWith("/account/sign-in") && user) {
     const next = request.nextUrl.searchParams.get("next");
-    return redirect(next && next.startsWith("/") && !next.startsWith("//") ? next : "/account");
+    return redirect(next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/account");
   }
 
   if (path.startsWith("/admin")) {

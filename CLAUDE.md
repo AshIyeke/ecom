@@ -46,6 +46,11 @@ Next 16 (App Router; `proxy.ts` replaces middleware) · React 19 · Tailwind v4 
 - Expiry: `/api/cron/expire-unpaid` on Vercel Schedules (`vercel.json`, path target + `CRON_SECRET`, every 15 min). Stock holds lapse at `expires_at` regardless.
 - Env names are in `.env.example`.
 
+## Sign-in and account
+- `/account/sign-in` → `/account/sign-in/code` (`lib/actions/auth.ts`): `signInWithOtp` then `verifyOtp`; tries and code minutes from `settings.sign_in`, counted in `otp_attempts`; email held in the httpOnly `oo_signin` cookie between steps. On success: `link_guest_orders`, then `merge_guest_cart` (guest bag joins the account bag).
+- The project issues 8-digit codes; the field takes 6 to 8. Supabase's built-in mailer refuses `@example.com` and is heavily rate-limited: real code emails come with the Resend auth hook (M6). For sample accounts in dev: `npx tsx scripts/dev-sign-in-code.mts ada@example.com` prints a working code.
+- Account pages live in `app/account/(area)` (menu layout) and `app/account/(print)` (receipt). Reads in `lib/data/account.ts` use the RLS client; writes in `lib/actions/account.ts`. Consent changes are logged to `consent_log`. Deleting an account removes the auth user; orders stay, detached.
+
 ## Design rules (handoff)
 Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero and #OudAndOrigin band only), caramel `#935C37` (eyebrows, focus ring), berry `#B4002A` (errors, sale). Square corners everywhere. DM Sans; Cormorant Garamond for the logo only. Headings Light caps. Prices SemiBold tabular. Focus: 2 px caramel ring outside. Motion is quiet and fully off under reduced motion. Custom type utilities (`text-h2`, `text-btn-lg`…) are registered with tailwind-merge in `lib/utils.ts`: add new ones there too.
 - Designer images come from the brands' CDNs and are **for development only**: do not ship without permission.
@@ -57,4 +62,4 @@ Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero
 - Never send the owner's personal details to outside services.
 
 ## Build order
-M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages ✓ · M4 bag, checkout, Paystack ✓ · M5 email-code auth, account · M6 Resend emails, outbox, cron · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact · M8 admin · M9 content pages, SEO, accessibility. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.
+M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages ✓ · M4 bag, checkout, Paystack ✓ · M5 email-code auth, account ✓ · M6 Resend emails, outbox, cron · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact · M8 admin · M9 content pages, SEO, accessibility. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.
