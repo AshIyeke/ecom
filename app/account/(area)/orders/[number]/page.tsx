@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAccountUser, getRefunds } from "@/lib/data/account";
 import { getOrderForViewer } from "@/lib/data/orders";
+import { getOpenReturnFor } from "@/lib/data/returns";
+import { returnWindow } from "@/lib/domain/returns";
 import { getSettings } from "@/lib/data/settings";
 import { orderToken } from "@/lib/order-link";
 import { DeliveryBlock, OrderLines, OrderTimeline, StatusBadge } from "@/components/order/order-parts";
@@ -31,7 +33,8 @@ export default async function OrderDetailPage({ params }: Props) {
   // Without a link token this returns only the shopper's own orders (or any, for staff).
   const [order, settings] = await Promise.all([getOrderForViewer(number), getSettings()]);
   if (!order) notFound();
-  const refunds = await getRefunds(order.id);
+  const [refunds, openReturn] = await Promise.all([getRefunds(order.id), getOpenReturnFor(order.id)]);
+  const canReturn = !openReturn && returnWindow(order, settings.returns).canReturn;
   const cancelled = order.status === "cancelled";
   const cancelledAt = [...order.events].reverse().find((e) => e.to === "cancelled")?.at;
   const everPaid = !!order.paidAt;
@@ -118,7 +121,15 @@ export default async function OrderDetailPage({ params }: Props) {
               <Button asChild variant="secondary" size="sm"><Link href={`/account/orders/${order.number}/receipt`}>Receipt</Link></Button>
             )}
             <BuyAgain number={order.number} />
+            {canReturn && (
+              <Button asChild variant="secondary" size="sm"><Link href={`/account/returns/new?order=${order.number}`}>Start a return</Link></Button>
+            )}
           </div>
+          {openReturn && (
+            <p className="text-body">
+              Return <Link href={`/account/returns/${openReturn.number}`} className="underline underline-offset-4">{openReturn.number}</Link> is {openReturn.status === "refunded" ? "refunded" : openReturn.status === "declined" ? "declined" : "in progress"}.
+            </p>
+          )}
           <p className="text-body text-soft">
             Something not right? <Link href={`/contact?order=${order.number}`} className="text-ink underline underline-offset-4">Contact us</Link> with your order number.
           </p>

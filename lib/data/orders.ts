@@ -18,6 +18,7 @@ export type OrderView = {
   lastName: string | null;
   placedAt: string;
   paidAt: string | null;
+  deliveredAt: string | null;
   expiresAt: string | null;
   deliveryMethod: string;
   deliveryWindow: string | null;
@@ -54,7 +55,7 @@ async function load(number: string): Promise<(OrderView & { userId: string | nul
   const { data: o } = await supabaseAdmin
     .from("orders")
     .select(
-      `id, number, status, email, phone, first_name, last_name, placed_at, paid_at, expires_at, delivery_method, delivery_window, delivery_date,
+      `id, number, status, email, phone, first_name, last_name, placed_at, paid_at, delivered_at, expires_at, delivery_method, delivery_window, delivery_date,
        address, gift, payment_method, payment_reference, subtotal_ngn, discount_ngn, discount_code, delivery_fee_ngn, gift_wrap_ngn, total_ngn,
        vat_included_ngn, cancel_reason, user_id,
        order_lines ( id, parent_line_id, name, product_slug, size_ml, qty, unit_price_ngn, line_total_ngn, is_free_sample ),
@@ -78,6 +79,7 @@ async function load(number: string): Promise<(OrderView & { userId: string | nul
     lastName: o.last_name,
     placedAt: o.placed_at,
     paidAt: o.paid_at,
+    deliveredAt: o.delivered_at,
     expiresAt: o.expires_at,
     deliveryMethod: o.delivery_method,
     deliveryWindow: o.delivery_window,

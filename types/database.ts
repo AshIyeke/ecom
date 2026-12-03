@@ -4238,6 +4238,53 @@ export type Database = {
         Args: { p_cart_id: string; p_delivery_method?: string }
         Returns: Json
       }
+      request_return: {
+        Args: {
+          p_condition: string
+          p_detail: string
+          p_kind: string
+          p_lines: Json
+          p_method: string
+          p_order_id: string
+          p_reason: string
+          p_refund_to: Database["public"]["Enums"]["refund_destination"]
+          p_user_id: string
+        }
+        Returns: {
+          approved_at: string | null
+          condition: string
+          decision_note: string | null
+          declined_at: string | null
+          drop_off_by: string | null
+          email: string | null
+          handled_by: string | null
+          id: string
+          kind: string
+          method: string
+          method_fee_ngn: number
+          number: string
+          order_id: string
+          outcome: string | null
+          pickup_at: string | null
+          reason: string
+          reason_detail: string | null
+          received_at: string | null
+          received_check: Json | null
+          refund_ngn: number | null
+          refund_to: Database["public"]["Enums"]["refund_destination"]
+          refunded_at: string | null
+          requested_at: string
+          status: Database["public"]["Enums"]["return_status"]
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "returns"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       return_transition_allowed: {
         Args: {
           p_from: Database["public"]["Enums"]["return_status"]

@@ -8,6 +8,7 @@ import { signOut } from "@/lib/actions/auth";
 export const ACCOUNT_LINKS = [
   { href: "/account", label: "Overview" },
   { href: "/account/orders", label: "Orders" },
+  { href: "/account/returns", label: "Returns" },
   { href: "/account/wishlist", label: "Wishlist" },
   { href: "/account/alerts", label: "Alerts" },
   { href: "/account/addresses", label: "Addresses" },

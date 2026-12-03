@@ -558,7 +558,11 @@ async function seedOrders() {
       return h ? at(o.placed, h[1]) : null;
     };
     const paidAt = timeOf("paid") ?? (["awaiting_payment", "cancelled"].includes(o.status) && !o.refund ? null : o.placed);
-    const deliveredAt = o.delivered ? (o.delivered.length > 10 ? o.delivered : `${o.delivered}T16:00:00+01:00`) : null;
+    // Explicit date first, then the history's "delivered" step, then a day after placing for orders past delivery.
+    const wasDelivered = ["delivered", "return_requested", "returned", "refunded"].includes(o.status);
+    const deliveredAt = o.delivered
+      ? (o.delivered.length > 10 ? o.delivered : `${o.delivered}T16:00:00+01:00`)
+      : timeOf("delivered") ?? (wasDelivered ? new Date(new Date(o.placed).getTime() + 86_400_000).toISOString() : null);
 
     const row = {
       number: o.number,
