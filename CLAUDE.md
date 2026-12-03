@@ -71,6 +71,7 @@ Next 16 (App Router; `proxy.ts` replaces middleware) · React 19 · Tailwind v4 
 - Roles and menu in `lib/admin/nav.ts` (owner all; manager no settings/staff/activity; fulfilment orders, fulfilment, returns, inventory). Pages call `getStaff()` / `requirePageRole()` (`lib/admin/session.ts`, 404 for the wrong role); actions call `requireStaff()` and `audit()` (`lib/admin/audit.ts` → `audit_log`).
 - Reads in `lib/admin/data/*` use `supabaseAdmin` after the role check; writes in `lib/actions/admin/*`.
 - Order moves go through `transition_order` (buttons from `staffMoves()` in `lib/domain/order-status.ts`, which mirrors the SQL). Handing to a rider needs the rider's name and phone. Cancelling a paid order refunds it at once (`issueRefund()` in `lib/admin/refund.ts`: Paystack, store credit code, or recorded manual); if Paystack refuses, the order stays cancelled and can be refunded from its page.
+- Returns: `/admin/returns` (tabs To decide / On the way back / To refund / Closed). Approve or decline (reason required), receive with a sealed check and per item back on the shelf (a `returned` stock movement; a set restocks its part lines) or write off, then refund (owner/manager) or close without one. All through `transition_return`, which moves the order and sends the emails.
 - Pick lists print from `/admin/orders/pick-list?ids=…` and stamp `pick_list_printed_at`. Sign in as staff in dev with `scripts/dev-sign-in-code.mts owner@example.com` (or manager@, packing@).
 
 ## Design rules (handoff)
