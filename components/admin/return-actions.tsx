@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/admin/action-form";
 import { useActionState, useState } from "react";
 import { decideReturn, receiveReturn, refundReturn } from "@/lib/actions/admin/returns";
 import { FormMessage } from "@/components/admin/order-actions";
@@ -11,7 +12,7 @@ export function DecideReturn({ returnId }: { returnId: string }) {
   const [state, action, pending] = useActionState(decideReturn, {});
   const [decline, setDecline] = useState(false);
   return (
-    <form action={action}>
+    <ActionForm action={action}>
       <input type="hidden" name="returnId" value={returnId} />
       <input type="hidden" name="decision" value={decline ? "declined" : "approved"} />
       <Label htmlFor="decision-note">{decline ? "Why is it declined? (the shopper sees this)" : "Note to the shopper (optional)"}</Label>
@@ -30,14 +31,14 @@ export function DecideReturn({ returnId }: { returnId: string }) {
         )}
       </div>
       <FormMessage state={state} />
-    </form>
+    </ActionForm>
   );
 }
 
 export function ReceiveReturn({ returnId, lines }: { returnId: string; lines: { id: string; label: string }[] }) {
   const [state, action, pending] = useActionState(receiveReturn, {});
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <ActionForm action={action} className="flex flex-col gap-5">
       <input type="hidden" name="returnId" value={returnId} />
       <fieldset>
         <legend className="mb-2 text-meta">Was the cellophane still sealed?</legend>
@@ -60,7 +61,7 @@ export function ReceiveReturn({ returnId, lines }: { returnId: string; lines: { 
         <Textarea id="receive-note" name="note" rows={2} maxLength={500} />
       </div>
       <div><Button size="sm" disabled={pending}>Mark received</Button><FormMessage state={state} /></div>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -70,7 +71,7 @@ export function RefundReturn({ returnId, suggested, refundTo }: { returnId: stri
   const [state, action, pending] = useActionState(refundReturn, {});
   const [close, setClose] = useState(false);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <ActionForm action={action} className="flex flex-col gap-4">
       <input type="hidden" name="returnId" value={returnId} />
       <input type="hidden" name="close" value={close ? "yes" : "no"} />
       {close ? (
@@ -108,6 +109,6 @@ export function RefundReturn({ returnId, suggested, refundTo }: { returnId: stri
         )}
       </div>
       <FormMessage state={state} />
-    </form>
+    </ActionForm>
   );
 }

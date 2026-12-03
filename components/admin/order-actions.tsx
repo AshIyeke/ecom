@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/admin/action-form";
 import { useActionState, useState } from "react";
 import { moveOrder, refundCancelledOrder, resendMessage, saveDelivery, saveStaffNote, type AdminFormState } from "@/lib/actions/admin/orders";
 import type { StaffMove } from "@/lib/domain/order-status";
@@ -31,16 +32,16 @@ export function OrderMoves({ orderId, moves, canCancel, wasPaid }: { orderId: st
               {m.label}
             </Button>
           ) : (
-            <form key={m.to} action={action}>
+            <ActionForm key={m.to} action={action}>
               <input type="hidden" name="orderId" value={orderId} />
               <input type="hidden" name="to" value={m.to} />
               <Button size="sm" variant={m.tone === "primary" ? "primary" : "secondary"} disabled={pending}>{m.label}</Button>
-            </form>
+            </ActionForm>
           ),
         )}
       </div>
       {open && (
-        <form action={action} className="mt-4 border border-line p-4">
+        <ActionForm action={action} className="mt-4 border border-line p-4">
           <input type="hidden" name="orderId" value={orderId} />
           <input type="hidden" name="to" value={open.to} />
           <Label htmlFor="move-note">{open.to === "cancelled" ? "Why is it cancelled? (the shopper sees this)" : "What happened?"}</Label>
@@ -59,7 +60,7 @@ export function OrderMoves({ orderId, moves, canCancel, wasPaid }: { orderId: st
             <Button size="sm" variant="primary" disabled={pending}>{open.label}</Button>
             <Button size="sm" variant="ghost" type="button" onClick={() => setOpen(null)}>Keep as is</Button>
           </div>
-        </form>
+        </ActionForm>
       )}
       <FormMessage state={state} />
     </div>
@@ -69,7 +70,7 @@ export function OrderMoves({ orderId, moves, canCancel, wasPaid }: { orderId: st
 export function RefundCancelled({ orderId }: { orderId: string }) {
   const [state, action, pending] = useActionState(refundCancelledOrder, {});
   return (
-    <form action={action} className="flex flex-wrap items-end gap-3">
+    <ActionForm action={action} className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="orderId" value={orderId} />
       <div className="min-w-60 flex-1">
         <Label htmlFor="refund-how-c">Refund the order</Label>
@@ -81,34 +82,34 @@ export function RefundCancelled({ orderId }: { orderId: string }) {
       </div>
       <Button size="sm" disabled={pending}>Refund</Button>
       <div className="basis-full"><FormMessage state={state} /></div>
-    </form>
+    </ActionForm>
   );
 }
 
 export function DeliveryForm({ orderId, initial }: { orderId: string; initial: { courier?: string | null; riderFirstName?: string | null; riderPhone?: string | null; trackingUrl?: string | null } }) {
   const [state, action, pending] = useActionState(saveDelivery, {});
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
+    <ActionForm action={action} className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="orderId" value={orderId} />
       <div><Label htmlFor="courier">Courier</Label><Input id="courier" name="courier" defaultValue={initial.courier ?? ""} placeholder="Own rider, GIG, Kwik…" className="h-11" /></div>
       <div><Label htmlFor="tracking">Tracking link</Label><Input id="tracking" name="trackingUrl" type="url" defaultValue={initial.trackingUrl ?? ""} placeholder="https://" className="h-11" /></div>
       <div><Label htmlFor="rider">Rider&rsquo;s first name</Label><Input id="rider" name="riderFirstName" defaultValue={initial.riderFirstName ?? ""} className="h-11" /></div>
       <div><Label htmlFor="rider-phone">Rider&rsquo;s phone</Label><Input id="rider-phone" name="riderPhone" type="tel" defaultValue={initial.riderPhone ?? ""} placeholder="+234" className="h-11" /></div>
       <div className="sm:col-span-2"><Button size="sm" variant="secondary" disabled={pending}>Save delivery</Button><FormMessage state={state} /></div>
-    </form>
+    </ActionForm>
   );
 }
 
 export function StaffNoteForm({ orderId, initial }: { orderId: string; initial: string | null }) {
   const [state, action, pending] = useActionState(saveStaffNote, {});
   return (
-    <form action={action}>
+    <ActionForm action={action}>
       <input type="hidden" name="orderId" value={orderId} />
       <Label htmlFor="staff-note" className="sr-only">Staff note</Label>
       <Textarea id="staff-note" name="note" rows={3} defaultValue={initial ?? ""} maxLength={2000} placeholder="Only staff see this." />
       <Button size="sm" variant="secondary" className="mt-3" disabled={pending}>Save note</Button>
       <FormMessage state={state} />
-    </form>
+    </ActionForm>
   );
 }
 
@@ -116,7 +117,7 @@ export function ResendForm({ orderId, options }: { orderId: string; options: { v
   const [state, action, pending] = useActionState(resendMessage, {});
   if (!options.length) return <p className="text-body text-soft">Nothing to send again at this step.</p>;
   return (
-    <form action={action} className="flex flex-wrap items-end gap-3">
+    <ActionForm action={action} className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="orderId" value={orderId} />
       <div className="min-w-48 flex-1">
         <Label htmlFor="template">Send again</Label>
@@ -124,6 +125,6 @@ export function ResendForm({ orderId, options }: { orderId: string; options: { v
       </div>
       <Button size="sm" variant="secondary" disabled={pending}>Send</Button>
       <div className="basis-full"><FormMessage state={state} /></div>
-    </form>
+    </ActionForm>
   );
 }

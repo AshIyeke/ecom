@@ -10,7 +10,8 @@ import { issueRefund, type RefundHow } from "@/lib/admin/refund";
 import { staffMoves, type OrderStatus } from "@/lib/domain/order-status";
 import { processOutbox } from "@/lib/notify/send";
 
-export type AdminFormState = { ok?: boolean; error?: string; message?: string };
+/** `at` marks a success, so entry forms (stock movements) can clear themselves for the next one. */
+export type AdminFormState = { ok?: boolean; error?: string; message?: string; at?: number };
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
