@@ -1,0 +1,2804 @@
+{
+  "meta": {
+    "generated": "2026-12-03",
+    "note": "Made-up people and orders for testing. Emails use example.com, phones keep the last 4 digits only, addresses are street and district only. Ada (cus_001) and orders OO-10482, OO-10377, OO-10291, OO-10519 match the Figma designs."
+  },
+  "customers": [
+    {
+      "id": "cus_001",
+      "first_name": "Ada",
+      "last_name": "Okeke",
+      "email": "ada@example.com",
+      "phone_last4": "0471",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Admiralty Way",
+          "district": "Lekki Phase 1",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        },
+        {
+          "label": "Work",
+          "street": "Adeola Odeku Street",
+          "district": "Victoria Island",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": false
+        }
+      ],
+      "consent": {
+        "email_offers": true,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-08-14",
+      "loyalty_points": 340,
+      "scent_profile": {
+        "who": "For me",
+        "families": [
+          "Oud & Smoky",
+          "Warm & Spicy"
+        ],
+        "when": "Evenings out",
+        "strength": "Noticed in a room",
+        "budget": "₦150k to ₦220k",
+        "avoid_notes": [
+          "rose"
+        ]
+      },
+      "wishlist": [
+        "cambodi-rain-11",
+        "amber-meridian-03",
+        "leather-atlas-02",
+        "kayali--vanilla-28--body-mist"
+      ],
+      "alerts": [
+        {
+          "product": "cambodi-rain-11",
+          "channel": "email",
+          "created": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "cus_002",
+      "first_name": "Tobi",
+      "last_name": "Adeyemi",
+      "email": "tobi.adeyemi@example.com",
+      "phone_last4": "8935",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Awolowo Road",
+          "district": "Ikoyi",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": true,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-9-08",
+      "loyalty_points": 340
+    },
+    {
+      "id": "cus_003",
+      "first_name": "Chiamaka",
+      "last_name": "Eze",
+      "email": "chiamaka.eze@example.com",
+      "phone_last4": "0434",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Ademola Adetokunbo Crescent",
+          "district": "Wuse 2",
+          "state": "FCT",
+          "country": "Nigeria",
+          "zone": "nationwide",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": true,
+        "order_updates_sms": false,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-11-08",
+      "loyalty_points": 120
+    },
+    {
+      "id": "cus_004",
+      "first_name": "Kunle",
+      "last_name": "Balogun",
+      "email": "kunle.balogun@example.com",
+      "phone_last4": "4557",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Ademola Adetokunbo Crescent",
+          "district": "Wuse 2",
+          "state": "FCT",
+          "country": "Nigeria",
+          "zone": "nationwide",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": false
+      },
+      "created": "2026-11-11",
+      "loyalty_points": 50
+    },
+    {
+      "id": "cus_005",
+      "first_name": "Zainab",
+      "last_name": "Bello",
+      "email": "zainab.bello@example.com",
+      "phone_last4": "3527",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Bourdillon Road",
+          "district": "Ikoyi",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-8-12",
+      "loyalty_points": 50
+    },
+    {
+      "id": "cus_006",
+      "first_name": "Emeka",
+      "last_name": "Nwosu",
+      "email": "emeka.nwosu@example.com",
+      "phone_last4": "4333",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Ademola Adetokunbo Crescent",
+          "district": "Wuse 2",
+          "state": "FCT",
+          "country": "Nigeria",
+          "zone": "nationwide",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": false,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-11-03",
+      "loyalty_points": 340
+    },
+    {
+      "id": "cus_007",
+      "first_name": "Funke",
+      "last_name": "Okafor",
+      "email": "funke.okafor@example.com",
+      "phone_last4": "5925",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Herbert Macaulay Way",
+          "district": "Yaba",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": true,
+        "order_updates_sms": false,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-9-25",
+      "loyalty_points": 50
+    },
+    {
+      "id": "cus_008",
+      "first_name": "Ibrahim",
+      "last_name": "Lawal",
+      "email": "ibrahim.lawal@example.com",
+      "phone_last4": "3814",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Adeola Odeku Street",
+          "district": "Victoria Island",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-10-06",
+      "loyalty_points": 50
+    },
+    {
+      "id": "cus_009",
+      "first_name": "Ngozi",
+      "last_name": "Obi",
+      "email": "ngozi.obi@example.com",
+      "phone_last4": "3432",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Adetokunbo Ademola Street",
+          "district": "Victoria Island",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": false,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-8-20",
+      "loyalty_points": 560
+    },
+    {
+      "id": "cus_010",
+      "first_name": "Seyi",
+      "last_name": "Ogunleye",
+      "email": "seyi.ogunleye@example.com",
+      "phone_last4": "8751",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Bourdillon Road",
+          "district": "Ikoyi",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-9-22",
+      "loyalty_points": 50
+    },
+    {
+      "id": "cus_011",
+      "first_name": "Halima",
+      "last_name": "Abubakar",
+      "email": "halima.abubakar@example.com",
+      "phone_last4": "0916",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Ogunlana Drive",
+          "district": "Surulere",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": true,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-10-03",
+      "loyalty_points": 0
+    },
+    {
+      "id": "cus_012",
+      "first_name": "Dayo",
+      "last_name": "Adebayo",
+      "email": "dayo.adebayo@example.com",
+      "phone_last4": "9292",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Awolowo Road",
+          "district": "Ikoyi",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-11-21",
+      "loyalty_points": 120
+    },
+    {
+      "id": "cus_013",
+      "first_name": "Amaka",
+      "last_name": "Uzor",
+      "email": "amaka.uzor@example.com",
+      "phone_last4": "4339",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Bourdillon Road",
+          "district": "Ikoyi",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": true,
+        "order_updates_sms": false,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-11-19",
+      "loyalty_points": 120
+    },
+    {
+      "id": "cus_014",
+      "first_name": "Uche",
+      "last_name": "Nnadi",
+      "email": "uche.nnadi@example.com",
+      "phone_last4": "3593",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Adetokunbo Ademola Street",
+          "district": "Victoria Island",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-8-04",
+      "loyalty_points": 0
+    },
+    {
+      "id": "cus_015",
+      "first_name": "Bisi",
+      "last_name": "Afolabi",
+      "email": "bisi.afolabi@example.com",
+      "phone_last4": "2621",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Peter Odili Road",
+          "district": "Trans Amadi",
+          "state": "Rivers",
+          "country": "Nigeria",
+          "zone": "nationwide",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-11-20",
+      "loyalty_points": 120
+    },
+    {
+      "id": "cus_016",
+      "first_name": "Musa",
+      "last_name": "Garba",
+      "email": "musa.garba@example.com",
+      "phone_last4": "4119",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Aminu Kano Crescent",
+          "district": "Wuse 2",
+          "state": "FCT",
+          "country": "Nigeria",
+          "zone": "nationwide",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": false,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-8-22",
+      "loyalty_points": 340
+    },
+    {
+      "id": "cus_017",
+      "first_name": "Ifeoma",
+      "last_name": "Onyeka",
+      "email": "ifeoma.onyeka@example.com",
+      "phone_last4": "4371",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Brixton Road",
+          "district": "Brixton",
+          "state": "London",
+          "country": "United Kingdom",
+          "zone": "worldwide",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-9-15",
+      "loyalty_points": 0
+    },
+    {
+      "id": "cus_018",
+      "first_name": "Femi",
+      "last_name": "Ajayi",
+      "email": "femi.ajayi@example.com",
+      "phone_last4": "4315",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Ring Road",
+          "district": "Bodija",
+          "state": "Oyo",
+          "country": "Nigeria",
+          "zone": "nationwide",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": false,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-8-21",
+      "loyalty_points": 50
+    },
+    {
+      "id": "cus_019",
+      "first_name": "Aisha",
+      "last_name": "Sani",
+      "email": "aisha.sani@example.com",
+      "phone_last4": "8317",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Ogunlana Drive",
+          "district": "Surulere",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-8-20",
+      "loyalty_points": 50
+    },
+    {
+      "id": "cus_020",
+      "first_name": "Chidi",
+      "last_name": "Ibe",
+      "email": "chidi.ibe@example.com",
+      "phone_last4": "0319",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Epe Road",
+          "district": "Epe",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "next-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": true,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": false
+      },
+      "created": "2026-10-08",
+      "loyalty_points": 0
+    },
+    {
+      "id": "cus_021",
+      "first_name": "Yetunde",
+      "last_name": "Olatunji",
+      "email": "yetunde.olatunji@example.com",
+      "phone_last4": "9295",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Allen Avenue",
+          "district": "Ikeja",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "same-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-8-25",
+      "loyalty_points": 340
+    },
+    {
+      "id": "cus_022",
+      "first_name": "Obinna",
+      "last_name": "Chukwu",
+      "email": "obinna.chukwu@example.com",
+      "phone_last4": "2060",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Brixton Road",
+          "district": "Brixton",
+          "state": "London",
+          "country": "United Kingdom",
+          "zone": "worldwide",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": true,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-10-17",
+      "loyalty_points": 340
+    },
+    {
+      "id": "cus_023",
+      "first_name": "Kemi",
+      "last_name": "Bakare",
+      "email": "kemi.bakare@example.com",
+      "phone_last4": "3470",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Lekki-Epe Expressway",
+          "district": "Ajah",
+          "state": "Lagos",
+          "country": "Nigeria",
+          "zone": "next-day",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": false,
+        "order_updates_sms": false,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-10-13",
+      "loyalty_points": 560
+    },
+    {
+      "id": "cus_024",
+      "first_name": "Tunde",
+      "last_name": "Hassan",
+      "email": "tunde.hassan@example.com",
+      "phone_last4": "6118",
+      "addresses": [
+        {
+          "label": "Home",
+          "street": "Peter Odili Road",
+          "district": "Trans Amadi",
+          "state": "Rivers",
+          "country": "Nigeria",
+          "zone": "nationwide",
+          "default": true
+        }
+      ],
+      "consent": {
+        "email_offers": true,
+        "order_updates_sms": true,
+        "order_updates_whatsapp": true
+      },
+      "created": "2026-9-03",
+      "loyalty_points": 50
+    }
+  ],
+  "orders": [
+    {
+      "number": "OO-10291",
+      "customer_id": "cus_001",
+      "placed": "2026-10-02T10:12:00+01:00",
+      "status": "return_requested",
+      "lines": [
+        {
+          "product_id": "leather-atlas-02",
+          "name": "Leather Atlas | 02",
+          "sku": "OO-LEATHER-ATLAS-02-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 168000,
+          "qty": 1,
+          "line_total_ngn": 168000
+        }
+      ],
+      "subtotal_ngn": 168000,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 171500,
+      "vat_included_ngn": 11965,
+      "payment_method": "card",
+      "free_samples": [],
+      "delivered": "2026-10-03T13:25:00+01:00",
+      "return_id": "RT-2041",
+      "note": "designs show a return on this order; 3 Oct is outside a 14-day window (open question)"
+    },
+    {
+      "number": "OO-10301",
+      "customer_id": "cus_009",
+      "placed": "2026-09-02T10:32:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "amouage--opus-xiv-royal-tobacco",
+          "name": "Amouage Opus XIV Royal Tobacco",
+          "sku": "AMOUAG-OPUS-XIV-ROYAL-TOBACCO-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 434500,
+          "qty": 1,
+          "line_total_ngn": 434500
+        }
+      ],
+      "subtotal_ngn": 434500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 438000,
+      "vat_included_ngn": 30558,
+      "payment_method": "card",
+      "free_samples": [
+        "cambodi-rain-11",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10307",
+      "customer_id": "cus_019",
+      "placed": "2026-11-07T10:42:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "tom-ford--rose-prick--body-mist",
+          "name": "Tom Ford Rose Prick",
+          "sku": "TOM-FO-ROSE-PRICK-118ML",
+          "size_ml": 118,
+          "unit_price_ngn": 143000,
+          "qty": 1,
+          "line_total_ngn": 143000
+        },
+        {
+          "product_id": "tom-ford--soleil-blanc--body-mist",
+          "name": "Tom Ford Soleil Blanc",
+          "sku": "TOM-FO-SOLEIL-BLANC-118ML",
+          "size_ml": 118,
+          "unit_price_ngn": 110000,
+          "qty": 1,
+          "line_total_ngn": 110000
+        },
+        {
+          "product_id": "parfums-de-marly--kalan",
+          "name": "Parfums de Marly Kalan",
+          "sku": "PARFUM-KALAN-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 344500,
+          "qty": 1,
+          "line_total_ngn": 344500
+        }
+      ],
+      "subtotal_ngn": 597500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 601000,
+      "vat_included_ngn": 41930,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "leather-atlas-02",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10311",
+      "customer_id": "cus_003",
+      "placed": "2026-11-26T12:12:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "tom-ford--noir-extreme",
+          "name": "Tom Ford Noir Extreme",
+          "sku": "TOM-FO-NOIR-EXTREME-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 264000,
+          "qty": 1,
+          "line_total_ngn": 264000
+        },
+        {
+          "product_id": "tom-ford--myrrhe-mystere",
+          "name": "Tom Ford Myrrhe Mystère",
+          "sku": "TOM-FO-MYRRHE-MYSTERE-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 330000,
+          "qty": 1,
+          "line_total_ngn": 330000
+        },
+        {
+          "product_id": "byredo--gypsy-water",
+          "name": "Byredo Gypsy Water",
+          "sku": "BYREDO-GYPSY-WATER-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 335500,
+          "qty": 1,
+          "line_total_ngn": 335500
+        }
+      ],
+      "subtotal_ngn": 929500,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 936000,
+      "vat_included_ngn": 65302,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "cambodi-rain-11",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10315",
+      "customer_id": "cus_007",
+      "placed": "2026-12-02T12:10:00+01:00",
+      "status": "paid",
+      "lines": [
+        {
+          "product_id": "kayali--vanilla-28--body-mist",
+          "name": "Kayali Vanilla | 28",
+          "sku": "KAYALI-VANILLA-28-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 38000,
+          "qty": 1,
+          "line_total_ngn": 38000
+        },
+        {
+          "product_id": "amouage--purpose",
+          "name": "Amouage Purpose",
+          "sku": "AMOUAG-PURPOSE-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 434500,
+          "qty": 1,
+          "line_total_ngn": 434500
+        }
+      ],
+      "subtotal_ngn": 472500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 476000,
+      "vat_included_ngn": 33209,
+      "payment_method": "ussd",
+      "free_samples": [
+        "leather-atlas-02",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10319",
+      "customer_id": "cus_014",
+      "placed": "2026-11-26T13:27:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "kayali--vanilla-candy-rock-sugar-42",
+          "name": "Kayali Vanilla Candy Rock Sugar | 42",
+          "sku": "KAYALI-VANILLA-CANDY-ROCK-SUGAR-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 126000,
+          "qty": 1,
+          "line_total_ngn": 126000
+        }
+      ],
+      "subtotal_ngn": 126000,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 129500,
+      "vat_included_ngn": 9035,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "leather-atlas-02",
+        "smoked-agarwood-07"
+      ]
+    },
+    {
+      "number": "OO-10321",
+      "customer_id": "cus_003",
+      "placed": "2026-09-02T16:32:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "xerjoff--alexandria-ii",
+          "name": "Xerjoff Alexandria II",
+          "sku": "XERJOF-ALEXANDRIA-II-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 647500,
+          "qty": 1,
+          "line_total_ngn": 647500
+        },
+        {
+          "product_id": "tom-ford--black-orchid--body-mist",
+          "name": "Tom Ford Black Orchid",
+          "sku": "TOM-FO-BLACK-ORCHID-118ML",
+          "size_ml": 118,
+          "unit_price_ngn": 71500,
+          "qty": 1,
+          "line_total_ngn": 71500
+        }
+      ],
+      "subtotal_ngn": 719000,
+      "discount_ngn": 5000,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 720500,
+      "vat_included_ngn": 50267,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "cambodi-rain-11",
+        "smoked-agarwood-07"
+      ]
+    },
+    {
+      "number": "OO-10326",
+      "customer_id": "cus_007",
+      "placed": "2026-09-19T18:38:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "amouage--opus-xiii-silver-oud",
+          "name": "Amouage Opus XIII Silver Oud",
+          "sku": "AMOUAG-OPUS-XIII-SILVER-OUD-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 605000,
+          "qty": 1,
+          "line_total_ngn": 605000
+        },
+        {
+          "product_id": "tom-ford--oud-wood-parfum",
+          "name": "Tom Ford Oud Wood Parfum",
+          "sku": "TOM-FO-OUD-WOOD-PARFUM-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 442000,
+          "qty": 1,
+          "line_total_ngn": 442000
+        }
+      ],
+      "subtotal_ngn": 1047000,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 1050500,
+      "vat_included_ngn": 73291,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10327",
+      "customer_id": "cus_020",
+      "placed": "2026-10-09T11:42:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "kayali--oudgasm-vanilla-oud-36--hair-mist",
+          "name": "Kayali Oudgasm Vanilla Oud | 36",
+          "sku": "KAYALI-OUDGASM-VANILLA-OUD-36-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 66500,
+          "qty": 1,
+          "line_total_ngn": 66500
+        }
+      ],
+      "subtotal_ngn": 66500,
+      "discount_ngn": 0,
+      "delivery_method": "pickup",
+      "delivery_fee_ngn": 0,
+      "total_ngn": 66500,
+      "vat_included_ngn": 4640,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "amber-meridian-03",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10330",
+      "customer_id": "cus_001",
+      "placed": "2026-09-18T17:16:00+01:00",
+      "status": "refunded",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--godolphin",
+          "name": "Parfums de Marly Godolphin",
+          "sku": "PARFUM-GODOLPHIN-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 344500,
+          "qty": 1,
+          "line_total_ngn": 344500
+        }
+      ],
+      "subtotal_ngn": 344500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 348000,
+      "vat_included_ngn": 24279,
+      "payment_method": "card",
+      "free_samples": [
+        "cambodi-rain-11",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10331",
+      "customer_id": "cus_001",
+      "placed": "2026-12-02T17:19:00+01:00",
+      "status": "paid",
+      "lines": [
+        {
+          "product_id": "creed--wind-flowers",
+          "name": "Creed Wind Flowers",
+          "sku": "CREED-WIND-FLOWERS-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 478500,
+          "qty": 1,
+          "line_total_ngn": 478500
+        }
+      ],
+      "subtotal_ngn": 478500,
+      "discount_ngn": 10000,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 472000,
+      "vat_included_ngn": 32930,
+      "payment_method": "ussd",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10334",
+      "customer_id": "cus_005",
+      "placed": "2026-11-07T19:54:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "kayali--dapper-daddy-saffron-oud",
+          "name": "Kayali Dapper Daddy Saffron Oud",
+          "sku": "KAYALI-DAPPER-DADDY-SAFFRON-OUD-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 142000,
+          "qty": 1,
+          "line_total_ngn": 142000
+        }
+      ],
+      "subtotal_ngn": 142000,
+      "discount_ngn": 10000,
+      "delivery_method": "pickup",
+      "delivery_fee_ngn": 0,
+      "total_ngn": 132000,
+      "vat_included_ngn": 9209,
+      "payment_method": "card",
+      "free_samples": [
+        "amber-meridian-03",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10338",
+      "customer_id": "cus_003",
+      "placed": "2026-09-01T11:40:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "tom-ford--grey-vetiver",
+          "name": "Tom Ford Grey Vetiver",
+          "sku": "TOM-FO-GREY-VETIVER-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 264000,
+          "qty": 1,
+          "line_total_ngn": 264000
+        }
+      ],
+      "subtotal_ngn": 264000,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 270500,
+      "vat_included_ngn": 18872,
+      "payment_method": "card",
+      "free_samples": [
+        "amber-meridian-03",
+        "smoked-agarwood-07"
+      ]
+    },
+    {
+      "number": "OO-10344",
+      "customer_id": "cus_024",
+      "placed": "2026-10-18T14:37:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "tom-ford--noir-extreme--body-mist",
+          "name": "Tom Ford Noir Extreme",
+          "sku": "TOM-FO-NOIR-EXTREME-118ML",
+          "size_ml": 118,
+          "unit_price_ngn": 71500,
+          "qty": 1,
+          "line_total_ngn": 71500
+        },
+        {
+          "product_id": "amber-meridian-03",
+          "name": "Amber Meridian | 03",
+          "sku": "OO-AMBER-MERIDIAN-03-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 165000,
+          "qty": 1,
+          "line_total_ngn": 165000
+        }
+      ],
+      "subtotal_ngn": 236500,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 243000,
+      "vat_included_ngn": 16953,
+      "payment_method": "card",
+      "free_samples": [
+        "cambodi-rain-11",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10346",
+      "customer_id": "cus_013",
+      "placed": "2026-11-25T15:39:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "initio--oud-for-happiness",
+          "name": "Initio Oud For Happiness",
+          "sku": "INITIO-OUD-FOR-HAPPINESS-90ML",
+          "size_ml": 90,
+          "unit_price_ngn": 478500,
+          "qty": 1,
+          "line_total_ngn": 478500
+        }
+      ],
+      "subtotal_ngn": 478500,
+      "discount_ngn": 5000,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 477000,
+      "vat_included_ngn": 33279,
+      "payment_method": "card",
+      "free_samples": [
+        "cambodi-rain-11",
+        "smoked-agarwood-07"
+      ]
+    },
+    {
+      "number": "OO-10348",
+      "customer_id": "cus_001",
+      "placed": "2026-10-09T20:06:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "amouage--epic-woman",
+          "name": "Amouage Epic Woman",
+          "sku": "AMOUAG-EPIC-WOMAN-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 434500,
+          "qty": 1,
+          "line_total_ngn": 434500
+        },
+        {
+          "product_id": "initio--cant-get-enough",
+          "name": "Initio Can't Get Enough",
+          "sku": "INITIO-CANT-GET-ENOUGH-90ML",
+          "size_ml": 90,
+          "unit_price_ngn": 462000,
+          "qty": 1,
+          "line_total_ngn": 462000
+        }
+      ],
+      "subtotal_ngn": 896500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 900000,
+      "vat_included_ngn": 62791,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "leather-atlas-02",
+        "smoked-agarwood-07"
+      ]
+    },
+    {
+      "number": "OO-10352",
+      "customer_id": "cus_016",
+      "placed": "2026-09-22T15:21:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "kayali--freedom-musk-matcha-45",
+          "name": "Kayali Freedom Musk Matcha | 45",
+          "sku": "KAYALI-FREEDOM-MUSK-MATCHA-45-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 126000,
+          "qty": 1,
+          "line_total_ngn": 126000
+        }
+      ],
+      "subtotal_ngn": 126000,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 132500,
+      "vat_included_ngn": 9244,
+      "payment_method": "card",
+      "free_samples": [
+        "amber-meridian-03",
+        "smoked-agarwood-07"
+      ]
+    },
+    {
+      "number": "OO-10355",
+      "customer_id": "cus_018",
+      "placed": "2026-09-09T18:16:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "tom-ford--rose-prick",
+          "name": "Tom Ford Rose Prick",
+          "sku": "TOM-FO-ROSE-PRICK-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 445500,
+          "qty": 1,
+          "line_total_ngn": 445500
+        },
+        {
+          "product_id": "tom-ford--bitter-peach--body-mist",
+          "name": "Tom Ford Bitter Peach",
+          "sku": "TOM-FO-BITTER-PEACH-118ML",
+          "size_ml": 118,
+          "unit_price_ngn": 143000,
+          "qty": 1,
+          "line_total_ngn": 143000
+        }
+      ],
+      "subtotal_ngn": 588500,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 595000,
+      "vat_included_ngn": 41512,
+      "payment_method": "card",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10360",
+      "customer_id": "cus_012",
+      "placed": "2026-11-02T15:00:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--percival",
+          "name": "Parfums de Marly Percival",
+          "sku": "PARFUM-PERCIVAL-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 344500,
+          "qty": 1,
+          "line_total_ngn": 344500
+        },
+        {
+          "product_id": "byredo--rose-of-no-mans-land",
+          "name": "Byredo Rose of No Man's Land",
+          "sku": "BYREDO-ROSE-OF-NO-MANS-LAND-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 335500,
+          "qty": 1,
+          "line_total_ngn": 335500
+        }
+      ],
+      "subtotal_ngn": 680000,
+      "discount_ngn": 10000,
+      "delivery_method": "next-day",
+      "delivery_fee_ngn": 2500,
+      "total_ngn": 672500,
+      "vat_included_ngn": 46919,
+      "payment_method": "card",
+      "free_samples": [
+        "cambodi-rain-11",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10364",
+      "customer_id": "cus_023",
+      "placed": "2026-12-02T15:20:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "kayali--invite-only-amber-23",
+          "name": "Kayali Invite Only Amber | 23",
+          "sku": "KAYALI-INVITE-ONLY-AMBER-23-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 126000,
+          "qty": 1,
+          "line_total_ngn": 126000
+        },
+        {
+          "product_id": "tom-ford--ombre-leather-parfum",
+          "name": "Tom Ford Ombré Leather Parfum",
+          "sku": "TOM-FO-OMBRE-LEATHER-PARFUM-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 225500,
+          "qty": 1,
+          "line_total_ngn": 225500
+        }
+      ],
+      "subtotal_ngn": 351500,
+      "discount_ngn": 10000,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 345000,
+      "vat_included_ngn": 24070,
+      "payment_method": "card",
+      "free_samples": [
+        "leather-atlas-02",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10367",
+      "customer_id": "cus_008",
+      "placed": "2026-11-18T13:18:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "kayali--vanilla-candy-rock-sugar-42",
+          "name": "Kayali Vanilla Candy Rock Sugar | 42",
+          "sku": "KAYALI-VANILLA-CANDY-ROCK-SUGAR-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 126000,
+          "qty": 1,
+          "line_total_ngn": 126000
+        },
+        {
+          "product_id": "tom-ford--rose-prick",
+          "name": "Tom Ford Rose Prick",
+          "sku": "TOM-FO-ROSE-PRICK-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 445500,
+          "qty": 1,
+          "line_total_ngn": 445500
+        },
+        {
+          "product_id": "xerjoff--erba-pura",
+          "name": "Xerjoff Erba Pura",
+          "sku": "XERJOF-ERBA-PURA-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 291000,
+          "qty": 1,
+          "line_total_ngn": 291000
+        }
+      ],
+      "subtotal_ngn": 862500,
+      "discount_ngn": 0,
+      "delivery_method": "next-day",
+      "delivery_fee_ngn": 2500,
+      "total_ngn": 865000,
+      "vat_included_ngn": 60349,
+      "payment_method": "card",
+      "free_samples": [
+        "cambodi-rain-11",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10372",
+      "customer_id": "cus_012",
+      "placed": "2026-11-26T11:42:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--delina-exclusif",
+          "name": "Parfums de Marly Delina Exclusif",
+          "sku": "PARFUM-DELINA-EXCLUSIF-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 362500,
+          "qty": 1,
+          "line_total_ngn": 362500
+        },
+        {
+          "product_id": "tom-ford--oud-wood-parfum",
+          "name": "Tom Ford Oud Wood Parfum",
+          "sku": "TOM-FO-OUD-WOOD-PARFUM-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 442000,
+          "qty": 1,
+          "line_total_ngn": 442000
+        }
+      ],
+      "subtotal_ngn": 804500,
+      "discount_ngn": 10000,
+      "delivery_method": "next-day",
+      "delivery_fee_ngn": 2500,
+      "total_ngn": 797000,
+      "vat_included_ngn": 55605,
+      "payment_method": "ussd",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10377",
+      "customer_id": "cus_001",
+      "placed": "2026-11-14T16:05:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "discovery:house-set",
+          "name": "The house set (6 x 2 ml)",
+          "sku": "DISC-HOUSE",
+          "size_ml": 2,
+          "unit_price_ngn": 45000,
+          "qty": 1,
+          "line_total_ngn": 45000
+        }
+      ],
+      "subtotal_ngn": 45000,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 48500,
+      "vat_included_ngn": 3384,
+      "payment_method": "card",
+      "free_samples": []
+    },
+    {
+      "number": "OO-10378",
+      "customer_id": "cus_021",
+      "placed": "2026-10-26T11:01:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "xerjoff--golden-dallah",
+          "name": "Xerjoff Golden Dallah",
+          "sku": "XERJOF-GOLDEN-DALLAH-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 297000,
+          "qty": 1,
+          "line_total_ngn": 297000
+        }
+      ],
+      "subtotal_ngn": 297000,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 300500,
+      "vat_included_ngn": 20965,
+      "payment_method": "card",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10382",
+      "customer_id": "cus_004",
+      "placed": "2026-11-16T12:09:00+01:00",
+      "status": "cancelled",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--athenais",
+          "name": "Parfums de Marly Athénaïs",
+          "sku": "PARFUM-ATHENAIS-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 338500,
+          "qty": 1,
+          "line_total_ngn": 338500
+        },
+        {
+          "product_id": "tom-ford--fucking-fabulous",
+          "name": "Tom Ford Fucking Fabulous",
+          "sku": "TOM-FO-FUCKING-FABULOUS-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 445500,
+          "qty": 1,
+          "line_total_ngn": 445500
+        }
+      ],
+      "subtotal_ngn": 784000,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 790500,
+      "vat_included_ngn": 55151,
+      "payment_method": "card",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10386",
+      "customer_id": "cus_024",
+      "placed": "2026-12-02T19:33:00+01:00",
+      "status": "awaiting_payment",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--greenley",
+          "name": "Parfums de Marly Greenley",
+          "sku": "PARFUM-GREENLEY-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 338500,
+          "qty": 1,
+          "line_total_ngn": 338500
+        },
+        {
+          "product_id": "amouage--jubilation-xxv-man",
+          "name": "Amouage Jubilation XXV Man",
+          "sku": "AMOUAG-JUBILATION-XXV-MAN-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 434500,
+          "qty": 1,
+          "line_total_ngn": 434500
+        }
+      ],
+      "subtotal_ngn": 773000,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 779500,
+      "vat_included_ngn": 54384,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "amber-meridian-03",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10391",
+      "customer_id": "cus_018",
+      "placed": "2026-11-09T19:17:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "tom-ford--fucking-fabulous--body-mist",
+          "name": "Tom Ford Fucking Fabulous",
+          "sku": "TOM-FO-FUCKING-FABULOUS-118ML",
+          "size_ml": 118,
+          "unit_price_ngn": 143000,
+          "qty": 1,
+          "line_total_ngn": 143000
+        },
+        {
+          "product_id": "parfums-de-marly--delina-la-rosee",
+          "name": "Parfums de Marly Delina La Rosée",
+          "sku": "PARFUM-DELINA-LA-ROSEE-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 326500,
+          "qty": 1,
+          "line_total_ngn": 326500
+        }
+      ],
+      "subtotal_ngn": 469500,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 476000,
+      "vat_included_ngn": 33209,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "leather-atlas-02",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10393",
+      "customer_id": "cus_004",
+      "placed": "2026-12-01T11:14:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "kayali--eden-sparkling-lychee-39",
+          "name": "Kayali Eden Sparkling Lychee | 39",
+          "sku": "KAYALI-EDEN-SPARKLING-LYCHEE-39-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 126000,
+          "qty": 1,
+          "line_total_ngn": 126000
+        },
+        {
+          "product_id": "initio--wild-rush",
+          "name": "Initio Wild Rush",
+          "sku": "INITIO-WILD-RUSH-90ML",
+          "size_ml": 90,
+          "unit_price_ngn": 462000,
+          "qty": 1,
+          "line_total_ngn": 462000
+        },
+        {
+          "product_id": "kayali--dapper-daddy-saffron-oud",
+          "name": "Kayali Dapper Daddy Saffron Oud",
+          "sku": "KAYALI-DAPPER-DADDY-SAFFRON-OUD-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 142000,
+          "qty": 1,
+          "line_total_ngn": 142000
+        }
+      ],
+      "subtotal_ngn": 730000,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 736500,
+      "vat_included_ngn": 51384,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "leather-atlas-02",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10395",
+      "customer_id": "cus_004",
+      "placed": "2026-12-02T15:57:00+01:00",
+      "status": "awaiting_payment",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--althair-exclusif",
+          "name": "Parfums de Marly Althaïr Exclusif",
+          "sku": "PARFUM-ALTHAIR-EXCLUSIF-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 386000,
+          "qty": 1,
+          "line_total_ngn": 386000
+        },
+        {
+          "product_id": "kayali--maui-in-a-bottle-sweet-banana-37",
+          "name": "Kayali Maui in a Bottle Sweet Banana | 37",
+          "sku": "KAYALI-MAUI-IN-A-BOTTLE-SWEET-B-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 126000,
+          "qty": 1,
+          "line_total_ngn": 126000
+        }
+      ],
+      "subtotal_ngn": 512000,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 518500,
+      "vat_included_ngn": 36174,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10399",
+      "customer_id": "cus_013",
+      "placed": "2026-12-03T16:01:00+01:00",
+      "status": "awaiting_payment",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--carios",
+          "name": "Parfums de Marly Carios",
+          "sku": "PARFUM-CARIOS-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 534500,
+          "qty": 1,
+          "line_total_ngn": 534500
+        },
+        {
+          "product_id": "tom-ford--bitter-peach--body-mist",
+          "name": "Tom Ford Bitter Peach",
+          "sku": "TOM-FO-BITTER-PEACH-118ML",
+          "size_ml": 118,
+          "unit_price_ngn": 143000,
+          "qty": 1,
+          "line_total_ngn": 143000
+        }
+      ],
+      "subtotal_ngn": 677500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 681000,
+      "vat_included_ngn": 47512,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "leather-atlas-02",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10405",
+      "customer_id": "cus_014",
+      "placed": "2026-12-02T19:27:00+01:00",
+      "status": "awaiting_payment",
+      "lines": [
+        {
+          "product_id": "creed--aventus-for-her",
+          "name": "Creed Aventus for Her",
+          "sku": "CREED-AVENTUS-FOR-HER-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 544500,
+          "qty": 1,
+          "line_total_ngn": 544500
+        },
+        {
+          "product_id": "tom-ford--costa-azzurra",
+          "name": "Tom Ford Costa Azzurra",
+          "sku": "TOM-FO-COSTA-AZZURRA-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 264000,
+          "qty": 1,
+          "line_total_ngn": 264000
+        }
+      ],
+      "subtotal_ngn": 808500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 812000,
+      "vat_included_ngn": 56651,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "cambodi-rain-11",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10407",
+      "customer_id": "cus_014",
+      "placed": "2026-11-09T13:53:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--galloway",
+          "name": "Parfums de Marly Galloway",
+          "sku": "PARFUM-GALLOWAY-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 344500,
+          "qty": 1,
+          "line_total_ngn": 344500
+        }
+      ],
+      "subtotal_ngn": 344500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 348000,
+      "vat_included_ngn": 24279,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10408",
+      "customer_id": "cus_003",
+      "placed": "2026-09-08T09:39:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "initio--rehab",
+          "name": "Initio Rehab",
+          "sku": "INITIO-REHAB-90ML",
+          "size_ml": 90,
+          "unit_price_ngn": 473000,
+          "qty": 1,
+          "line_total_ngn": 473000
+        }
+      ],
+      "subtotal_ngn": 473000,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 479500,
+      "vat_included_ngn": 33453,
+      "payment_method": "card",
+      "free_samples": [
+        "cambodi-rain-11",
+        "smoked-agarwood-07"
+      ]
+    },
+    {
+      "number": "OO-10410",
+      "customer_id": "cus_005",
+      "placed": "2026-12-01T13:06:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "tom-ford--tuscan-leather",
+          "name": "Tom Ford Tuscan Leather",
+          "sku": "TOM-FO-TUSCAN-LEATHER-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 330000,
+          "qty": 1,
+          "line_total_ngn": 330000
+        },
+        {
+          "product_id": "kayali--oudgasm-rose-oud-16--hair-mist",
+          "name": "Kayali Oudgasm Rose Oud | 16",
+          "sku": "KAYALI-OUDGASM-ROSE-OUD-16-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 66500,
+          "qty": 1,
+          "line_total_ngn": 66500
+        }
+      ],
+      "subtotal_ngn": 396500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 400000,
+      "vat_included_ngn": 27907,
+      "payment_method": "card",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10415",
+      "customer_id": "cus_014",
+      "placed": "2026-11-28T18:51:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "initio--narcotic-delight",
+          "name": "Initio Narcotic Delight",
+          "sku": "INITIO-NARCOTIC-DELIGHT-90ML",
+          "size_ml": 90,
+          "unit_price_ngn": 462000,
+          "qty": 1,
+          "line_total_ngn": 462000
+        },
+        {
+          "product_id": "amouage--purpose",
+          "name": "Amouage Purpose",
+          "sku": "AMOUAG-PURPOSE-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 434500,
+          "qty": 1,
+          "line_total_ngn": 434500
+        },
+        {
+          "product_id": "tom-ford--white-suede--body-mist",
+          "name": "Tom Ford White Suede",
+          "sku": "TOM-FO-WHITE-SUEDE-118ML",
+          "size_ml": 118,
+          "unit_price_ngn": 110000,
+          "qty": 1,
+          "line_total_ngn": 110000
+        }
+      ],
+      "subtotal_ngn": 1006500,
+      "discount_ngn": 10000,
+      "delivery_method": "next-day",
+      "delivery_fee_ngn": 2500,
+      "total_ngn": 999000,
+      "vat_included_ngn": 69698,
+      "payment_method": "card",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10416",
+      "customer_id": "cus_015",
+      "placed": "2026-11-27T10:27:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "kayali--the-wedding-silk-santal-36",
+          "name": "Kayali The Wedding Silk Santal | 36",
+          "sku": "KAYALI-THE-WEDDING-SILK-SANTAL--50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 126000,
+          "qty": 1,
+          "line_total_ngn": 126000
+        },
+        {
+          "product_id": "amouage--opus-xiii-silver-oud",
+          "name": "Amouage Opus XIII Silver Oud",
+          "sku": "AMOUAG-OPUS-XIII-SILVER-OUD-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 605000,
+          "qty": 1,
+          "line_total_ngn": 605000
+        },
+        {
+          "product_id": "parfums-de-marly--pegasus-exclusif",
+          "name": "Parfums de Marly Pegasus Exclusif",
+          "sku": "PARFUM-PEGASUS-EXCLUSIF-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 386000,
+          "qty": 1,
+          "line_total_ngn": 386000
+        }
+      ],
+      "subtotal_ngn": 1117000,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 1123500,
+      "vat_included_ngn": 78384,
+      "payment_method": "card",
+      "free_samples": [
+        "amber-meridian-03",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10420",
+      "customer_id": "cus_015",
+      "placed": "2026-12-03T20:37:00+01:00",
+      "status": "with_rider",
+      "lines": [
+        {
+          "product_id": "xerjoff--accento",
+          "name": "Xerjoff Accento",
+          "sku": "XERJOF-ACCENTO-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 332500,
+          "qty": 1,
+          "line_total_ngn": 332500
+        }
+      ],
+      "subtotal_ngn": 332500,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 339000,
+      "vat_included_ngn": 23651,
+      "payment_method": "card",
+      "free_samples": [
+        "amber-meridian-03",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10422",
+      "customer_id": "cus_004",
+      "placed": "2026-12-02T09:31:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--eragon",
+          "name": "Parfums de Marly Eragon",
+          "sku": "PARFUM-ERAGON-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 534500,
+          "qty": 1,
+          "line_total_ngn": 534500
+        }
+      ],
+      "subtotal_ngn": 534500,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 541000,
+      "vat_included_ngn": 37744,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "amber-meridian-03",
+        "smoked-agarwood-07"
+      ]
+    },
+    {
+      "number": "OO-10426",
+      "customer_id": "cus_010",
+      "placed": "2026-09-17T10:15:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "tom-ford--ebene-fume--body-mist",
+          "name": "Tom Ford Ébène Fumé",
+          "sku": "TOM-FO-EBENE-FUME-118ML",
+          "size_ml": 118,
+          "unit_price_ngn": 110000,
+          "qty": 1,
+          "line_total_ngn": 110000
+        }
+      ],
+      "subtotal_ngn": 110000,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 113500,
+      "vat_included_ngn": 7919,
+      "payment_method": "ussd",
+      "free_samples": [
+        "leather-atlas-02",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10431",
+      "customer_id": "cus_024",
+      "placed": "2026-12-03T15:44:00+01:00",
+      "status": "packed",
+      "lines": [
+        {
+          "product_id": "tom-ford--myrrhe-mystere",
+          "name": "Tom Ford Myrrhe Mystère",
+          "sku": "TOM-FO-MYRRHE-MYSTERE-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 330000,
+          "qty": 1,
+          "line_total_ngn": 330000
+        },
+        {
+          "product_id": "tom-ford--velvet-orchid",
+          "name": "Tom Ford Velvet Orchid",
+          "sku": "TOM-FO-VELVET-ORCHID-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 264000,
+          "qty": 1,
+          "line_total_ngn": 264000
+        }
+      ],
+      "subtotal_ngn": 594000,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 600500,
+      "vat_included_ngn": 41895,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "cambodi-rain-11",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10437",
+      "customer_id": "cus_017",
+      "placed": "2026-11-12T16:17:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--valaya-exclusif",
+          "name": "Parfums de Marly Valaya Exclusif",
+          "sku": "PARFUM-VALAYA-EXCLUSIF-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 362500,
+          "qty": 1,
+          "line_total_ngn": 362500
+        },
+        {
+          "product_id": "kayali--oudgasm-milky-musk-oud-30",
+          "name": "Kayali Oudgasm Milky Musk Oud | 30",
+          "sku": "KAYALI-OUDGASM-MILKY-MUSK-OUD-3-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 165000,
+          "qty": 1,
+          "line_total_ngn": 165000
+        }
+      ],
+      "subtotal_ngn": 527500,
+      "discount_ngn": 10000,
+      "delivery_method": "worldwide",
+      "delivery_fee_ngn": 38000,
+      "total_ngn": 555500,
+      "vat_included_ngn": 38756,
+      "payment_method": "ussd",
+      "free_samples": [
+        "amber-meridian-03",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10439",
+      "customer_id": "cus_008",
+      "placed": "2026-12-03T20:37:00+01:00",
+      "status": "awaiting_payment",
+      "lines": [
+        {
+          "product_id": "xerjoff--erba-gold",
+          "name": "Xerjoff Erba Gold",
+          "sku": "XERJOF-ERBA-GOLD-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 368500,
+          "qty": 1,
+          "line_total_ngn": 368500
+        }
+      ],
+      "subtotal_ngn": 368500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 372000,
+      "vat_included_ngn": 25953,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "amber-meridian-03",
+        "smoked-agarwood-07"
+      ]
+    },
+    {
+      "number": "OO-10441",
+      "customer_id": "cus_013",
+      "placed": "2026-12-02T13:44:00+01:00",
+      "status": "awaiting_payment",
+      "lines": [
+        {
+          "product_id": "leather-atlas-02",
+          "name": "Leather Atlas | 02",
+          "sku": "OO-LEATHER-ATLAS-02-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 168000,
+          "qty": 1,
+          "line_total_ngn": 168000
+        }
+      ],
+      "subtotal_ngn": 168000,
+      "discount_ngn": 5000,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 166500,
+      "vat_included_ngn": 11616,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "cambodi-rain-11",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10445",
+      "customer_id": "cus_002",
+      "placed": "2026-09-09T10:52:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--layton",
+          "name": "Parfums de Marly Layton",
+          "sku": "PARFUM-LAYTON-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 295000,
+          "qty": 1,
+          "line_total_ngn": 295000
+        },
+        {
+          "product_id": "parfums-de-marly--delina",
+          "name": "Parfums de Marly Delina",
+          "sku": "PARFUM-DELINA-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 338500,
+          "qty": 1,
+          "line_total_ngn": 338500
+        }
+      ],
+      "subtotal_ngn": 633500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 637000,
+      "vat_included_ngn": 44442,
+      "payment_method": "card",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10449",
+      "customer_id": "cus_022",
+      "placed": "2026-09-08T17:48:00+01:00",
+      "status": "cancelled",
+      "lines": [
+        {
+          "product_id": "amouage--love-tuberose",
+          "name": "Amouage Love Tuberose",
+          "sku": "AMOUAG-LOVE-TUBEROSE-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 434500,
+          "qty": 1,
+          "line_total_ngn": 434500
+        },
+        {
+          "product_id": "creed--silver-mountain-water",
+          "name": "Creed Silver Mountain Water",
+          "sku": "CREED-SILVER-MOUNTAIN-WATER-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 478500,
+          "qty": 1,
+          "line_total_ngn": 478500
+        },
+        {
+          "product_id": "creed--silver-mountain-water",
+          "name": "Creed Silver Mountain Water",
+          "sku": "CREED-SILVER-MOUNTAIN-WATER-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 478500,
+          "qty": 1,
+          "line_total_ngn": 478500
+        }
+      ],
+      "subtotal_ngn": 1391500,
+      "discount_ngn": 0,
+      "delivery_method": "worldwide",
+      "delivery_fee_ngn": 38000,
+      "total_ngn": 1429500,
+      "vat_included_ngn": 99733,
+      "payment_method": "card",
+      "free_samples": [
+        "leather-atlas-02",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10454",
+      "customer_id": "cus_009",
+      "placed": "2026-11-19T09:39:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--eragon",
+          "name": "Parfums de Marly Eragon",
+          "sku": "PARFUM-ERAGON-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 534500,
+          "qty": 1,
+          "line_total_ngn": 534500
+        },
+        {
+          "product_id": "parfums-de-marly--delina-exclusif",
+          "name": "Parfums de Marly Delina Exclusif",
+          "sku": "PARFUM-DELINA-EXCLUSIF-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 362500,
+          "qty": 1,
+          "line_total_ngn": 362500
+        }
+      ],
+      "subtotal_ngn": 897000,
+      "discount_ngn": 5000,
+      "delivery_method": "pickup",
+      "delivery_fee_ngn": 0,
+      "total_ngn": 892000,
+      "vat_included_ngn": 62233,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10460",
+      "customer_id": "cus_023",
+      "placed": "2026-09-06T15:28:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "kayali--deja-vu-white-flower-57--body-mist",
+          "name": "Kayali Déjà Vu White Flower | 57",
+          "sku": "KAYALI-DEJA-VU-WHITE-FLOWER-57-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 55500,
+          "qty": 1,
+          "line_total_ngn": 55500
+        }
+      ],
+      "subtotal_ngn": 55500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 59000,
+      "vat_included_ngn": 4116,
+      "payment_method": "ussd",
+      "free_samples": [
+        "leather-atlas-02",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10461",
+      "customer_id": "cus_024",
+      "placed": "2026-12-02T10:34:00+01:00",
+      "status": "paid",
+      "lines": [
+        {
+          "product_id": "tom-ford--tuscan-leather",
+          "name": "Tom Ford Tuscan Leather",
+          "sku": "TOM-FO-TUSCAN-LEATHER-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 330000,
+          "qty": 1,
+          "line_total_ngn": 330000
+        }
+      ],
+      "subtotal_ngn": 330000,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 336500,
+      "vat_included_ngn": 23477,
+      "payment_method": "card",
+      "free_samples": [
+        "cambodi-rain-11",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10463",
+      "customer_id": "cus_001",
+      "placed": "2026-12-02T10:29:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "amouage--material",
+          "name": "Amouage Material",
+          "sku": "AMOUAG-MATERIAL-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 434500,
+          "qty": 1,
+          "line_total_ngn": 434500
+        }
+      ],
+      "subtotal_ngn": 434500,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 438000,
+      "vat_included_ngn": 30558,
+      "payment_method": "card",
+      "free_samples": [
+        "amber-meridian-03",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10467",
+      "customer_id": "cus_001",
+      "placed": "2026-11-24T18:16:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--oriana",
+          "name": "Parfums de Marly Oriana",
+          "sku": "PARFUM-ORIANA-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 338500,
+          "qty": 1,
+          "line_total_ngn": 338500
+        },
+        {
+          "product_id": "parfums-de-marly--delina",
+          "name": "Parfums de Marly Delina",
+          "sku": "PARFUM-DELINA-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 338500,
+          "qty": 1,
+          "line_total_ngn": 338500
+        }
+      ],
+      "subtotal_ngn": 677000,
+      "discount_ngn": 0,
+      "delivery_method": "pickup",
+      "delivery_fee_ngn": 0,
+      "total_ngn": 677000,
+      "vat_included_ngn": 47233,
+      "payment_method": "card",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10469",
+      "customer_id": "cus_001",
+      "placed": "2026-12-02T11:37:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "kayali--capri-in-a-bottle-lemon-sugar-14",
+          "name": "Kayali Capri in a Bottle Lemon Sugar | 14",
+          "sku": "KAYALI-CAPRI-IN-A-BOTTLE-LEMON--50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 126000,
+          "qty": 1,
+          "line_total_ngn": 126000
+        },
+        {
+          "product_id": "tom-ford--soleil-blanc--body-mist",
+          "name": "Tom Ford Soleil Blanc",
+          "sku": "TOM-FO-SOLEIL-BLANC-118ML",
+          "size_ml": 118,
+          "unit_price_ngn": 110000,
+          "qty": 1,
+          "line_total_ngn": 110000
+        },
+        {
+          "product_id": "amouage--interlude-53-man",
+          "name": "Amouage Interlude 53 Man",
+          "sku": "AMOUAG-INTERLUDE-53-MAN-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 605000,
+          "qty": 1,
+          "line_total_ngn": 605000
+        }
+      ],
+      "subtotal_ngn": 841000,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 844500,
+      "vat_included_ngn": 58919,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "leather-atlas-02",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10473",
+      "customer_id": "cus_001",
+      "placed": "2026-09-28T14:26:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--althair-exclusif",
+          "name": "Parfums de Marly Althaïr Exclusif",
+          "sku": "PARFUM-ALTHAIR-EXCLUSIF-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 386000,
+          "qty": 1,
+          "line_total_ngn": 386000
+        }
+      ],
+      "subtotal_ngn": 386000,
+      "discount_ngn": 0,
+      "delivery_method": "next-day",
+      "delivery_fee_ngn": 2500,
+      "total_ngn": 388500,
+      "vat_included_ngn": 27105,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "leather-atlas-02",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10479",
+      "customer_id": "cus_001",
+      "placed": "2026-11-11T15:55:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--galloway",
+          "name": "Parfums de Marly Galloway",
+          "sku": "PARFUM-GALLOWAY-125ML",
+          "size_ml": 125,
+          "unit_price_ngn": 344500,
+          "qty": 1,
+          "line_total_ngn": 344500
+        }
+      ],
+      "subtotal_ngn": 344500,
+      "discount_ngn": 0,
+      "delivery_method": "pickup",
+      "delivery_fee_ngn": 0,
+      "total_ngn": 344500,
+      "vat_included_ngn": 24035,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10482",
+      "customer_id": "cus_001",
+      "placed": "2026-12-01T12:40:00+01:00",
+      "status": "with_rider",
+      "lines": [
+        {
+          "product_id": "set:vanilla-smoked",
+          "name": "Kayali Vanilla | 28 + Smoked Agarwood | 07 (set, 10% off)",
+          "sku": "SET-VANILLA-SMOKED",
+          "size_ml": null,
+          "unit_price_ngn": 200700,
+          "qty": 1,
+          "line_total_ngn": 200700
+        }
+      ],
+      "subtotal_ngn": 200700,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 204200,
+      "vat_included_ngn": 14247,
+      "payment_method": "card",
+      "free_samples": [
+        "cambodi-rain-11",
+        "amber-meridian-03"
+      ],
+      "delivery_window": "today 5 pm to 9 pm",
+      "rider_first_name": "Tunde",
+      "history": [
+        [
+          "paid",
+          "12:41"
+        ],
+        [
+          "packed",
+          "13:55"
+        ],
+        [
+          "with_rider",
+          "15:20"
+        ]
+      ],
+      "note": "matches the Figma order confirmation, tracking and account pages (total ₦204,200)"
+    },
+    {
+      "number": "OO-10484",
+      "customer_id": "cus_003",
+      "placed": "2026-11-25T12:17:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--safanad",
+          "name": "Parfums de Marly Safanad",
+          "sku": "PARFUM-SAFANAD-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 338500,
+          "qty": 1,
+          "line_total_ngn": 338500
+        }
+      ],
+      "subtotal_ngn": 338500,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 345000,
+      "vat_included_ngn": 24070,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "cambodi-rain-11",
+        "leather-atlas-02"
+      ]
+    },
+    {
+      "number": "OO-10488",
+      "customer_id": "cus_001",
+      "placed": "2026-10-10T09:35:00+01:00",
+      "status": "refunded",
+      "lines": [
+        {
+          "product_id": "amouage--gold-woman",
+          "name": "Amouage Gold Woman",
+          "sku": "AMOUAG-GOLD-WOMAN-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 434500,
+          "qty": 1,
+          "line_total_ngn": 434500
+        }
+      ],
+      "subtotal_ngn": 434500,
+      "discount_ngn": 5000,
+      "delivery_method": "next-day",
+      "delivery_fee_ngn": 2500,
+      "total_ngn": 432000,
+      "vat_included_ngn": 30140,
+      "payment_method": "card",
+      "free_samples": [
+        "leather-atlas-02",
+        "smoked-agarwood-07"
+      ]
+    },
+    {
+      "number": "OO-10490",
+      "customer_id": "cus_001",
+      "placed": "2026-11-17T13:26:00+01:00",
+      "status": "delivered",
+      "lines": [
+        {
+          "product_id": "byredo--super-cedar",
+          "name": "Byredo Super Cedar",
+          "sku": "BYREDO-SUPER-CEDAR-100ML",
+          "size_ml": 100,
+          "unit_price_ngn": 335500,
+          "qty": 1,
+          "line_total_ngn": 335500
+        },
+        {
+          "product_id": "tom-ford--myrrhe-mystere",
+          "name": "Tom Ford Myrrhe Mystère",
+          "sku": "TOM-FO-MYRRHE-MYSTERE-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 330000,
+          "qty": 1,
+          "line_total_ngn": 330000
+        }
+      ],
+      "subtotal_ngn": 665500,
+      "discount_ngn": 10000,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 659000,
+      "vat_included_ngn": 45977,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "leather-atlas-02",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10492",
+      "customer_id": "cus_006",
+      "placed": "2026-12-03T17:17:00+01:00",
+      "status": "with_rider",
+      "lines": [
+        {
+          "product_id": "initio--musk-therapy",
+          "name": "Initio Musk Therapy",
+          "sku": "INITIO-MUSK-THERAPY-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 330000,
+          "qty": 1,
+          "line_total_ngn": 330000
+        },
+        {
+          "product_id": "tom-ford--bitter-peach",
+          "name": "Tom Ford Bitter Peach",
+          "sku": "TOM-FO-BITTER-PEACH-30ML",
+          "size_ml": 30,
+          "unit_price_ngn": 291500,
+          "qty": 1,
+          "line_total_ngn": 291500
+        }
+      ],
+      "subtotal_ngn": 621500,
+      "discount_ngn": 0,
+      "delivery_method": "nationwide",
+      "delivery_fee_ngn": 6500,
+      "total_ngn": 628000,
+      "vat_included_ngn": 43814,
+      "payment_method": "card",
+      "free_samples": [
+        "smoked-agarwood-07",
+        "cambodi-rain-11"
+      ]
+    },
+    {
+      "number": "OO-10498",
+      "customer_id": "cus_020",
+      "placed": "2026-12-03T14:55:00+01:00",
+      "status": "awaiting_payment",
+      "lines": [
+        {
+          "product_id": "parfums-de-marly--delina-la-rosee",
+          "name": "Parfums de Marly Delina La Rosée",
+          "sku": "PARFUM-DELINA-LA-ROSEE-75ML",
+          "size_ml": 75,
+          "unit_price_ngn": 326500,
+          "qty": 1,
+          "line_total_ngn": 326500
+        }
+      ],
+      "subtotal_ngn": 326500,
+      "discount_ngn": 0,
+      "delivery_method": "next-day",
+      "delivery_fee_ngn": 2500,
+      "total_ngn": 329000,
+      "vat_included_ngn": 22953,
+      "payment_method": "bank_transfer",
+      "free_samples": [
+        "cambodi-rain-11",
+        "amber-meridian-03"
+      ]
+    },
+    {
+      "number": "OO-10519",
+      "customer_id": "cus_001",
+      "placed": "2026-11-28T09:40:00+01:00",
+      "status": "cancelled",
+      "lines": [
+        {
+          "product_id": "cambodi-rain-11",
+          "name": "Cambodi Rain | 11",
+          "sku": "OO-CAMBODI-RAIN-11-50ML",
+          "size_ml": 50,
+          "unit_price_ngn": 210000,
+          "qty": 1,
+          "line_total_ngn": 210000
+        }
+      ],
+      "subtotal_ngn": 210000,
+      "discount_ngn": 0,
+      "delivery_method": "same-day",
+      "delivery_fee_ngn": 3500,
+      "total_ngn": 213500,
+      "vat_included_ngn": 14895,
+      "payment_method": "card",
+      "free_samples": [],
+      "refund": {
+        "to": "card",
+        "working_days": 5
+      }
+    }
+  ],
+  "returns": [
+    {
+      "id": "RT-2041",
+      "order": "OO-10291",
+      "customer_id": "cus_001",
+      "lines": [
+        "OO-LEATHER-ATLAS-02-50ML"
+      ],
+      "condition": "unopened",
+      "reason": "Changed my mind",
+      "method": "atelier",
+      "refund_to": "card",
+      "status": "approved",
+      "steps": [
+        "requested",
+        "approved",
+        "checked",
+        "refunded"
+      ],
+      "requested": "2026-12-03T09:14:00+01:00",
+      "approved": "2026-12-03T11:02:00+01:00",
+      "drop_off_by": "2026-12-10",
+      "refund_ngn": 168000
+    }
+  ],
+  "gift_cards": [
+    {
+      "code": "OOGC-7Q4M-K2LD",
+      "amount_ngn": 100000,
+      "balance_ngn": 100000,
+      "design": "Peach",
+      "recipient_email": "tobi.adeyemi@example.com",
+      "send_on": "2026-12-24",
+      "status": "scheduled"
+    },
+    {
+      "code": "OOGC-3HPX-9WTE",
+      "amount_ngn": 50000,
+      "balance_ngn": 12500,
+      "design": "Ink",
+      "status": "active"
+    },
+    {
+      "code": "OOGC-8BNA-4RJC",
+      "amount_ngn": 25000,
+      "balance_ngn": 0,
+      "design": "Bottle",
+      "status": "used"
+    }
+  ],
+  "promo_codes": [
+    {
+      "code": "WELCOME10K",
+      "type": "fixed",
+      "value_ngn": 10000,
+      "min_order_ngn": 100000,
+      "note": "referral reward (draft)"
+    },
+    {
+      "code": "DISC-AX7-45000",
+      "type": "discovery_credit",
+      "value_ngn": 45000,
+      "expires": "2027-01-13",
+      "order": "OO-10377"
+    }
+  ],
+  "reviews": [
+    {
+      "product": "tom-ford--oud-wood",
+      "customer_id": "cus_004",
+      "verified": true,
+      "stars": 5,
+      "longevity": "all day",
+      "projection": "noticed in a room",
+      "text": "Bought for a wedding in Ikoyi and people asked about it all evening.",
+      "status": "published"
+    },
+    {
+      "product": "kayali--vanilla-28--body-mist",
+      "customer_id": "cus_009",
+      "verified": true,
+      "stars": 4,
+      "longevity": "a few hours",
+      "projection": "close to skin",
+      "text": "Sweet but not too much. Lasts longer with a perfume on top, like the guide says.",
+      "status": "published"
+    },
+    {
+      "product": "creed--aventus",
+      "customer_id": "cus_012",
+      "verified": true,
+      "stars": 5,
+      "text": "Sealed, batch code matched. Arrived the same evening.",
+      "status": "pending"
+    }
+  ],
+  "staff": [
+    {
+      "name": "Owner",
+      "role": "owner",
+      "email": "owner@example.com"
+    },
+    {
+      "name": "Manager",
+      "role": "manager",
+      "email": "manager@example.com"
+    },
+    {
+      "name": "Packing",
+      "role": "fulfilment",
+      "email": "packing@example.com"
+    }
+  ]
+}

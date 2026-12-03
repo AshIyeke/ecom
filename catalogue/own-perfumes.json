@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "generated": "2026-12-03",
+    "note": "Our own perfumes as they appear in the Figma designs. Names, numbers, prices, families and harvests are from the designs. Fields marked draft are not in the designs."
+  },
+  "harvests": [
+    {
+      "id": "assam-2019",
+      "batch": "07",
+      "region": "Assam",
+      "country": "India",
+      "harvest_year": 2019,
+      "rested_years": 5,
+      "bottles": 214,
+      "grower": "single grower (not named)",
+      "status": "bottled",
+      "perfume_id": "smoked-agarwood-07"
+    },
+    {
+      "id": "pursat-2020",
+      "batch": "11",
+      "region": "Pursat",
+      "country": "Cambodia",
+      "harvest_year": 2020,
+      "rested_years": 5,
+      "bottles": null,
+      "status": "bottled",
+      "perfume_id": "cambodi-rain-11"
+    },
+    {
+      "id": "kano-2021",
+      "batch": "02",
+      "region": "Kano",
+      "country": "Nigeria",
+      "harvest_year": 2021,
+      "rested_years": 5,
+      "bottles": null,
+      "status": "bottled",
+      "perfume_id": "leather-atlas-02",
+      "open_question": "Kano is not an agarwood region; confirm the material"
+    },
+    {
+      "id": "assam-next",
+      "batch": "12",
+      "region": "Assam",
+      "country": "India",
+      "harvest_year": 2023,
+      "rested_years": null,
+      "bottles": null,
+      "status": "resting",
+      "perfume_id": null,
+      "note": "Designs say Batch 12 is resting; bottling 2027 is a placeholder"
+    }
+  ],
+  "products": [
+    {
+      "id": "smoked-agarwood-07",
+      "shelf": "own",
+      "brand": "Oud & Origin",
+      "name": "Smoked Agarwood",
+      "number": "07",
+      "display_name": "Smoked Agarwood | 07",
+      "type": "perfume",
+      "concentration": "Extrait de parfum",
+      "family": "Oud & Smoky",
+      "key_notes": [
+        "saffron",
+        "honey",
+        "smoked birch",
+        "leather",
+        "Assam agarwood"
+      ],
+      "notes_source": "Figma designs",
+      "nose": "Amara Nwosu",
+      "story": "An extrait from one harvest. A grower in Assam cut the wood in 2019, and it rested in our Ikoyi atelier for five years. Saffron and a little honey open it, smoked birch and soft leather follow, and the agarwood stays on skin into the evening.",
+      "harvest_id": "assam-2019",
+      "variants": [
+        {
+          "sku": "OO-SMOKED-AGARWOOD-07-50ML",
+          "size_ml": 50,
+          "price_ngn": 185000,
+          "stock_status": "in_stock",
+          "stock_qty": 38
+        },
+        {
+          "sku": "OO-SMOKED-AGARWOOD-07-2ML",
+          "size_ml": 2,
+          "price_ngn": 7500,
+          "stock_status": "in_stock",
+          "stock_qty": 60,
+          "is_sample": true
+        }
+      ],
+      "from_price_ngn": 185000,
+      "image": "house bottle stand-in photo (Unsplash, Akhilesh Sharma); real bottle photo needed"
+    },
+    {
+      "id": "cambodi-rain-11",
+      "shelf": "own",
+      "brand": "Oud & Origin",
+      "name": "Cambodi Rain",
+      "number": "11",
+      "display_name": "Cambodi Rain | 11",
+      "type": "perfume",
+      "concentration": "Extrait de parfum",
+      "family": "Oud & Smoky",
+      "key_notes": [
+        "Cambodian oud",
+        "petrichor",
+        "vetiver",
+        "sandalwood"
+      ],
+      "notes_source": "draft, not in designs",
+      "nose": "Amara Nwosu",
+      "story": "Oud that is soft enough for someone new to it.",
+      "harvest_id": "pursat-2020",
+      "variants": [
+        {
+          "sku": "OO-CAMBODI-RAIN-11-50ML",
+          "size_ml": 50,
+          "price_ngn": 210000,
+          "stock_status": "in_stock",
+          "stock_qty": 12
+        },
+        {
+          "sku": "OO-CAMBODI-RAIN-11-2ML",
+          "size_ml": 2,
+          "price_ngn": 7500,
+          "stock_status": "in_stock",
+          "stock_qty": 60,
+          "is_sample": true
+        }
+      ],
+      "from_price_ngn": 210000,
+      "image": "house bottle stand-in photo (Unsplash, Akhilesh Sharma); real bottle photo needed"
+    },
+    {
+      "id": "amber-meridian-03",
+      "shelf": "own",
+      "brand": "Oud & Origin",
+      "name": "Amber Meridian",
+      "number": "03",
+      "display_name": "Amber Meridian | 03",
+      "type": "perfume",
+      "concentration": "Extrait de parfum",
+      "family": "Warm & Spicy",
+      "key_notes": [
+        "amber",
+        "saffron",
+        "cardamom",
+        "labdanum"
+      ],
+      "notes_source": "draft, not in designs",
+      "nose": "Amara Nwosu",
+      "story": "Warmer, less smoke. Pick this one if you lean warm and spicy over smoky.",
+      "harvest_id": null,
+      "variants": [
+        {
+          "sku": "OO-AMBER-MERIDIAN-03-50ML",
+          "size_ml": 50,
+          "price_ngn": 165000,
+          "stock_status": "in_stock",
+          "stock_qty": 9
+        },
+        {
+          "sku": "OO-AMBER-MERIDIAN-03-2ML",
+          "size_ml": 2,
+          "price_ngn": 7500,
+          "stock_status": "in_stock",
+          "stock_qty": 60,
+          "is_sample": true
+        }
+      ],
+      "from_price_ngn": 165000,
+      "image": "house bottle stand-in photo (Unsplash, Akhilesh Sharma); real bottle photo needed"
+    },
+    {
+      "id": "leather-atlas-02",
+      "shelf": "own",
+      "brand": "Oud & Origin",
+      "name": "Leather Atlas",
+      "number": "02",
+      "display_name": "Leather Atlas | 02",
+      "type": "perfume",
+      "concentration": "Extrait de parfum",
+      "family": "Warm & Spicy",
+      "key_notes": [
+        "leather",
+        "saffron",
+        "cedar",
+        "oud"
+      ],
+      "notes_source": "draft, not in designs",
+      "nose": "Amara Nwosu",
+      "story": "Pick this one if you want more leather than smoke. Warm leather that sits close.",
+      "harvest_id": "kano-2021",
+      "variants": [
+        {
+          "sku": "OO-LEATHER-ATLAS-02-50ML",
+          "size_ml": 50,
+          "price_ngn": 168000,
+          "stock_status": "low_stock",
+          "stock_qty": 3
+        },
+        {
+          "sku": "OO-LEATHER-ATLAS-02-2ML",
+          "size_ml": 2,
+          "price_ngn": 7500,
+          "stock_status": "in_stock",
+          "stock_qty": 60,
+          "is_sample": true
+        }
+      ],
+      "from_price_ngn": 168000,
+      "image": "house bottle stand-in photo (Unsplash, Akhilesh Sharma); real bottle photo needed"
+    }
+  ],
+  "missing": "The discovery set says six own perfumes; only four are named in the designs (\"plus two more from the current harvest\"). Amber Meridian has no harvest in the designs."
+}

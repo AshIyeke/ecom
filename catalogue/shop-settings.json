@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "generated": "2026-12-03",
+    "note": "Rules and fees as drawn in the Figma designs. All are placeholders until the open decisions in the store plan are made. Values marked draft were written for the designs and need confirming."
+  },
+  "currency": "NGN",
+  "vat": {
+    "rate": 0.075,
+    "prices_include_vat": true,
+    "note": "Assumed: shelf prices include VAT, as the designs show no VAT line"
+  },
+  "shelves": [
+    {
+      "id": "own",
+      "name": "Our own perfumes"
+    },
+    {
+      "id": "designer",
+      "name": "Designer brands"
+    },
+    {
+      "id": "body_mist",
+      "name": "Body mists"
+    },
+    {
+      "id": "discovery",
+      "name": "Discovery sets"
+    }
+  ],
+  "families": [
+    {
+      "id": "oud-smoky",
+      "name": "Oud & Smoky",
+      "gem": "#4A2A1A"
+    },
+    {
+      "id": "warm-spicy",
+      "name": "Warm & Spicy",
+      "gem": "#B4002A"
+    },
+    {
+      "id": "fresh-woody",
+      "name": "Fresh & Woody",
+      "gem": "#6E8B5A"
+    },
+    {
+      "id": "sweet-gourmand",
+      "name": "Sweet & Gourmand",
+      "gem": "#D9A441"
+    },
+    {
+      "id": "floral",
+      "name": "Floral",
+      "gem": "#D88BA0"
+    }
+  ],
+  "brands": [
+    {
+      "slug": "oud-and-origin",
+      "name": "Oud & Origin",
+      "country": "Nigeria",
+      "shelf": "own"
+    },
+    {
+      "slug": "amouage",
+      "name": "Amouage",
+      "country": "Oman",
+      "founded": 1983
+    },
+    {
+      "slug": "byredo",
+      "name": "Byredo",
+      "country": "Sweden",
+      "founded": 2006
+    },
+    {
+      "slug": "creed",
+      "name": "Creed",
+      "country": "France",
+      "founded": 1760,
+      "note": "founding year as claimed by the brand"
+    },
+    {
+      "slug": "initio",
+      "name": "Initio",
+      "country": "France",
+      "founded": 2015
+    },
+    {
+      "slug": "kayali",
+      "name": "Kayali",
+      "country": "United Arab Emirates",
+      "founded": 2018
+    },
+    {
+      "slug": "parfums-de-marly",
+      "name": "Parfums de Marly",
+      "country": "France",
+      "founded": 2009
+    },
+    {
+      "slug": "tom-ford",
+      "name": "Tom Ford",
+      "country": "United States",
+      "founded": 2006
+    },
+    {
+      "slug": "xerjoff",
+      "name": "Xerjoff",
+      "country": "Italy",
+      "founded": 2007
+    }
+  ],
+  "price_bands": [
+    {
+      "id": "under-100k",
+      "label": "Under ₦100,000",
+      "max": 99999
+    },
+    {
+      "id": "100k-170k",
+      "label": "₦100,000 to ₦170,000",
+      "min": 100000,
+      "max": 169999
+    },
+    {
+      "id": "170k-300k",
+      "label": "₦170,000 to ₦300,000",
+      "min": 170000,
+      "max": 299999
+    },
+    {
+      "id": "300k-up",
+      "label": "₦300,000 and up",
+      "min": 300000
+    }
+  ],
+  "layering_sets": {
+    "rule": "1 body mist + 1 of our own perfumes, 10% off the pair (open decision 10)",
+    "discount": 0.1,
+    "sets": [
+      {
+        "id": "vanilla-smoked",
+        "name": "Mist first, smoke on top",
+        "mist": "Kayali Vanilla | 28",
+        "perfume": "smoked-agarwood-07",
+        "price_ngn": 200700,
+        "was_ngn": 223000
+      },
+      {
+        "id": "cherry-amber",
+        "name": "Cherry over amber",
+        "mist": "Kayali Burning Cherry | 48",
+        "perfume": "amber-meridian-03",
+        "price_ngn": 182700,
+        "was_ngn": 203000
+      },
+      {
+        "id": "vanilla-cambodi",
+        "name": "Vanilla and rain",
+        "mist": "Kayali Vanilla | 28",
+        "perfume": "cambodi-rain-11",
+        "price_ngn": 223200,
+        "was_ngn": 248000
+      },
+      {
+        "id": "cherry-leather",
+        "name": "Cherry and leather",
+        "mist": "Kayali Burning Cherry | 48",
+        "perfume": "leather-atlas-02",
+        "price_ngn": 185400,
+        "was_ngn": 206000
+      }
+    ],
+    "sold_out_rule": "If the mist is sold out, the other mist can be swapped in at the same 10% off"
+  },
+  "discovery_sets": [
+    {
+      "id": "house-set",
+      "name": "The house set",
+      "vials": 6,
+      "vial_ml": 2,
+      "price_ngn": 45000,
+      "contents": "six of our own perfumes"
+    },
+    {
+      "id": "pick-five",
+      "name": "Pick your own five",
+      "vials": 5,
+      "vial_ml": 2,
+      "price_ngn": 55000,
+      "contents": "any five, ours or designer",
+      "status": "draft price"
+    }
+  ],
+  "discovery_credit": {
+    "rule": "Set price comes off the first full bottle with a code",
+    "window_days": 60,
+    "source": "plan recommendation (open decision 12)"
+  },
+  "samples": {
+    "free_per_order": 2,
+    "size_ml": 2,
+    "from": "our own perfumes",
+    "paid_sample_ngn": 7500
+  },
+  "gifting": {
+    "gift_wrap_ngn": 5000,
+    "message_max_chars": 200,
+    "hide_prices_option": true,
+    "tell_recipient_option": true,
+    "status": "draft"
+  },
+  "gift_cards": {
+    "amounts_ngn": [
+      25000,
+      50000,
+      100000,
+      200000
+    ],
+    "custom_min_ngn": 10000,
+    "custom_max_ngn": 500000,
+    "valid_months": 12,
+    "code_format": "OOGC-XXXX-XXXX",
+    "designs": [
+      "Ink",
+      "Peach",
+      "Bottle"
+    ],
+    "status": "draft"
+  },
+  "delivery": {
+    "same_day_cutoff": "14:00",
+    "methods": [
+      {
+        "id": "same-day",
+        "name": "Same-day, Lagos",
+        "fee_ngn": 3500,
+        "window": "5 pm to 9 pm",
+        "zone": "Lagos same-day areas"
+      },
+      {
+        "id": "next-day",
+        "name": "Next-day, Lagos",
+        "fee_ngn": 2500,
+        "window": "10 am to 6 pm",
+        "zone": "Lagos (incl. areas outside same-day, eg Epe)"
+      },
+      {
+        "id": "pickup",
+        "name": "Atelier pickup",
+        "fee_ngn": 0,
+        "where": "Awolowo Road, Ikoyi"
+      },
+      {
+        "id": "nationwide",
+        "name": "Nationwide",
+        "fee_ngn": 6500,
+        "days": "2 to 4 working days",
+        "zone": "36 states + FCT"
+      },
+      {
+        "id": "worldwide",
+        "name": "Worldwide",
+        "fee_from_ngn": 38000,
+        "days": "5 to 10 working days",
+        "duties": "paid by recipient on delivery",
+        "note": "restricted-liquid check per country"
+      }
+    ],
+    "free_delivery_threshold": null,
+    "status": "placeholder fees (open decisions 7 and 8)"
+  },
+  "payments": {
+    "methods": [
+      "card",
+      "bank_transfer",
+      "ussd"
+    ],
+    "bank_transfer_hold_minutes": 30,
+    "provider": null,
+    "provider_options": [
+      "Paystack",
+      "Flutterwave"
+    ],
+    "pay_on_delivery": false
+  },
+  "returns": {
+    "window_days": 14,
+    "condition": "sealed only, unless faulty",
+    "damage_report_hours": 48,
+    "methods": [
+      {
+        "id": "atelier",
+        "fee_ngn": 0
+      },
+      {
+        "id": "rider_pickup",
+        "fee_ngn": 2000
+      }
+    ],
+    "refund_to": [
+      "card",
+      "store_credit"
+    ],
+    "drop_off_days": 7,
+    "refund_working_days": 5,
+    "delivery_fee_refunded": false,
+    "status": "draft (plan recommends 7 days, open decision 9)"
+  },
+  "orders": {
+    "number_format": "OO-#####",
+    "statuses": [
+      "awaiting_payment",
+      "paid",
+      "packed",
+      "with_rider",
+      "delivered",
+      "cancelled",
+      "return_requested",
+      "returned",
+      "refunded"
+    ],
+    "cancel_rule": "only before packing",
+    "low_stock_under": 5
+  },
+  "loyalty": {
+    "status": "draft (open decision 18; plan recommends none at launch)",
+    "points_per_ngn": 0.001,
+    "redeem": {
+      "points": 100,
+      "value_ngn": 5000
+    },
+    "earn": {
+      "join": 50,
+      "finder": 10,
+      "review": 20,
+      "birthday": 50,
+      "referral": 100
+    },
+    "referral": {
+      "give_ngn": 10000,
+      "get_ngn": 10000,
+      "min_first_order_ngn": 100000
+    },
+    "expiry_months_inactive": 12
+  },
+  "atelier": {
+    "address": "Awolowo Road, Ikoyi",
+    "hours": {
+      "mon_fri": "10:00-19:00",
+      "sat": "11:00-18:00",
+      "sun": "closed"
+    },
+    "consultation": {
+      "minutes": 30,
+      "fee_ngn": 10000,
+      "credited_to_purchase": true
+    },
+    "engraving": {
+      "fee_ngn": 7500,
+      "max_letters": 12
+    },
+    "status": "draft"
+  },
+  "finder": {
+    "status": "draft questions",
+    "questions": [
+      {
+        "id": "who",
+        "text": "Who is it for?",
+        "options": [
+          "For me",
+          "A gift"
+        ]
+      },
+      {
+        "id": "families",
+        "text": "Which smells do you like?",
+        "multi": true,
+        "options": [
+          "Oud & Smoky",
+          "Warm & Spicy",
+          "Fresh & Woody",
+          "Sweet & Gourmand",
+          "Floral"
+        ]
+      },
+      {
+        "id": "when",
+        "text": "When will you wear it?",
+        "options": [
+          "Every day",
+          "Office",
+          "Evenings out",
+          "Special occasions"
+        ]
+      },
+      {
+        "id": "strength",
+        "text": "How strong?",
+        "options": [
+          "Close to skin",
+          "Noticed in a room",
+          "Fills the room"
+        ]
+      },
+      {
+        "id": "budget",
+        "text": "Budget for a full bottle",
+        "options": [
+          "Under ₦100k",
+          "₦100k to ₦150k",
+          "₦150k to ₦220k",
+          "Over ₦220k"
+        ]
+      }
+    ]
+  },
+  "collections": [
+    {
+      "id": "owambe",
+      "name": "Owambe",
+      "lead": "Parfums de Marly | Layton",
+      "picks": [
+        "smoked-agarwood-07",
+        "creed--aventus",
+        "tom-ford--oud-wood",
+        "leather-atlas-02",
+        "Kayali Burning Cherry | 48"
+      ],
+      "ends": "2027-01-31"
+    },
+    {
+      "id": "rainy-season",
+      "name": "Rainy season",
+      "size": 5
+    },
+    {
+      "id": "office-safe",
+      "name": "Office safe",
+      "size": 6
+    }
+  ],
+  "newsletter": {
+    "frequency": "one email a month"
+  },
+  "sign_in": {
+    "code_minutes": 10,
+    "tries": 3
+  }
+}
