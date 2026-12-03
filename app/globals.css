@@ -1,125 +1,239 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --font-serif: "Playfair Display", "Times New Roman", serif;
+/*
+ * OUD & ORIGIN design tokens (handoff doc, Figma "v5 · Colour" + v6 components).
+ * Warm white, one peach accent, near-black ink. Square corners everywhere.
+ */
+@theme {
+  /* Colour */
+  --color-canvas: #fffefc;        /* bg/canvas: page ground */
+  --color-panel: #f9f6f0;         /* bg/panel: split sections, form and summary panels */
+  --color-ink: #1b1b19;           /* bg/ink + text/ink + line/strong */
+  --color-peach: #fbe7d2;         /* accent/peach: hero and #OudAndOrigin band only, flat */
+  --color-soft: #5b534d;          /* text/soft */
+  --color-caramel: #935c37;       /* text/caramel: eyebrows, focus ring */
+  --color-on-ink: #fffefc;        /* text/on-ink */
+  --color-on-ink-soft: #bdb5ac;   /* text/on-ink-soft */
+  --color-line: #ece6dd;          /* line/soft: hairlines, card borders, table rules */
+  --color-line-strong: #1b1b19;   /* line/strong: outline buttons, selected states */
+  --color-berry: #b4002a;         /* accent/berry: errors and sale prices */
+  --color-sage: #4f5d4a;          /* text/sage */
+  --color-sage-bg: #e6ebe3;       /* bg/sage: delivery banner, success notes */
+  --color-white: #ffffff;
+  --color-black: #000000;
 
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
+  /* Scent-family gems: tiny dots on chips and cards only */
+  --color-gem-oud-smoky: #4a2a1a;
+  --color-gem-warm-spicy: #b4002a;
+  --color-gem-fresh-woody: #6e8b5a;
+  --color-gem-sweet-gourmand: #d9a441;
+  --color-gem-floral: #d88ba0;
 
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  /* Type */
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-logo: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+
+  /* Corners: 0 everywhere (the Figma radius variables belong to the retired v5 look) */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+
+  /* Breakpoints: frames at 390 and 1440; 768 (2 columns) and 1024 (3 columns) between */
+  --breakpoint-md: 48rem;   /* 768 */
+  --breakpoint-lg: 64rem;   /* 1024 */
+  --breakpoint-xl: 90rem;   /* 1440 */
+
+  /* Motion */
+  --ease-quiet: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:root {
-  --background: oklch(0.99 0.01 85); /* Soft cream/off-white */
-  --foreground: oklch(0.15 0.05 160); /* Deep Emerald contrast */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0.05 160);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0.05 160);
-  --primary: oklch(0.35 0.12 160); /* Royal Emerald Green */
-  --primary-foreground: oklch(0.95 0.05 85); /* Champagne Gold text on primary */
-  --secondary: oklch(0.92 0.08 85); /* Champagne/Gold tint */
-  --secondary-foreground: oklch(0.35 0.12 160);
-  --muted: oklch(0.92 0.08 85);
-  --muted-foreground: oklch(0.45 0.05 160);
-  --accent: oklch(0.85 0.12 85); /* Vibrant Champagne Gold */
-  --accent-foreground: oklch(0.15 0.05 160);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.88 0.05 85);
-  --input: oklch(0.88 0.05 85);
-  --ring: oklch(0.35 0.12 160);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.35 0.12 160);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.92 0.08 85);
-  --sidebar-accent-foreground: oklch(0.35 0.12 160);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.87 0 0);
+/* ---------------------------------------------------------------------------
+ * Type scale (desktop / phone). Headings Light caps; body Regular sentence case.
+ * ------------------------------------------------------------------------- */
+@utility text-hashtag {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  @media (width >= 64rem) { font-size: 128px; }
+}
+@utility text-h2 {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  @media (width >= 64rem) { font-size: 36px; }
+}
+@utility text-title {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 300;
+  @media (width >= 64rem) { font-size: 32px; }
+}
+@utility text-pdp-name {
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  @media (width >= 64rem) { font-size: 22px; }
+}
+@utility text-body-lg {
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+  @media (width >= 64rem) { font-size: 16px; }
+}
+@utility text-body {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+@utility text-meta {
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+@utility text-eyebrow {
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-caramel);
+  @media (width >= 64rem) { font-size: 12px; }
+}
+@utility text-btn-lg {
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+@utility text-btn-sm {
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+@utility text-price {
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@utility text-logo {
+  font-family: var(--font-logo);
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  @media (width >= 64rem) { font-size: 25px; }
 }
 
-.dark {
-  --background: oklch(0.12 0.03 160); /* Deep Forest Green background */
-  --foreground: oklch(0.92 0.08 85); /* Champagne text */
-  --card: oklch(0.15 0.05 160);
-  --card-foreground: oklch(0.92 0.08 85);
-  --popover: oklch(0.15 0.05 160);
-  --popover-foreground: oklch(0.92 0.08 85);
-  --primary: oklch(0.85 0.12 85); /* Gold becomes primary in dark mode */
-  --primary-foreground: oklch(0.12 0.03 160);
-  --secondary: oklch(0.20 0.06 160);
-  --secondary-foreground: oklch(0.92 0.08 85);
-  --muted: oklch(0.20 0.06 160);
-  --muted-foreground: oklch(0.70 0.05 160);
-  --accent: oklch(0.35 0.12 160);
-  --accent-foreground: oklch(0.92 0.08 85);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.25 0.06 160);
-  --input: oklch(0.25 0.06 160);
-  --ring: oklch(0.85 0.12 85);
-  --sidebar: oklch(0.12 0.03 160);
-  --sidebar-foreground: oklch(0.92 0.08 85);
-  --sidebar-primary: oklch(0.85 0.12 85);
-  --sidebar-primary-foreground: oklch(0.12 0.03 160);
-  --sidebar-accent: oklch(0.20 0.06 160);
-  --sidebar-accent-foreground: oklch(0.92 0.08 85);
-  --sidebar-border: oklch(0.25 0.06 160);
-  --sidebar-ring: oklch(0.85 0.12 85);
+/* ---------------------------------------------------------------------------
+ * Layout: side edges 16 / 48, section padding 48 / 96.
+ * ------------------------------------------------------------------------- */
+@utility px-edge {
+  padding-inline: 16px;
+  @media (width >= 48rem) { padding-inline: 32px; }
+  @media (width >= 64rem) { padding-inline: 48px; }
+}
+@utility py-section {
+  padding-block: 48px;
+  @media (width >= 64rem) { padding-block: 96px; }
+}
+@utility grid-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  @media (width >= 48rem) { gap: 16px; }
+  @media (width >= 64rem) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  @media (width >= 90rem) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  html {
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased selection:bg-zinc-200 dark:selection:bg-zinc-800;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4, h5, h6 {
-    @apply tracking-tight font-bold text-balance;
+  * {
+    border-color: var(--color-line);
+  }
+  ::selection {
+    background: var(--color-peach);
+    color: var(--color-ink);
+  }
+  /* Focus: 2 px caramel ring outside the element. */
+  :focus-visible {
+    outline: 2px solid var(--color-caramel);
+    outline-offset: 2px;
+  }
+  /* Prices and numbers line up. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Lenis smooth scroll */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
   }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* Links underline on hover. */
+@utility link-quiet {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 150ms;
+  &:hover { text-decoration-color: currentColor; }
+}
+
+/* Under reduced motion, final states only. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  .glass {
-    @apply bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md border border-white/20 dark:border-zinc-800/20;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
   }
+  body {
+    background: #fff;
+  }
+}
+
+/* Scroll reveals start hidden only once the motion script is running. */
+.motion-ready [data-reveal] {
+  visibility: hidden;
 }

@@ -1,45 +1,60 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { DM_Sans, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
-import { ReduxProvider } from "@/store/provider";
-import { AuthProvider } from "@/store/AuthContext";
-import Navbar from "@/components/Navbar";
-import CartSync from "@/components/CartSync";
-import Footer from "@/components/Footer";
+import { MotionProvider } from "@/components/motion/motion-provider";
+import { AnnouncementBar } from "@/components/layout/announcement-bar";
+import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
+import { CookieBanner } from "@/components/layout/cookie-banner";
+import { getBagCount } from "@/lib/data/bag";
+import { createClient } from "@/lib/supabase/server";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  display: "swap",
 });
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
-  title: "Opal Scents",
-  description: "  Elevate your senses with our exquisite fragrances. Discover the art of scent with Opal Scents, where every fragrance tells a story. Shop now and find your signature scent.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Oud & Origin · Perfume house, Lagos", template: "%s · Oud & Origin" },
+  description:
+    "Our own perfumes from single-origin oud, and designer brands we stand behind. Same-day delivery across Lagos, two free samples with every order.",
+  openGraph: { siteName: "Oud & Origin", locale: "en_NG", type: "website" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#FFFEFC" };
+
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const supabase = await createClient();
+  const [{ data: auth }, bagCount] = await Promise.all([supabase.auth.getUser(), getBagCount().catch(() => 0)]);
+
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <AuthProvider>
-          <ReduxProvider>
-            <Navbar />
-            <CartSync />
+    <html lang="en-NG" className={`${dmSans.variable} ${cormorant.variable}`}>
+      <body className="flex min-h-dvh flex-col">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-ink focus:px-4 focus:py-3 focus:text-on-ink">
+          Skip to content
+        </a>
+        <MotionProvider>
+          <AnnouncementBar />
+          <Header bagCount={bagCount} signedIn={!!auth.user} />
+          <main id="main" className="flex-1">
             {children}
-            <Footer />
-          </ReduxProvider>
-        </AuthProvider>
+          </main>
+          <Footer />
+          <CookieBanner />
+        </MotionProvider>
       </body>
     </html>
   );

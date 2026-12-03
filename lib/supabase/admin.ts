@@ -1,23 +1,14 @@
-import { createClient } from '@supabase/supabase-js'
+import "server-only";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
 
-if (!supabaseUrl) {
-  console.error("Missing NEXT_PUBLIC_SUPABASE_URL environment variable");
-}
-
-if (!supabaseServiceRoleKey) {
-  console.error("Missing SUPABASE_SERVICE_ROLE_KEY environment variable. Admin operations will fail.");
-}
-
-export const supabaseAdmin = createClient(
-  supabaseUrl || '',
-  supabaseServiceRoleKey || '',
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false
-    }
-  }
-)
+/**
+ * Service-role client: bypasses RLS. Only use it after an explicit check of who
+ * the caller is (requireStaff, cart ownership, webhook signature).
+ */
+export const supabaseAdmin = createClient<Database>(
+  process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+  process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+  { auth: { autoRefreshToken: false, persistSession: false } },
+);
