@@ -45,7 +45,7 @@ export default async function SetAlertPage({ searchParams }: { searchParams: Pro
         </div>
       </Link>
       <div className="max-w-md">
-        <p className="eyebrow">Back in stock</p>
+        <p className="text-eyebrow">Back in stock</p>
         <h1 className="text-h2 mt-3">Tell me when it&rsquo;s back</h1>
         {back ? (
           <p className="text-body-lg mt-4 text-soft">

@@ -92,6 +92,61 @@ export async function addToBag(input: { variantId: string; qty?: number }): Prom
   }
 }
 
+const bundleSchema = z.object({ slug: z.string().min(1).max(80), variantIds: z.array(z.string().uuid()).max(10).default([]) });
+
+/**
+ * Layering sets, discovery sets and pick-your-own as one bag line. Choices are
+ * checked here; the price always comes from quote_cart.
+ * - layering: no choice (default pair) or [mist, perfume] where the mist may be the alternate.
+ * - discovery_pick: exactly `vials` sample variants.
+ */
+export async function addBundleToBag(input: { slug: string; variantIds?: string[] }): Promise<BagResult> {
+  const parsed = bundleSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "That set isn't available." };
+  const { slug, variantIds } = parsed.data;
+
+  const { data: b } = await supabaseAdmin
+    .from("bundles")
+    .select("id, kind, vials, status, bundle_items ( variant_id, role )")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (!b || b.status !== "published") return { ok: false, message: "That set isn't available." };
+
+  let chosen: string[] = [];
+  if (b.kind === "layering" && variantIds.length) {
+    const allowed = new Set(b.bundle_items.map((i) => i.variant_id));
+    if (variantIds.length !== 2 || variantIds.some((v) => !allowed.has(v))) return { ok: false, message: "Choose one mist and the perfume." };
+    chosen = variantIds;
+  } else if (b.kind === "discovery_pick") {
+    const need = b.vials ?? 5;
+    const unique = [...new Set(variantIds)];
+    if (unique.length !== need) return { ok: false, message: `Choose ${need} different perfumes.` };
+    const { data: vs } = await supabaseAdmin.from("variants").select("id, is_sample, status").in("id", unique);
+    if ((vs ?? []).length !== need || vs!.some((v) => !v.is_sample || v.status !== "published")) return { ok: false, message: "One of those samples isn't available." };
+    chosen = unique;
+  }
+
+  const items = chosen.length ? chosen : b.bundle_items.filter((i) => i.role !== "alternate_mist").map((i) => i.variant_id);
+  for (const id of items) {
+    if ((await available(id)) <= 0) {
+      return { ok: false, message: b.kind === "layering" ? "Part of this pair is sold out. Try the other mist." : "One of those is sold out right now." };
+    }
+  }
+
+  try {
+    const cartId = await ensureCart();
+    const { data: lines } = await supabaseAdmin.from("cart_lines").select("id, qty, bundle_variant_ids").eq("cart_id", cartId).eq("bundle_id", b.id);
+    const same = (lines ?? []).find((l) => [...l.bundle_variant_ids].sort().join() === [...chosen].sort().join());
+    if (same) await supabaseAdmin.from("cart_lines").update({ qty: Math.min(same.qty + 1, 20) }).eq("id", same.id);
+    else await supabaseAdmin.from("cart_lines").insert({ cart_id: cartId, bundle_id: b.id, bundle_variant_ids: chosen, qty: 1 });
+    revalidatePath("/", "layout");
+    return { ok: true, count: await countLines(cartId) };
+  } catch (e) {
+    console.error("addBundleToBag", e);
+    return { ok: false, message: "That didn't go through. Try again." };
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Editing the bag. Every action re-finds the visitor's cart on the server and
 // only touches lines in it.

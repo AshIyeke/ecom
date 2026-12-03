@@ -37,7 +37,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
       </div>
       <aside className="flex flex-col gap-8 lg:pt-20">
         <div>
-          <p className="eyebrow">The atelier</p>
+          <p className="text-eyebrow">The atelier</p>
           <p className="mt-3 text-body">{settings.atelier?.address}, Lagos</p>
           {h && (
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-body text-soft">
@@ -48,7 +48,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           )}
         </div>
         <div>
-          <p className="eyebrow">Quicker answers</p>
+          <p className="text-eyebrow">Quicker answers</p>
           <ul className="mt-3 flex flex-col gap-2 text-body">
             <li><Link href="/track" className="underline underline-offset-4">Track an order</Link></li>
             <li><Link href="/account/returns/new" className="underline underline-offset-4">Start a return</Link></li>

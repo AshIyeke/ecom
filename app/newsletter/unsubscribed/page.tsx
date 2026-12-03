@@ -7,7 +7,7 @@ export default async function UnsubscribedPage({ searchParams }: { searchParams:
   const { invalid } = await searchParams;
   return (
     <div className="px-edge py-section mx-auto max-w-2xl">
-      <p className="eyebrow">Letters from the house</p>
+      <p className="text-eyebrow">Letters from the house</p>
       <h1 className="text-h2 mt-3">{invalid ? "We couldn't find that subscription" : "You're unsubscribed"}</h1>
       <p className="text-body-lg mt-4 text-soft">
         {invalid

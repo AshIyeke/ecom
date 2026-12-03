@@ -8,7 +8,7 @@ export default async function SubscribedPage({ searchParams }: { searchParams: P
   const { invalid } = await searchParams;
   return (
     <div className="px-edge py-section mx-auto max-w-2xl">
-      <p className="eyebrow">Letters from the house</p>
+      <p className="text-eyebrow">Letters from the house</p>
       {invalid ? (
         <>
           <h1 className="text-h2 mt-3">That link has expired</h1>

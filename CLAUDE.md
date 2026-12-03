@@ -58,8 +58,16 @@ Next 16 (App Router; `proxy.ts` replaces middleware) · React 19 · Tailwind v4 
 - `EMAIL_FROM` is `onboarding@resend.dev` until there is a domain; that sender only delivers to the Resend account owner, so `EMAIL_REDIRECT_TO` sends every email there with `[to …]` in the subject (ignored in production). Without it, `@example.com` recipients are skipped.
 - Preview any template: `GET /api/dev/email?template=order_confirmed&number=OO-10482` with the `CRON_SECRET` bearer header (off in production).
 
+## Shopper features (M7)
+- Wishlist hearts (`components/product/wishlist-button.tsx`, saved ids from the root layout via `SavedProvider`); back-in-stock alerts at `/alerts/set` (SQL trigger sends them); price drops via the `after_variant_price_drop` trigger.
+- Returns: `/account/returns{,/new,/[number]}`; rules in `lib/domain/returns.ts` and again in the `request_return` RPC; photos go to the private `return-photos` bucket after in-browser resizing.
+- Reviews: form on product pages, saved `pending` (moderated in admin), `verified` when a delivered order holds the product.
+- Finder `/finder` → `/finder/results?r=<share_token>`; scoring in `lib/domain/finder.ts` from the questions in `settings.finder`.
+- Bundles: `lib/data/bundles.ts`, `addBundleToBag` (layering, discovery, pick-your-own); pages `/layering`, `/layering/[slug]`, `/discovery`, `/gifts`.
+- Contact `/contact` → `/contact/sent`; newsletter double opt-in `/newsletter/confirm` and button-press `/newsletter/unsubscribe`.
+
 ## Design rules (handoff)
-Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero and #OudAndOrigin band only), caramel `#935C37` (eyebrows, focus ring), berry `#B4002A` (errors, sale). Square corners everywhere. DM Sans; Cormorant Garamond for the logo only. Headings Light caps. Prices SemiBold tabular. Focus: 2 px caramel ring outside. Motion is quiet and fully off under reduced motion. Custom type utilities (`text-h2`, `text-btn-lg`…) are registered with tailwind-merge in `lib/utils.ts`: add new ones there too.
+Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero and #OudAndOrigin band only), caramel `#935C37` (eyebrows, focus ring), berry `#B4002A` (errors, sale). Square corners everywhere. DM Sans; Cormorant Garamond for the logo only. Headings Light caps. Prices SemiBold tabular. Focus: 2 px caramel ring outside. Motion is quiet and fully off under reduced motion. Custom type utilities (`text-h2`, `text-eyebrow`, `text-btn-lg`…) are registered with tailwind-merge in `lib/utils.ts`: add new ones there too.
 - Designer images come from the brands' CDNs and are **for development only**: do not ship without permission.
 
 ## Working agreements
@@ -69,4 +77,4 @@ Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero
 - Never send the owner's personal details to outside services.
 
 ## Build order
-M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages ✓ · M4 bag, checkout, Paystack ✓ · M5 email-code auth, account ✓ · M6 Resend emails, outbox, cron ✓ · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact · M8 admin · M9 content pages, SEO, accessibility. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.
+M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages ✓ · M4 bag, checkout, Paystack ✓ · M5 email-code auth, account ✓ · M6 Resend emails, outbox, cron ✓ · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact ✓ · M8 admin · M9 content pages, SEO, accessibility. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.

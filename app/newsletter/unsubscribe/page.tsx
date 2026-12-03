@@ -9,7 +9,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
   const { token = "" } = await searchParams;
   return (
     <div className="px-edge py-section mx-auto max-w-2xl">
-      <p className="eyebrow">Letters from the house</p>
+      <p className="text-eyebrow">Letters from the house</p>
       <h1 className="text-h2 mt-3">Stop the newsletter?</h1>
       <p className="text-body-lg mt-4 text-soft">You&rsquo;ll still get emails about your orders.</p>
       <form action={unsubscribeNewsletter} className="mt-8">
