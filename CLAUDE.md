@@ -51,6 +51,13 @@ Next 16 (App Router; `proxy.ts` replaces middleware) · React 19 · Tailwind v4 
 - The project issues 8-digit codes; the field takes 6 to 8. Supabase's built-in mailer refuses `@example.com` and is heavily rate-limited: real code emails come with the Resend auth hook (M6). For sample accounts in dev: `npx tsx scripts/dev-sign-in-code.mts ada@example.com` prints a working code.
 - Account pages live in `app/account/(area)` (menu layout) and `app/account/(print)` (receipt). Reads in `lib/data/account.ts` use the RLS client; writes in `lib/actions/account.ts`. Consent changes are logged to `consent_log`. Deleting an account removes the auth user; orders stay, detached.
 
+## Emails and notifications
+- Sign-in codes are sent by **Supabase Auth** using the branded templates in `supabase/templates/` (pasted into Dashboard → Auth → Emails). Its built-in mailer allows ~2 emails/hour; move to Resend (auth hook or custom SMTP) once a domain is verified.
+- Everything else: SQL/app code queues rows in `notification_outbox` (`enqueue_notification` RPC, `enqueue()` in `lib/notify/send.ts`); `processOutbox()` renders `lib/notify/templates.tsx` (React Email, blocks in `emails/components.tsx`) and sends with Resend (idempotency key = outbox id, 5 tries with backoff). Templates load their order at send time; switched off in `message_templates`.
+- Sent straight after payment/transfer/first sign-in via `after()`; the rest by `/api/cron/send-outbox` (every 15 min) and `/api/cron/abandoned-bags` (hourly, marketing consent only). WhatsApp/SMS are log-only (`skipped`).
+- `EMAIL_FROM` is `onboarding@resend.dev` until there is a domain; that sender only delivers to the Resend account owner, so `EMAIL_REDIRECT_TO` sends every email there with `[to …]` in the subject (ignored in production). Without it, `@example.com` recipients are skipped.
+- Preview any template: `GET /api/dev/email?template=order_confirmed&number=OO-10482` with the `CRON_SECRET` bearer header (off in production).
+
 ## Design rules (handoff)
 Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero and #OudAndOrigin band only), caramel `#935C37` (eyebrows, focus ring), berry `#B4002A` (errors, sale). Square corners everywhere. DM Sans; Cormorant Garamond for the logo only. Headings Light caps. Prices SemiBold tabular. Focus: 2 px caramel ring outside. Motion is quiet and fully off under reduced motion. Custom type utilities (`text-h2`, `text-btn-lg`…) are registered with tailwind-merge in `lib/utils.ts`: add new ones there too.
 - Designer images come from the brands' CDNs and are **for development only**: do not ship without permission.
@@ -62,4 +69,4 @@ Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero
 - Never send the owner's personal details to outside services.
 
 ## Build order
-M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages ✓ · M4 bag, checkout, Paystack ✓ · M5 email-code auth, account ✓ · M6 Resend emails, outbox, cron · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact · M8 admin · M9 content pages, SEO, accessibility. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.
+M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages ✓ · M4 bag, checkout, Paystack ✓ · M5 email-code auth, account ✓ · M6 Resend emails, outbox, cron ✓ · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact · M8 admin · M9 content pages, SEO, accessibility. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { enqueue, processOutbox } from "@/lib/notify/send";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { findOpenCartId, getBag, type Quote } from "@/lib/data/bag";
@@ -116,6 +118,9 @@ export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult
           metadata,
         });
         await supabaseAdmin.from("payments").update({ transfer_account: account }).eq("reference", reference);
+        // Account details by email too, in case they close the page.
+        await enqueue({ template: "awaiting_transfer", payload: { order_id: order.order_id, number: order.number }, email: order.email, orderId: order.order_id, dedupe: `awaiting_transfer:${order.number}` });
+        after(() => processOutbox({ orderId: order.order_id }).catch((e) => console.error("outbox", e)));
         return { ok: true, redirect: `/checkout/transfer?order=${order.number}&t=${token}` };
       } catch (e) {
         // Fall back to Paystack's own transfer screen.

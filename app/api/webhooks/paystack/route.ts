@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { verifyWebhookSignature } from "@/lib/payments/paystack";
+import { processOutbox } from "@/lib/notify/send";
 
 /**
  * Paystack webhook. The only place (with the server-side verify) that marks
@@ -62,6 +63,9 @@ export async function POST(req: NextRequest) {
     .from("webhook_events")
     .update({ processed_at: new Date().toISOString(), error: failure ?? (outcome === "mismatch" || outcome === "not_found" ? outcome : null) })
     .eq("id", logged!.id);
+
+  // Confirmation and staff emails go out after the response, so Paystack is answered fast.
+  if (outcome === "paid" || outcome === "mismatch" || outcome === "late") after(() => processOutbox().catch((e) => console.error("outbox", e)));
 
   return NextResponse.json({ ok: true, outcome });
 }

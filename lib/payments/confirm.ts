@@ -1,5 +1,8 @@
 import "server-only";
 
+import { after } from "next/server";
+import { processOutbox } from "@/lib/notify/send";
+
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { verifyTransaction } from "./paystack";
 
@@ -27,6 +30,7 @@ export async function confirmPayment(reference: string): Promise<ConfirmOutcome>
       p_raw: tx as never,
     });
     if (error) throw new Error(`mark_order_paid: ${error.message}`);
+    if (data === "paid" || data === "mismatch" || data === "late") after(() => processOutbox().catch((e) => console.error("outbox", e)));
     return data as ConfirmOutcome;
   }
   if (tx.status === "failed" || tx.status === "abandoned" || tx.status === "reversed") {

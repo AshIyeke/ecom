@@ -139,3 +139,11 @@ function strip(o: OrderView & { userId: string | null }): OrderView {
   const { userId, ...rest } = o;
   return rest;
 }
+
+/**
+ * Whole order for system jobs (emails, cron). No viewer check: never call this
+ * from a page or action that returns data to the browser.
+ */
+export async function getOrderForSystem(number: string): Promise<(OrderView & { userId: string | null }) | null> {
+  return load(number);
+}

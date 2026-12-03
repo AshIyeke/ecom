@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getSettings } from "@/lib/data/settings";
 import { GUEST_COOKIE } from "@/lib/data/bag";
+import { after } from "next/server";
+import { enqueue, processOutbox } from "@/lib/notify/send";
 
 /** Holds the email between the two sign-in steps. httpOnly, short-lived. */
 const SIGNIN_COOKIE = "oo_signin";
@@ -122,6 +124,13 @@ export async function verifySignInCode(_: SignInState, form: FormData): Promise<
     jar.delete(GUEST_COOKIE);
   }
   jar.delete({ name: SIGNIN_COOKIE, path: "/account/sign-in" });
+
+  // First sign-in of a new account: one welcome email (deduped per user, so never twice).
+  if (Date.now() - new Date(data.user.created_at).getTime() < 24 * 3600_000) {
+    const { data: prof } = await supabaseAdmin.from("profiles").select("first_name").eq("id", userId).maybeSingle();
+    await enqueue({ template: "welcome", payload: { first_name: prof?.first_name ?? null }, email, userId, dedupe: `welcome:${userId}` });
+    after(() => processOutbox().catch((e) => console.error("outbox", e)));
+  }
 
   redirect(safeNext(form.get("next")));
 }
