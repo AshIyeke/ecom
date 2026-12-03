@@ -19,6 +19,7 @@ Online shop for a Lagos perfume house with two shelves in one bag: **our own per
 Next 16 (App Router; `proxy.ts` replaces middleware) · React 19 · Tailwind v4 (`@theme` in `app/globals.css`) · Supabase (`@supabase/ssr`) · GSAP + Lenis · zod · react-hook-form · lucide-react. No Redux: Server Components read, server actions write.
 
 ## Layout
+- `app/` has two root layouts: `app/(shop)/layout.tsx` (header, footer, bag, cookie banner) and `app/admin/layout.tsx` (ink sidebar). Moving between them is a full page load, so links from admin to the shop are plain `<a>`. Unmatched URLs render `app/global-not-found.tsx` (`experimental.globalNotFound`). Fonts live in `lib/fonts.ts`.
 - `app/` routes. `proxy.ts` + `lib/supabase/proxy.ts`: public by default, `/account/*` needs sign-in, `/admin/*` needs staff, maintenance mode from settings.
 - `lib/supabase/`: `server.ts` (user, RLS), `public.ts` (anon, cacheable), `admin.ts` (service role: only after an explicit check), `client.ts` (browser). All typed with `types/database.ts`.
 - `lib/auth/guards.ts`: `requireUser()`, `requireStaff(roles)`. Every server action that uses `supabaseAdmin` authorises itself first.
@@ -65,6 +66,12 @@ Next 16 (App Router; `proxy.ts` replaces middleware) · React 19 · Tailwind v4 
 - Finder `/finder` → `/finder/results?r=<share_token>`; scoring in `lib/domain/finder.ts` from the questions in `settings.finder`.
 - Bundles: `lib/data/bundles.ts`, `addBundleToBag` (layering, discovery, pick-your-own); pages `/layering`, `/layering/[slug]`, `/discovery`, `/gifts`.
 - Contact `/contact` → `/contact/sent`; newsletter double opt-in `/newsletter/confirm` and button-press `/newsletter/unsubscribe`.
+
+## Admin (M8)
+- Roles and menu in `lib/admin/nav.ts` (owner all; manager no settings/staff/activity; fulfilment orders, fulfilment, returns, inventory). Pages call `getStaff()` / `requirePageRole()` (`lib/admin/session.ts`, 404 for the wrong role); actions call `requireStaff()` and `audit()` (`lib/admin/audit.ts` → `audit_log`).
+- Reads in `lib/admin/data/*` use `supabaseAdmin` after the role check; writes in `lib/actions/admin/*`.
+- Order moves go through `transition_order` (buttons from `staffMoves()` in `lib/domain/order-status.ts`, which mirrors the SQL). Handing to a rider needs the rider's name and phone. Cancelling a paid order refunds it at once (`issueRefund()` in `lib/admin/refund.ts`: Paystack, store credit code, or recorded manual); if Paystack refuses, the order stays cancelled and can be refunded from its page.
+- Pick lists print from `/admin/orders/pick-list?ids=…` and stamp `pick_list_printed_at`. Sign in as staff in dev with `scripts/dev-sign-in-code.mts owner@example.com` (or manager@, packing@).
 
 ## Design rules (handoff)
 Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero and #OudAndOrigin band only), caramel `#935C37` (eyebrows, focus ring), berry `#B4002A` (errors, sale). Square corners everywhere. DM Sans; Cormorant Garamond for the logo only. Headings Light caps. Prices SemiBold tabular. Focus: 2 px caramel ring outside. Motion is quiet and fully off under reduced motion. Custom type utilities (`text-h2`, `text-eyebrow`, `text-btn-lg`…) are registered with tailwind-merge in `lib/utils.ts`: add new ones there too.

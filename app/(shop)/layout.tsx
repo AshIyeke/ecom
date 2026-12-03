@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Cormorant_Garamond } from "next/font/google";
-import "./globals.css";
+import { fontVars } from "@/lib/fonts";
+import "../globals.css";
+
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Header } from "@/components/layout/header";
@@ -9,21 +10,6 @@ import { CookieBanner } from "@/components/layout/cookie-banner";
 import { getBagCount } from "@/lib/data/bag";
 import { SavedProvider } from "@/components/product/saved-provider";
 import { createClient } from "@/lib/supabase/server";
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  display: "swap",
-});
-
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -45,7 +31,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     : [];
 
   return (
-    <html lang="en-NG" className={`${dmSans.variable} ${cormorant.variable}`}>
+    <html lang="en-NG" className={fontVars}>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-ink focus:px-4 focus:py-3 focus:text-on-ink">
           Skip to content
