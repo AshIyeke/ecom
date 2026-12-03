@@ -106,7 +106,8 @@ export async function processOutbox(opts: { orderId?: string; limit?: number } =
     .from("notification_outbox")
     .select("id, template, channel, to_address, user_id, order_id, payload, attempts")
     .eq("status", "queued")
-    .lte("send_after", new Date().toISOString())
+    // 30 s of slack: send_after is stamped by the database clock, which can run ahead of ours.
+    .lte("send_after", new Date(Date.now() + 30_000).toISOString())
     .order("created_at")
     .limit(opts.limit ?? 25);
   if (opts.orderId) q = q.eq("order_id", opts.orderId);

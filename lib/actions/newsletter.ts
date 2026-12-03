@@ -1,6 +1,9 @@
 "use server";
 
+import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
+import { processOutbox } from "@/lib/notify/send";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export type NewsletterState = { status: "idle" | "ok" | "error"; message?: string };
@@ -35,5 +38,37 @@ export async function subscribeNewsletter(_: NewsletterState, form: FormData): P
     p_email: email,
     p_dedupe: `newsletter_confirm:${email}:${new Date().toISOString().slice(0, 10)}`,
   });
+  after(() => processOutbox().catch((e) => console.error("outbox", e)));
   return { status: "ok" };
+}
+
+const tokenSchema = z.string().regex(/^[a-f0-9]{32}$/);
+
+/** Shared by the confirm link and the account: subscriber row, profile consent, consent log. */
+async function setSubscription(token: string, on: boolean, source: string): Promise<boolean> {
+  if (!tokenSchema.safeParse(token).success) return false;
+  const now = new Date().toISOString();
+  const { data: sub } = await supabaseAdmin
+    .from("newsletter_subscribers")
+    .update(on ? { status: "subscribed", confirmed_at: now, unsubscribed_at: null } : { status: "unsubscribed", unsubscribed_at: now })
+    .eq("token", token)
+    .select("email, user_id")
+    .maybeSingle();
+  if (!sub) return false;
+  const { data: prof } = await supabaseAdmin.from("profiles").select("id, marketing_consent").ilike("email", sub.email).maybeSingle();
+  if (prof) {
+    const mc = { ...((prof.marketing_consent as Record<string, boolean> | null) ?? {}), email: on };
+    await supabaseAdmin.from("profiles").update({ marketing_consent: mc }).eq("id", prof.id);
+  }
+  await supabaseAdmin.from("consent_log").insert({ user_id: prof?.id ?? sub.user_id ?? null, email: sub.email, channel: "email", purpose: "marketing", granted: on, source });
+  return true;
+}
+
+export async function confirmNewsletter(token: string): Promise<boolean> {
+  return setSubscription(token, true, "newsletter_confirm");
+}
+
+export async function unsubscribeNewsletter(form: FormData): Promise<void> {
+  const ok = await setSubscription(String(form.get("token") ?? ""), false, "newsletter_unsubscribe");
+  redirect(ok ? "/newsletter/unsubscribed" : "/newsletter/unsubscribed?invalid=1");
 }
