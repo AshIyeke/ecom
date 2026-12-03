@@ -75,12 +75,13 @@ export function ProductCard({ product, rank, priority = false, className }: { pr
   );
 }
 
-export function ProductGrid({ products, ranked = false }: { products: ProductView[]; ranked?: boolean }) {
+/** priority: preload the first row (only for grids at the top of a page). */
+export function ProductGrid({ products, ranked = false, priority = false }: { products: ProductView[]; ranked?: boolean; priority?: boolean }) {
   return (
     <ul className="grid-products">
       {products.map((p, i) => (
         <li key={p.id}>
-          <ProductCard product={p} rank={ranked ? i + 1 : undefined} priority={i < 4} />
+          <ProductCard product={p} rank={ranked ? i + 1 : undefined} priority={priority && i < 4} />
         </li>
       ))}
     </ul>
