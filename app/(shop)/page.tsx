@@ -6,6 +6,10 @@ import { Section, SectionHeading } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { HeroEnter } from "@/components/motion/motion-provider";
 import { naira } from "@/lib/format";
+import { JsonLd } from "@/components/content/json-ld";
+
+export const metadata = { alternates: { canonical: "/" } };
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export const revalidate = 60;
 
@@ -18,6 +22,27 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Store",
+            name: "Oud & Origin",
+            url: SITE,
+            description: "Perfume house in Lagos: our own single-origin oud perfumes and designer brands.",
+            currenciesAccepted: "NGN",
+            paymentAccepted: "Card, bank transfer, USSD",
+            address: { "@type": "PostalAddress", streetAddress: settings.atelier?.address, addressLocality: "Lagos", addressCountry: "NG" },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "Oud & Origin",
+            url: SITE,
+            potentialAction: { "@type": "SearchAction", target: `${SITE}/search?q={search_term_string}`, "query-input": "required name=search_term_string" },
+          },
+        ]}
+      />
       {/* Hero: flat peach, one heading, two actions. */}
       <section className="bg-peach px-edge pt-16 pb-14 lg:pt-28 lg:pb-24">
         <HeroEnter className="max-w-[1100px]">

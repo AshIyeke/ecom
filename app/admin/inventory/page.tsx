@@ -32,7 +32,7 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
         <Button size="sm">Search</Button>
       </form>
       <Tabs active={filter} items={[["all", "All"], ["low", "Below reorder point"], ["sold_out", "Sold out"]].map(([k, l]) => ({ key: k, label: l, href: href({ filter: k }) }))} />
-      <Table head={["Size", ...locations.map((l) => l.name), "Held for orders", "Free to sell", "Reorder at", ""]} empty="Nothing matches.">
+      <Table head={["Size", ...locations.map((l) => l.name), "Held for orders", "Free to sell", "Reorder at", <span key="s" className="sr-only">Stock status</span>]} empty="Nothing matches.">
         {rows.map((r) => (
           <tr key={r.id} className="hover:bg-panel">
             <td>

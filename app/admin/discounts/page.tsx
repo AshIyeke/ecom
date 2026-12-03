@@ -17,7 +17,7 @@ export default async function Discounts({ searchParams }: { searchParams: Promis
       <AdminHeader eyebrow="Sell" title="Discounts">Codes shoppers type at checkout. Store and discovery credits are made by refunds and discovery sets; they show under Credits.</AdminHeader>
       <Tabs active={kind} items={[{ key: "codes", label: "Codes", href: "/admin/discounts" }, { key: "credit", label: "Credits", href: "/admin/discounts?kind=credit" }]} />
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
-        <Table head={["Code", "What it does", "Used", "Runs", ""]} empty="No codes yet.">
+        <Table head={["Code", "What it does", "Used", "Runs", <span key="s" className="sr-only">Status</span>]} empty="No codes yet.">
           {codes.map((c) => {
             const over = (c.ends_at && c.ends_at < now) || (c.max_uses != null && c.uses >= c.max_uses);
             return (

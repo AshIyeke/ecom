@@ -127,6 +127,7 @@ export async function ShelfPage({ eyebrow, title, intro, crumbs, scope, hide = [
         </div>
       ) : (
         <>
+          <h2 className="sr-only">{results.length} {results.length === 1 ? "result" : "results"}</h2>
           <ProductGrid products={shown} ranked={ranked} priority />
           {shown.length < results.length && (
             <div className="mt-12 flex flex-col items-center gap-4">

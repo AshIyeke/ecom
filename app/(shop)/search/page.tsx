@@ -33,13 +33,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               ))}
             </div>
           )}
-          <p className="mb-6 text-body text-soft" aria-live="polite">
+          <h2 className="mb-6 text-body font-normal text-soft normal-case tracking-normal" aria-live="polite">
             {r.products.length === 0 ? (
               <>No perfumes match &ldquo;{r.q}&rdquo;.</>
             ) : (
               <>{r.products.length}{r.products.length === 48 ? "+" : ""} results for &ldquo;{r.q}&rdquo;</>
             )}
-          </p>
+          </h2>
           {r.products.length > 0 ? (
             <ProductGrid products={r.products} priority />
           ) : (

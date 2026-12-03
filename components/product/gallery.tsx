@@ -22,7 +22,7 @@ export function Gallery({ images, name, placeholder }: { images: Img[]; name: st
             className="object-contain p-10 lg:p-16"
           />
         ) : (
-          <div aria-hidden className="flex h-full items-center justify-center text-logo text-[64px] text-soft/30">{placeholder}</div>
+          <div aria-hidden data-mark={placeholder} className="flex h-full items-center justify-center text-logo text-[64px] text-soft/30 before:content-[attr(data-mark)]" />
         )}
       </div>
       {images.length > 1 && (

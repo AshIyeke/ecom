@@ -42,9 +42,7 @@ export function ProductCard({ product, rank, priority = false, className }: { pr
             className={cn("object-contain p-6 transition-transform duration-500 ease-quiet group-hover:scale-[1.03]", soldOut && "opacity-60")}
           />
         ) : (
-          <div aria-hidden className="flex h-full items-center justify-center text-logo text-soft/40">
-            {product.number ?? "O&O"}
-          </div>
+          <div aria-hidden data-mark={product.number ?? "O&O"} className="flex h-full items-center justify-center text-logo text-soft/40 before:content-[attr(data-mark)]" />
         )}
         {product.family && (
           <FamilyChip name={product.family.name} gem={product.family.gem} onPhoto className="absolute top-3 left-3" />

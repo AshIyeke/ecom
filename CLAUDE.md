@@ -79,6 +79,12 @@ Next 16 (App Router; `proxy.ts` replaces middleware) · React 19 · Tailwind v4 
 - Admin forms use `ActionForm` (`components/admin/action-form.tsx`) so a failed submit keeps what was typed; entry forms that should clear after success key on `state.at`.
 - Pick lists print from `/admin/orders/pick-list?ids=…` and stamp `pick_list_printed_at`. Sign in as staff in dev with `scripts/dev-sign-in-code.mts owner@example.com` (or manager@, packing@).
 
+## Content and SEO (M9)
+- Help and policy pages (`/about`, `/authenticity`, `/delivery`, `/returns`, `/help`, `/privacy`, `/terms`, `/cookies`) use `ContentPage` / `ContentSection` / `Facts` (`components/content/content-page.tsx`). Figures (fees, cut-off, windows, VAT) come from `getSettings()`, never typed into copy. The legal pages are drafts: get them reviewed before launch.
+- The cookie policy lists the cookies the shop really sets; add any new cookie (or analytics) there first. `CookieChoicesButton` reopens the banner (`oo:cookies` event).
+- `app/sitemap.ts` (public pages, brands, families, layering sets, published products) and `app/robots.ts` use `NEXT_PUBLIC_SITE_URL`. Private and transactional pages set `robots: { index: false }`; shelf pages canonicalise filtered URLs. Structured data via `JsonLd` (`components/content/json-ld.tsx`): Store + WebSite search on home, FAQPage on help, Product on product pages, BreadcrumbList in `Breadcrumbs`.
+- Accessibility check: axe-core from `node_modules/axe-core/axe.min.js`, run with reduced motion on (fade-ins hide headings from axe otherwise). Decorative placeholder text is drawn with CSS `content` so it isn't read or contrast-checked.
+
 ## Design rules (handoff)
 Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero and #OudAndOrigin band only), caramel `#935C37` (eyebrows, focus ring), berry `#B4002A` (errors, sale). Square corners everywhere. DM Sans; Cormorant Garamond for the logo only. Headings Light caps. Prices SemiBold tabular. Focus: 2 px caramel ring outside. Motion is quiet and fully off under reduced motion. Custom type utilities (`text-h2`, `text-eyebrow`, `text-btn-lg`…) are registered with tailwind-merge in `lib/utils.ts`: add new ones there too.
 - Designer images come from the brands' CDNs and are **for development only**: do not ship without permission.
@@ -90,4 +96,4 @@ Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero
 - Never send the owner's personal details to outside services.
 
 ## Build order
-M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages ✓ · M4 bag, checkout, Paystack ✓ · M5 email-code auth, account ✓ · M6 Resend emails, outbox, cron ✓ · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact ✓ · M8 admin ✓ · M9 content pages, SEO, accessibility. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.
+M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages ✓ · M4 bag, checkout, Paystack ✓ · M5 email-code auth, account ✓ · M6 Resend emails, outbox, cron ✓ · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact ✓ · M8 admin ✓ · M9 content pages, SEO, accessibility ✓. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.

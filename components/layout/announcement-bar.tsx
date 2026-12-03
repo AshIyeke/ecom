@@ -4,8 +4,8 @@ export async function AnnouncementBar() {
   const block = await getContentBlock<{ items: string[] }>("announcement");
   const items = block?.items?.length ? block.items : ["Same-day delivery across Lagos", "Two free samples with every order"];
   return (
-    <div className="bg-ink px-edge py-2.5 text-center text-meta text-on-ink">
+    <aside aria-label="Announcements" className="bg-ink px-edge py-2.5 text-center text-meta text-on-ink">
       {items.join(" · ")}
-    </div>
+    </aside>
   );
 }

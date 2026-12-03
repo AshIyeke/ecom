@@ -53,7 +53,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
         ))}
       </div>
 
-      <Table head={["", "Product", "Type", "Sizes and stock", "From", "Status"]} empty="No products match.">
+      <Table head={[<span key="p" className="sr-only">Photo</span>, "Product", "Type", "Sizes and stock", "From", "Status"]} empty="No products match.">
         {rows.map((p) => (
           <tr key={p.id} className="hover:bg-panel">
             <td className="w-14">
