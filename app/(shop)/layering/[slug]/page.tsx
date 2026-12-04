@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ProductPhoto } from "@/components/product/product-photo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBundle, getBundles } from "@/lib/data/bundles";
@@ -36,7 +36,7 @@ export default async function LayeringSetPage({ params }: Props) {
         <div className="grid grid-cols-2 gap-px self-start bg-line">
           {[mist, perfume].map((i) => (
             <Link key={i.variant.id} href={`/p/${i.product.slug}`} className="relative aspect-[4/5] bg-panel">
-              {i.product.image && <Image src={i.product.image.url} alt={`${brandOf(i)} ${i.product.displayName}`} fill priority sizes="(min-width: 1024px) 30vw, 50vw" className="object-contain p-8" />}
+              {i.product.image && <ProductPhoto src={i.product.image.url} alt={`${brandOf(i)} ${i.product.displayName}`} fill priority sizes="(min-width: 1024px) 30vw, 50vw" className="object-contain p-8" />}
               {i.product.family && <FamilyChip name={i.product.family.name} gem={i.product.family.gem} onPhoto className="absolute top-3 left-3" />}
             </Link>
           ))}

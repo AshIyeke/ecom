@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ProductPhoto } from "@/components/product/product-photo";
 import { getBundles } from "@/lib/data/bundles";
 import { getCatalogue } from "@/lib/data/catalogue";
 import { getSettings } from "@/lib/data/settings";
@@ -35,7 +35,7 @@ export default async function DiscoveryPage() {
           <div className={`grid gap-px self-start bg-line ${s.items.length <= 4 ? "grid-cols-2" : "grid-cols-3"}`}>
             {s.items.slice(0, 6).map((i) => (
               <div key={i.variant.id} className="relative aspect-square bg-panel">
-                {i.product.image && <Image src={i.product.image.url} alt="" fill sizes="(min-width: 1024px) 15vw, 33vw" className="object-contain p-4" />}
+                {i.product.image && <ProductPhoto src={i.product.image.url} alt="" fill sizes="(min-width: 1024px) 15vw, 33vw" className="object-contain p-4" />}
               </div>
             ))}
           </div>

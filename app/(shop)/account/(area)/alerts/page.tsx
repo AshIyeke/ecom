@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ProductPhoto } from "@/components/product/product-photo";
 import Link from "next/link";
 import { getMyAlerts } from "@/lib/data/account";
 import { CancelAlert } from "@/components/account/remove-buttons";
@@ -31,7 +31,7 @@ export default async function AlertsPage() {
             return (
               <li key={a.id} className="flex items-center gap-4 border-b border-line py-4">
                 <div className="relative size-16 shrink-0 bg-panel">
-                  {a.product?.image && <Image src={a.product.image.url} alt="" fill sizes="64px" className="object-contain p-1.5" />}
+                  {a.product?.image && <ProductPhoto src={a.product.image.url} alt="" fill sizes="64px" className="object-contain p-1.5" />}
                 </div>
                 <div className="min-w-0 flex-1 text-body">
                   {a.product ? <Link href={`/p/${a.product.slug}`} className="link-quiet">{name}</Link> : <span>{name}</span>}

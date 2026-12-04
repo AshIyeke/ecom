@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { ProductPhoto } from "@/components/product/product-photo";
 import { cn } from "@/lib/utils";
 
 type Img = { url: string; alt: string | null; credit: string | null };
@@ -13,7 +13,8 @@ export function Gallery({ images, name, placeholder }: { images: Img[]; name: st
     <div className="flex flex-col gap-2 lg:sticky lg:top-24">
       <div className="relative aspect-square overflow-hidden bg-panel">
         {current ? (
-          <Image
+          <ProductPhoto
+            key={current.url}
             src={current.url}
             alt={current.alt ?? name}
             fill
@@ -37,7 +38,7 @@ export function Gallery({ images, name, placeholder }: { images: Img[]; name: st
               onClick={() => setActive(i)}
               className={cn("relative size-20 border bg-panel", i === active ? "border-ink" : "border-transparent")}
             >
-              <Image src={img.url} alt="" fill sizes="80px" className="object-contain p-2" />
+              <ProductPhoto src={img.url} alt="" fill sizes="80px" className="object-contain p-2" />
             </button>
           ))}
         </div>

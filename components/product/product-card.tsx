@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ProductPhoto } from "@/components/product/product-photo";
 import Link from "next/link";
 import type { ProductView } from "@/lib/data/catalogue";
 import { FamilyChip } from "@/components/ui/family-chip";
@@ -33,7 +33,8 @@ export function ProductCard({ product, rank, priority = false, className }: { pr
     <article className={cn("group relative flex flex-col", className)}>
       <div className="relative aspect-square overflow-hidden bg-panel">
         {product.image ? (
-          <Image
+          <ProductPhoto
+            mark={product.number ?? "O&O"}
             src={product.image.url}
             alt={product.image.alt ?? `${brand} ${product.displayName}`}
             fill

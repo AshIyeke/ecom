@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ProductPhoto } from "@/components/product/product-photo";
 import Link from "next/link";
 import { getBundles } from "@/lib/data/bundles";
 import { getSettings } from "@/lib/data/settings";
@@ -31,7 +31,7 @@ export default async function LayeringPage() {
                   {[mist, perfume].map((i, n) => (
                     <div key={n} className="relative aspect-square overflow-hidden bg-panel">
                       {i?.product.image && (
-                        <Image src={i.product.image.url} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="object-contain p-6 transition-transform duration-500 ease-quiet group-hover:scale-[1.03]" />
+                        <ProductPhoto src={i.product.image.url} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="object-contain p-6 transition-transform duration-500 ease-quiet group-hover:scale-[1.03]" />
                       )}
                     </div>
                   ))}

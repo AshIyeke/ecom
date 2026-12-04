@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ProductPhoto } from "@/components/product/product-photo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -35,7 +35,7 @@ export default async function SetAlertPage({ searchParams }: { searchParams: Pro
     <div className="px-edge py-section mx-auto grid max-w-5xl gap-10 md:grid-cols-[minmax(0,320px)_1fr] md:gap-16">
       <Link href={`/p/${p.slug}`} className="flex items-center gap-4 md:block">
         <div className="relative aspect-square w-24 shrink-0 bg-panel md:w-auto">
-          {p.image && <Image src={p.image.url} alt={p.image.alt ?? `${brand} ${p.displayName}`} fill sizes="(min-width: 768px) 320px, 96px" className="object-contain p-2 md:p-8" />}
+          {p.image && <ProductPhoto src={p.image.url} alt={p.image.alt ?? `${brand} ${p.displayName}`} fill sizes="(min-width: 768px) 320px, 96px" className="object-contain p-2 md:p-8" />}
         </div>
         <div>
           <p className="text-body md:mt-3">

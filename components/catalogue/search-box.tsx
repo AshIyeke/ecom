@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { ProductPhoto } from "@/components/product/product-photo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
@@ -133,7 +133,7 @@ export function SearchBox({ initial = "" }: { initial?: string }) {
                   <li key={p.slug}>
                     <Link href={`/p/${p.slug}`} className="flex items-center gap-4 p-2 hover:bg-panel">
                       <span className="relative size-12 shrink-0 bg-panel">
-                        {p.image && <Image src={p.image} alt="" fill sizes="48px" className="object-contain p-1" />}
+                        {p.image && <ProductPhoto src={p.image} alt="" fill sizes="48px" className="object-contain p-1" />}
                       </span>
                       <span className="min-w-0 flex-1 text-body">
                         <span className="font-medium">{p.brand}</span> <span className="font-light">{p.name}</span>

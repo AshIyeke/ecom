@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Image from "next/image";
+import { ProductPhoto } from "@/components/product/product-photo";
 import Link from "next/link";
 import { Minus, Plus } from "lucide-react";
 import { updateLineQty } from "@/lib/actions/bag";
@@ -31,7 +31,7 @@ export function BagLineRow({ line, compact = false }: { line: Line; compact?: bo
   return (
     <li className={cn("flex gap-4 border-b border-line py-5", pending && "opacity-60")} aria-busy={pending}>
       <div className="relative size-24 shrink-0 bg-panel lg:size-28">
-        {line.image ? <Image src={line.image} alt="" fill sizes="112px" className="object-contain p-2" /> : null}
+        {line.image ? <ProductPhoto src={line.image} alt="" fill sizes="112px" className="object-contain p-2" /> : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-4">

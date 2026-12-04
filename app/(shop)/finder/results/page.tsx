@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ProductPhoto } from "@/components/product/product-photo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -39,7 +39,7 @@ export default async function FinderResultsPage({ searchParams }: { searchParams
         )}
         <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-16">
           <Link href={`/p/${top.slug}`} className="relative block aspect-square bg-panel">
-            {top.image && <Image src={top.image.url} alt={top.image.alt ?? `${brand} ${top.displayName}`} fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-contain p-10" />}
+            {top.image && <ProductPhoto src={top.image.url} alt={top.image.alt ?? `${brand} ${top.displayName}`} fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-contain p-10" />}
             {top.family && <FamilyChip name={top.family.name} gem={top.family.gem} onPhoto className="absolute top-4 left-4" />}
           </Link>
           <div className="flex flex-col">
