@@ -20,6 +20,7 @@ export function QuickAdd({
   soldOut,
   href,
   name,
+  short = false,
 }: {
   variantId: string | null;
   price: number | null;
@@ -28,6 +29,8 @@ export function QuickAdd({
   soldOut: boolean;
   href: string;
   name: string;
+  /** "Add" at every width (small cards). */
+  short?: boolean;
 }) {
   const [pending, start] = useTransition();
   const [state, setState] = useState<{ ok: boolean; text: string } | null>(null);
@@ -65,7 +68,7 @@ export function QuickAdd({
         }
       >
         <span className={label}>
-          {pending ? "Adding…" : state?.ok ? "Added" : <><span className="md:hidden">Add</span><span className="hidden md:inline">Add to bag</span></>}
+          {pending ? "Adding…" : state?.ok ? "Added" : short ? "Add" : <><span className="md:hidden">Add</span><span className="hidden md:inline">Add to bag</span></>}
         </span>
         {price !== null && (
           <span className="tabular flex items-baseline gap-1.5 text-[12px] leading-none font-semibold md:text-[13px]">

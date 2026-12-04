@@ -27,7 +27,23 @@ const BACKDROP = "bg-[linear-gradient(180deg,#ebddcb_0%,#e4d5c0_80%,#d9c5ac_80%,
  * Our own photos are full studio shots (cover); brand photos are cut-outs on white, so they sit
  * inside the frame and multiply onto the backdrop.
  */
-export function ProductCard({ product, rank, priority = false, className }: { product: ProductView; rank?: number; priority?: boolean; className?: string }) {
+export function ProductCard({
+  product,
+  rank,
+  priority = false,
+  className,
+  compact = false,
+  note,
+}: {
+  product: ProductView;
+  rank?: number;
+  priority?: boolean;
+  className?: string;
+  /** Account "Saved for later" card (Figma 371:4149): wider photo, no family chip, "Add" bar. */
+  compact?: boolean;
+  /** Replaces the type and size line, e.g. "In stock" or "Back-in-stock alert on". */
+  note?: string;
+}) {
   const full = product.variants.filter((v) => !v.isSample);
   const buy = full.find((v) => v.stock !== "sold_out") ?? full[0];
   const soldOut = product.stock === "sold_out";
@@ -39,7 +55,7 @@ export function ProductCard({ product, rank, priority = false, className }: { pr
 
   return (
     <article className={cn("group relative flex flex-col transition-transform duration-300 ease-quiet hover:-translate-y-0.5", className)}>
-      <div className={cn("relative aspect-square overflow-hidden", BACKDROP)}>
+      <div className={cn("relative overflow-hidden", compact ? "aspect-[173/150] lg:aspect-[240/175]" : "aspect-square", BACKDROP)}>
         {product.image ? (
           <ProductPhoto
             mark={product.number ?? "O&O"}
@@ -47,7 +63,7 @@ export function ProductCard({ product, rank, priority = false, className }: { pr
             alt={product.image.alt ?? name}
             fill
             priority={priority}
-            sizes="(min-width: 1440px) 318px, (min-width: 1024px) 30vw, 50vw"
+            sizes={compact ? "(min-width: 1024px) 240px, 50vw" : "(min-width: 1440px) 318px, (min-width: 1024px) 30vw, 50vw"}
             className={cn(
               "transition-[transform,opacity] duration-500 ease-quiet group-hover:scale-[1.03]",
               studio ? "object-cover" : "object-contain p-[14%] mix-blend-multiply",
@@ -57,7 +73,7 @@ export function ProductCard({ product, rank, priority = false, className }: { pr
         ) : (
           <div aria-hidden data-mark={product.number ?? "O&O"} className="flex h-full items-center justify-center text-logo text-soft/40 before:content-[attr(data-mark)]" />
         )}
-        {product.family && (
+        {product.family && !compact && (
           <span className="absolute top-2 left-2 z-10 flex items-center gap-1.5 bg-canvas px-1.5 py-1 text-[10px] leading-none font-medium text-ink md:top-3 md:left-3 md:px-2 md:py-[5px] md:text-[11px]">
             <Gem color={product.family.gem} />
             {product.family.name}
@@ -70,15 +86,17 @@ export function ProductCard({ product, rank, priority = false, className }: { pr
           </span>
         )}
         {soldOut && <span className="absolute right-2 bottom-2 bg-canvas px-2 py-1 text-meta md:right-3 md:bottom-3">Sold out</span>}
-        {!soldOut && product.stock === "low_stock" && <span className="absolute right-2 bottom-2 bg-canvas px-2 py-1 text-meta md:right-3 md:bottom-3">Only a few left</span>}
+        {!soldOut && !compact && product.stock === "low_stock" && <span className="absolute right-2 bottom-2 bg-canvas px-2 py-1 text-meta md:right-3 md:bottom-3">Only a few left</span>}
       </div>
       <div className="flex flex-1 flex-col gap-1 py-2.5 md:py-3.5">
-        <h3 className="text-[13px] leading-snug font-medium md:text-[15px]">
+        <h3 className={cn("text-[13px] leading-snug font-medium", !compact && "md:text-[15px]")}>
           <Link href={href} className="after:absolute after:inset-0">{name}</Link>
         </h3>
-        <p className="text-[11px] leading-snug text-soft md:text-[12px]">
-          {[kindLabel, sizeLabel(buy?.sizeMl)].filter(Boolean).join("  ·  ")}
-        </p>
+        {note ? (
+          <p className="text-[12px] leading-snug">{note}</p>
+        ) : (
+          <p className="text-[11px] leading-snug text-soft md:text-[12px]">{[kindLabel, sizeLabel(buy?.sizeMl)].filter(Boolean).join("  ·  ")}</p>
+        )}
       </div>
       <QuickAdd
         variantId={soldOut ? null : (buy?.id ?? null)}
@@ -88,6 +106,7 @@ export function ProductCard({ product, rank, priority = false, className }: { pr
         soldOut={soldOut}
         href={href}
         name={name}
+        short={compact}
       />
     </article>
   );

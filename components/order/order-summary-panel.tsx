@@ -48,7 +48,7 @@ function rowsFor(l: Line, catalogue: ProductView[], kids: Line[]): Row[] {
         .sort((a, b) => Number(b.product?.shelf === "own") - Number(a.product?.shelf === "own"));
     }
   }
-  const single: Row[] = [{ key: l.id, product: findProduct(parts[0], catalogue), name: parts[0], detail: [parts.length > 1 ? `with ${parts.slice(1).join(" + ")}` : l.sizeMl ? sizeLabel(l.sizeMl) : null, `Qty ${l.qty}`].filter(Boolean).join(" · "), total: l.lineTotal, list }];
+  const single: Row[] = [{ key: l.id, product: (l.productSlug ? catalogue.find((p) => p.slug === l.productSlug) : undefined) ?? findProduct(parts[0], catalogue), name: parts[0], detail: [parts.length > 1 ? `with ${parts.slice(1).join(" + ")}` : l.sizeMl ? sizeLabel(l.sizeMl) : null, `Qty ${l.qty}`].filter(Boolean).join(" · "), total: l.lineTotal, list }];
   if (parts.length < 2 || !pct) return single;
   // A name can belong to a perfume and a body mist: try every size of every match.
   const options = parts.map((n) => {
@@ -65,6 +65,13 @@ function rowsFor(l: Line, catalogue: ProductView[], kids: Line[]): Row[] {
   return match
     .map((o, i) => ({ key: `${l.id}-${i}`, product: o.p, name: parts[i], detail: [sizeLabel(o.v.sizeMl), `Qty ${l.qty}`].filter(Boolean).join(" · "), total: per(o), list: o.v.listPrice * l.qty }))
     .sort((a, b) => Number(b.product?.shelf === "own") - Number(a.product?.shelf === "own"));
+}
+
+/** The products in an order (a set as its parts), own shelf first: for order photos. */
+export function orderProducts(order: OrderView, catalogue: ProductView[]): ProductView[] {
+  const parents = order.lines.filter((l) => !l.parentId && !l.isFreeSample);
+  const found = parents.flatMap((l) => rowsFor(l, catalogue, order.lines.filter((c) => c.parentId === l.id))).flatMap((r) => (r.product ? [r.product] : []));
+  return [...new Map(found.map((p) => [p.id, p])).values()];
 }
 
 /**

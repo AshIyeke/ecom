@@ -156,3 +156,34 @@ export function DeliveryBlock({ order, atelierAddress }: { order: OrderView; ate
     </div>
   );
 }
+
+/**
+ * Compact tracker (Figma account 208:584): a 3 px bar per step, ink once reached, with the step
+ * under it in caps. `short` uses "Rider" for the phone.
+ */
+export function StepBars({ order, className }: { order: Pick<OrderView, "status" | "deliveryMethod">; className?: string }) {
+  if (order.status === "cancelled" || order.status === "awaiting_payment") return null;
+  const steps = order.deliveryMethod === "pickup" ? PICKUP_STEPS : DELIVERY_STEPS;
+  const current = steps.indexOf(order.status);
+  const done = current === -1 ? steps.length - 1 : current;
+  return (
+    <ol className={cn("flex gap-1 lg:gap-0", className)}>
+      {steps.map((s, i) => (
+        <li key={s} className="flex min-w-0 flex-1 flex-col gap-2 lg:gap-2.5 lg:pr-1.5 lg:last:pr-0">
+          <span aria-hidden className={cn("h-[3px] w-full", i <= done ? "bg-ink" : "bg-ink/15")} />
+          <span className={cn("truncate text-[10px] tracking-[0.03em] uppercase lg:text-[12px]", i <= done ? "font-medium" : "text-soft")}>
+            {s === "with_rider" ? (
+              <>
+                <span className="lg:hidden">Rider</span>
+                <span className="max-lg:hidden">With rider</span>
+              </>
+            ) : (
+              STEP_LABEL[s]
+            )}
+            {i === done && <span className="sr-only"> (now)</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}

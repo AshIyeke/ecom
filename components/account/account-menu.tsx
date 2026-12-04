@@ -6,45 +6,108 @@ import { cn } from "@/lib/utils";
 import { signOut } from "@/lib/actions/auth";
 
 export const ACCOUNT_LINKS = [
-  { href: "/account", label: "Overview" },
-  { href: "/account/orders", label: "Orders" },
-  { href: "/account/returns", label: "Returns" },
-  { href: "/account/wishlist", label: "Wishlist" },
-  { href: "/account/alerts", label: "Alerts" },
-  { href: "/account/addresses", label: "Addresses" },
-  { href: "/account/details", label: "Your details" },
+  { href: "/account", label: "Overview", short: "Overview" },
+  { href: "/account/orders", label: "Orders", short: "Orders" },
+  { href: "/account/returns", label: "Returns", short: "Returns" },
+  { href: "/account/wishlist", label: "Wishlist", short: "Wishlist" },
+  { href: "/account/addresses", label: "Addresses", short: "Addresses" },
+  { href: "/account/details", label: "Your details", short: "Details" },
+  { href: "/account/alerts", label: "Alerts", short: "Alerts" },
 ] as const;
 
-/** Side menu on desktop, sideways chips on phone; the active item has an ink rule. */
-export function AccountMenu() {
+export type MenuCounts = Partial<Record<(typeof ACCOUNT_LINKS)[number]["href"], number>>;
+
+function useActive() {
   const path = usePathname();
-  const active = (href: string) => (href === "/account" ? path === href : path.startsWith(href));
+  return (href: string) => (href === "/account" ? path === href : path.startsWith(href));
+}
+
+/**
+ * Account menu, desktop (Figma 208:548): "My account", items in caps with counts, the active one on
+ * panel with a 2 px ink rule, then Sign out. On the phone the overview shows `AccountChips` and the
+ * other pages `AccountBack` instead.
+ */
+export function AccountMenu({ counts = {} }: { counts?: MenuCounts }) {
+  const active = useActive();
   return (
-    <nav aria-label="Your account" className="print:hidden">
-      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0">
-        {ACCOUNT_LINKS.map((l) => (
-          <li key={l.href} className="shrink-0">
-            <Link
-              href={l.href}
-              aria-current={active(l.href) ? "page" : undefined}
-              className={cn(
-                "block whitespace-nowrap text-body transition-colors",
-                "border border-line px-4 py-2.5 lg:border-0 lg:border-l-2 lg:border-transparent lg:py-3 lg:pl-4",
-                active(l.href) ? "border-ink bg-ink text-on-ink lg:border-ink lg:bg-transparent lg:text-ink lg:font-medium" : "text-soft hover:text-ink",
-              )}
-            >
-              {l.label}
-            </Link>
-          </li>
-        ))}
-        <li className="shrink-0 lg:mt-6 lg:border-t lg:border-line lg:pt-4">
-          <form action={signOut}>
-            <button type="submit" className="whitespace-nowrap border border-line px-4 py-2.5 text-body text-soft hover:text-ink lg:border-0 lg:py-3 lg:pl-4">
-              Sign out
-            </button>
-          </form>
-        </li>
+    <nav aria-label="Your account" className="flex flex-col print:hidden max-lg:hidden">
+      <p className="pb-5 text-[11px] font-medium tracking-[0.05em] text-soft uppercase">My account</p>
+      <ul className="flex flex-col">
+        {ACCOUNT_LINKS.map((l) => {
+          const on = active(l.href);
+          const n = counts[l.href];
+          return (
+            <li key={l.href}>
+              <Link
+                href={l.href}
+                aria-current={on ? "page" : undefined}
+                className={cn(
+                  "flex items-center justify-between py-3.5 text-[14px] tracking-[0.03em] uppercase transition-colors",
+                  on ? "border-l-2 border-ink bg-panel pl-3.5 font-medium" : "border-b border-line hover:text-soft",
+                )}
+              >
+                {l.label}
+                {!!n && <span className="pr-3 text-[13px] tracking-normal text-soft normal-case">{n}</span>}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <form action={signOut} className="pt-6">
+        <button type="submit" className="text-[12px] font-medium tracking-[0.04em] text-soft uppercase underline underline-offset-2 hover:text-ink">
+          Sign out
+        </button>
+      </form>
+    </nav>
+  );
+}
+
+/** Phone overview (Figma 209:557): the menu as chips that scroll sideways; the current one in ink. */
+export function AccountChips() {
+  const active = useActive();
+  return (
+    <nav aria-label="Your account" className="lg:hidden">
+      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+        {ACCOUNT_LINKS.map((l) => {
+          const on = active(l.href);
+          return (
+            <li key={l.href} className="shrink-0">
+              <Link
+                href={l.href}
+                aria-current={on ? "page" : undefined}
+                className={cn(
+                  "flex h-10 items-center border px-3.5 text-[12px] font-medium tracking-[0.03em] whitespace-nowrap uppercase",
+                  on ? "border-ink bg-ink text-on-ink" : "border-ink",
+                )}
+              >
+                {l.short}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
+  );
+}
+
+/** Phone, every account page but the overview (Figma 215:594): "← My account". */
+export function AccountBack() {
+  const path = usePathname();
+  if (path === "/account") return null;
+  return (
+    <Link href="/account" className="mb-2 inline-flex text-[11px] font-medium tracking-[0.05em] text-soft uppercase hover:text-ink lg:hidden print:hidden">
+      ← My account
+    </Link>
+  );
+}
+
+/** Phone overview foot (Figma 209:656). */
+export function SignOutButton({ className }: { className?: string }) {
+  return (
+    <form action={signOut} className={className}>
+      <button type="submit" className="flex h-[52px] w-full items-center justify-center border border-ink text-btn-lg hover:bg-panel">
+        Sign out
+      </button>
+    </form>
   );
 }
