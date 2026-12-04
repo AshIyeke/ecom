@@ -46,3 +46,7 @@ supabase/.temp/
 supabase/backup/
 
 .playwright-mcp/
+
+# Playwright
+/test-results/
+/playwright-report/

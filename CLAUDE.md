@@ -96,4 +96,10 @@ Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero
 - Never send the owner's personal details to outside services.
 
 ## Build order
-M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages ✓ · M4 bag, checkout, Paystack ✓ · M5 email-code auth, account ✓ · M6 Resend emails, outbox, cron ✓ · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact ✓ · M8 admin ✓ · M9 content pages, SEO, accessibility ✓. Tests: Vitest for `lib/domain`, Playwright at 390 and 1440.
+M0 security fixes ✓ · M1 schema, RLS, RPCs, seed ✓ · M2 tokens, shell, home ✓ · M3 catalogue pages ✓ · M4 bag, checkout, Paystack ✓ · M5 email-code auth, account ✓ · M6 Resend emails, outbox, cron ✓ · M7 returns, wishlist, alerts, reviews, Finder, layering, discovery, gifts, newsletter, contact ✓ · M8 admin ✓ · M9 content pages, SEO, accessibility ✓ · Tests ✓.
+
+## Tests
+- `npm test`: Vitest unit tests in `tests/unit` (checkout rules, status machine, returns window and refunds, Finder scoring, settings paths, webhook signature, order-link tokens). No network. `server-only` is stubbed in `vitest.config.ts`.
+- `npm run test:db`: `tests/db` against the linked project: `canMove()` matches SQL `order_transition_allowed` for all 100 pairs, `quote_cart` prices OO-10482 at ₦204,200 (₦3,500 same-day, ₦14,247 VAT), and anon RLS/RPC refusals (expects `42501`, not a wrong-arguments error). Carts it makes are deleted.
+- `npm run test:e2e`: Playwright at 1440 (`desktop`) and 390 (`phone`) on port 3125 against a production build (`npm run build` first; reuses a running server). Guest checkout by bank transfer to pickup, bag price, 404, sign-in guard, Ada's orders, and a return on her latest delivered order inside the window (skipped if none). Test shoppers are `e2e-…@example.com`; `tests/e2e/teardown.ts` deletes their orders, and the return test restores the order. `EMAIL_REDIRECT_TO` is blanked for the server so no test mail reaches a real inbox.
+- Selectors: checkout fields by id (`#email`): the labels "Email" and "Phone" also match the newsletter and marketing fields.
