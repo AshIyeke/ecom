@@ -190,6 +190,7 @@ export async function cancelAlert(id: string): Promise<void> {
   const supabase = await createClient();
   await supabase.from("stock_alerts").update({ status: "cancelled" }).eq("id", id);
   revalidatePath("/account/alerts");
+  revalidatePath("/account/wishlist");
 }
 
 export async function removeFromWishlist(productId: string): Promise<void> {
