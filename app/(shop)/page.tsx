@@ -9,6 +9,7 @@ import { Gem } from "@/components/ui/gem";
 import { HeroEnter } from "@/components/motion/motion-provider";
 import { naira } from "@/lib/format";
 import { JsonLd } from "@/components/content/json-ld";
+import { HashtagBand } from "@/components/content/hashtag-band";
 import { cn } from "@/lib/utils";
 
 import heroBottle from "@/public/images/home/hero-smoked-agarwood.webp";
@@ -312,33 +313,7 @@ export default async function Home() {
       )}
 
       {/* 09 Hashtag and promises */}
-      <section className="flex flex-col gap-10 bg-peach px-4 pt-12 lg:gap-[72px] lg:px-12 lg:pt-24">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex flex-col gap-2.5 lg:gap-4">
-            <p className="text-[12px] font-medium tracking-[0.06em] text-caramel uppercase">On Instagram</p>
-            <p className="text-hashtag" data-reveal>#OudAndOrigin</p>
-          </div>
-          <div className="flex flex-col gap-6 lg:w-[340px] lg:pb-3.5">
-            <p className="text-body-lg text-soft">Wearing one of ours? Post it with the tag. With your OK, we share favourites here and on our Instagram.</p>
-            <a href="https://www.instagram.com/explore/tags/oudandorigin/" target="_blank" rel="noopener noreferrer" className={cn(outlineBtn, "lg:self-start")}>
-              See the tag on Instagram
-            </a>
-          </div>
-        </div>
-        <ul className="flex flex-col border-t border-ink/20 lg:flex-row">
-          {["Same-day delivery in Lagos", `${WORDS[samples] ?? samples} free samples with every order`, "Card, transfer or USSD"].map((t, i) => (
-            <li
-              key={t}
-              className={cn(
-                "py-4 text-[12px] font-medium tracking-[0.06em] uppercase lg:flex-1 lg:py-7 lg:text-center",
-                i > 0 && "border-t border-ink/20 lg:border-t-0 lg:border-l",
-              )}
-            >
-              {t}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <HashtagBand samples={samples} />
     </>
   );
 }

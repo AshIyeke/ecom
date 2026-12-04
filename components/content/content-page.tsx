@@ -73,11 +73,4 @@ export function Facts({ rows, caption }: { rows: [React.ReactNode, React.ReactNo
   );
 }
 
-/** "14:00" → "2 pm" */
-export function clock(hhmm: string | undefined): string {
-  if (!hhmm) return "";
-  const [h, m] = hhmm.split(":").map(Number);
-  const suffix = h >= 12 ? "pm" : "am";
-  const h12 = h % 12 || 12;
-  return `${h12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${suffix}`;
-}
+export { clock } from "@/lib/format";

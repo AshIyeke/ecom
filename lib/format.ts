@@ -33,3 +33,12 @@ export function timeOnly(value: string | Date | null | undefined): string {
   if (!value) return "";
   return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: LAGOS }).format(new Date(value));
 }
+
+/** "14:00" → "2 pm" */
+export function clock(hhmm: string | undefined): string {
+  if (!hhmm) return "";
+  const [h, m] = hhmm.split(":").map(Number);
+  const suffix = h >= 12 ? "pm" : "am";
+  const h12 = h % 12 || 12;
+  return `${h12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${suffix}`;
+}

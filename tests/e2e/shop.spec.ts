@@ -21,7 +21,7 @@ test("browse, filter, add to bag and place a bank-transfer order as a guest", as
   await page.goto(`/p/${product.slug}`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Add to bag" }).first().click();
-  await expect(page.getByText(/Added .* to your bag/)).toBeVisible();
+  await expect(page.getByText(/is in your bag/)).toBeVisible();
 
   // Bag → checkout.
   await page.goto("/bag");
@@ -56,10 +56,10 @@ test("browse, filter, add to bag and place a bank-transfer order as a guest", as
 test("the bag shows the size and price that were chosen", async ({ page }) => {
   const product = await inStockProduct();
   await page.goto(`/p/${product.slug}`);
-  const chosen = (await page.locator("label, button").filter({ hasText: /\d+ ml/ }).first().innerText()).replace(/\s+/g, " ");
+  const chosen = (await page.locator("#size option:checked").innerText()).replace(/\s+/g, " ");
   const price = chosen.match(/₦[\d,]+/)![0];
   await page.getByRole("button", { name: "Add to bag" }).first().click();
-  await expect(page.getByText(/Added .* to your bag/)).toBeVisible();
+  await expect(page.getByText(/is in your bag/)).toBeVisible();
   await page.goto("/bag");
   await expect(page.getByRole("link", { name: "Bag, 1 item" })).toBeVisible();
   await expect(page.getByText(price).first()).toBeVisible();
