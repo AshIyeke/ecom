@@ -88,6 +88,8 @@ Next 16 (App Router; `proxy.ts` replaces middleware) · React 19 · Tailwind v4 
 ## Design rules (handoff)
 Colours: canvas `#FFFEFC`, panel `#F9F6F0`, ink `#1B1B19`, peach `#FBE7D2` (hero and #OudAndOrigin band only), caramel `#935C37` (eyebrows, focus ring), berry `#B4002A` (errors, sale). Square corners everywhere. DM Sans; Cormorant Garamond for the logo only. Headings Light caps. Prices SemiBold tabular. Focus: 2 px caramel ring outside. Motion is quiet and fully off under reduced motion. Custom type utilities (`text-h2`, `text-eyebrow`, `text-btn-lg`…) are registered with tailwind-merge in `lib/utils.ts`: add new ones there too.
 - Designer images come from the brands' CDNs and are **for development only**: do not ship without permission.
+- Figma file `lM7InL20VX4JX7S2XQe63x` (Storefront page 3:5, Components 3:4) is the visual source. Photos taken from it live in `public/images/{home,families,products}` (studio shots warm-graded to match the design; house-perfume photos are design stand-ins, stored as `/images/products/<slug>.jpg` rows in `product_images`). Footer leather is `public/images/leather.jpg`.
+- Shared pieces: line icons in `components/ui/icons.tsx` (Figma paths), family `Gem` diamond (`components/ui/gem.tsx`), `Logo size={[phone, desktop]}` (px, via CSS vars so `text-logo` survives tailwind-merge), `text-link` for underlined caps links. Product card = v6 card (warm backdrop, rank numeral, `QuickAdd` buy bar with the price).
 
 ## Working agreements
 - Commit after each finished, building stage (milestone or self-contained piece). Never push unless asked.

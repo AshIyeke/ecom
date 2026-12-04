@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Gem } from "./gem";
 
 /** Gem dot in the family colour plus the family name (cards, filters). */
 export function FamilyChip({
@@ -20,7 +21,7 @@ export function FamilyChip({
         className,
       )}
     >
-      <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: gem }} />
+      <Gem color={gem} />
       {name}
     </span>
   );

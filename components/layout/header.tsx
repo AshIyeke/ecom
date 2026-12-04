@@ -1,43 +1,58 @@
 import Link from "next/link";
-import { Search, User, ShoppingBag } from "lucide-react";
+import { IconBag, IconHeart, IconSearch, IconUser } from "@/components/ui/icons";
 import { Logo } from "./logo";
 import { MAIN_NAV } from "./nav-items";
 import { MobileMenu } from "./mobile-menu";
 
+const SHELVES = MAIN_NAV.filter((i) => i.href !== "/finder");
+
 /**
- * v6 header: desktop logo left, nav centre, search/account/bag right.
- * Phone: menu, logo centred, bag. Sticky on canvas with a hairline.
+ * Figma: Storefront · Header (desktop 181:346, phone 183:367).
+ * Desktop: shelves left, wordmark centred, Scent quiz + search/account/saved/bag right.
+ * Phone: menu + search left, wordmark, saved + bag right.
  */
 export function Header({ bagCount = 0, signedIn = false }: { bagCount?: number; signedIn?: boolean }) {
+  const bagLabel = `Bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`;
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 backdrop-blur-sm">
-      <div className="px-edge grid h-16 grid-cols-[1fr_auto_1fr] items-center lg:h-[72px] lg:grid-cols-[auto_1fr_auto] lg:gap-10">
-        <div className="lg:hidden">
-          <MobileMenu signedIn={signedIn} />
+    <header className="sticky top-0 z-40 border-b border-line bg-canvas">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center px-4 py-[14px] lg:px-12 lg:py-[22px]">
+        {/* Left */}
+        <div className="flex items-center gap-4">
+          <div className="lg:hidden">
+            <MobileMenu signedIn={signedIn} />
+          </div>
+          <Link href="/search" aria-label="Search" className="inline-flex lg:hidden">
+            <IconSearch />
+          </Link>
+          <nav aria-label="Main" className="hidden items-center gap-7 text-body lg:flex">
+            {SHELVES.map((item) => (
+              <Link key={item.href} href={item.href} className="link-quiet whitespace-nowrap">
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </div>
-        <Logo className="justify-self-center lg:justify-self-start" />
-        <nav aria-label="Main" className="hidden justify-center gap-8 lg:flex">
-          {MAIN_NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="text-btn-sm link-quiet py-2">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex items-center justify-self-end gap-1">
-          <Link href="/search" aria-label="Search" className="hidden size-11 items-center justify-center hover:bg-panel lg:inline-flex">
-            <Search className="size-5" strokeWidth={1.4} />
+
+        <Logo className="justify-self-center" size={[16.667, 25]} />
+
+        {/* Right */}
+        <div className="flex items-center justify-self-end gap-4 lg:gap-5">
+          <Link href="/finder" className="link-quiet hidden text-body whitespace-nowrap lg:inline">
+            Scent quiz
           </Link>
-          <Link
-            href="/account"
-            aria-label={signedIn ? "Your account" : "Sign in"}
-            className="hidden size-11 items-center justify-center hover:bg-panel lg:inline-flex"
-          >
-            <User className="size-5" strokeWidth={1.4} />
+          <Link href="/search" aria-label="Search" className="hidden lg:inline-flex">
+            <IconSearch />
           </Link>
-          <Link href="/bag" aria-label={`Bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`} className="relative inline-flex size-11 items-center justify-center hover:bg-panel">
-            <ShoppingBag className="size-5" strokeWidth={1.4} />
+          <Link href="/account" aria-label={signedIn ? "Your account" : "Sign in"} className="hidden lg:inline-flex">
+            <IconUser />
+          </Link>
+          <Link href="/account/wishlist" aria-label="Saved" className="inline-flex">
+            <IconHeart />
+          </Link>
+          <Link href="/bag" aria-label={bagLabel} className="inline-flex items-center gap-1.5">
+            <IconBag />
             {bagCount > 0 && (
-              <span aria-hidden className="tabular absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center bg-ink px-1 text-[10px] font-semibold text-on-ink">
+              <span aria-hidden className="tabular hidden text-meta lg:inline">
                 {bagCount}
               </span>
             )}

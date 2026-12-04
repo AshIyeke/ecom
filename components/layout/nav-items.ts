@@ -6,16 +6,21 @@ export const MAIN_NAV = [
   { href: "/finder", label: "Scent quiz" },
 ] as const;
 
+/**
+ * Footer columns as in Figma (Storefront · 10 Footer). Links the design shows for
+ * Phase 2 pages that don't exist yet (Collections, Gift cards, Journal, The
+ * perfumer, Events and gifting, Rewards) and the social links (no WhatsApp number
+ * or Instagram handle yet) are left out until there is somewhere to send people.
+ */
 export const FOOTER_COLUMNS = [
   {
     title: "Shop",
     links: [
-      { href: "/our-perfumes", label: "Our perfumes" },
+      { href: "/our-perfumes", label: "Our own perfumes" },
       { href: "/designer-brands", label: "Designer brands" },
       { href: "/body-mists", label: "Body mists" },
-      { href: "/layering", label: "Layering sets" },
-      { href: "/discovery", label: "Discovery sets" },
       { href: "/gifts", label: "Gifts" },
+      { href: "/discovery", label: "Discovery set" },
       { href: "/brands", label: "Brands A to Z" },
       { href: "/bestsellers", label: "Bestsellers" },
     ],
@@ -23,20 +28,20 @@ export const FOOTER_COLUMNS = [
   {
     title: "Help",
     links: [
-      { href: "/track", label: "Track an order" },
       { href: "/delivery", label: "Delivery" },
+      { href: "/authenticity", label: "Authenticity" },
       { href: "/returns", label: "Returns" },
-      { href: "/help", label: "FAQ" },
+      { href: "/track", label: "Track an order" },
       { href: "/contact", label: "Contact us" },
-      { href: "/account", label: "Your account" },
+      { href: "/help", label: "FAQ" },
     ],
   },
   {
     title: "About",
     links: [
+      { href: "/about#harvests", label: "The harvest" },
+      { href: "/about#atelier", label: "Visit the atelier" },
       { href: "/about", label: "Our story" },
-      { href: "/authenticity", label: "Authenticity" },
-      { href: "/finder", label: "Scent quiz" },
     ],
   },
 ] as const;

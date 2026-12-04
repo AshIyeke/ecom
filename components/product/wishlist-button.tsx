@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Heart } from "lucide-react";
+import { IconHeart } from "@/components/ui/icons";
 import { toggleWishlist } from "@/lib/actions/wishlist";
 import { useSaved } from "./saved-provider";
 import { cn } from "@/lib/utils";
@@ -38,11 +38,11 @@ export function WishlistButton({ productId, name, className, withLabel = false }
       aria-busy={pending || undefined}
       className={cn(
         "relative z-10 inline-flex items-center justify-center gap-2 transition-colors",
-        withLabel ? "h-12 border border-line px-4 text-btn-sm hover:border-ink" : "size-9 bg-canvas/90 hover:bg-canvas",
+        withLabel ? "h-12 border border-line px-4 text-btn-sm hover:border-ink" : "size-8 bg-canvas md:size-9",
         className,
       )}
     >
-      <Heart aria-hidden className={cn("size-[18px] transition-colors", on ? "fill-berry stroke-berry" : "stroke-ink")} strokeWidth={1.4} />
+      <IconHeart size={withLabel ? 18 : 16} className={cn("transition-colors", on ? "fill-berry text-berry" : "text-ink")} />
       {withLabel && <span>{on ? "Saved" : "Save"}</span>}
     </button>
   );

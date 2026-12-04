@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { Gem } from "@/components/ui/gem";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -67,7 +68,7 @@ function OptionList({ group, selected, onToggle }: { group: FilterGroup; selecte
                 onChange={() => onToggle(o.id)}
                 className="size-[18px] shrink-0 cursor-pointer appearance-none border border-ink bg-canvas checked:bg-ink checked:bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 fill=%22none%22><path d=%22M3.5 8.5l3 3 6-7%22 stroke=%22%23FFFEFC%22 stroke-width=%221.6%22/></svg>')] checked:bg-center checked:bg-no-repeat"
               />
-              {o.gem && <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: o.gem }} />}
+              {o.gem && <Gem color={o.gem} />}
               <span className="flex-1">{o.label}</span>
               {o.count !== undefined && <span className="tabular text-meta font-normal text-soft">{o.count}</span>}
             </label>

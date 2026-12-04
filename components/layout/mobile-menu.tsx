@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { X } from "lucide-react";
+import { IconMenu } from "@/components/ui/icons";
 import { MAIN_NAV } from "./nav-items";
 
 /** Phone menu: full-height panel, Escape closes, focus returns to the button. */
@@ -35,9 +36,9 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
         aria-expanded={open}
         aria-controls="mobile-menu"
         onClick={() => setOpen(true)}
-        className="-ml-3 inline-flex size-11 items-center justify-center"
+        className="inline-flex"
       >
-        <Menu className="size-5" strokeWidth={1.4} />
+        <IconMenu />
       </button>
       {open && (
         <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex flex-col bg-canvas" data-lenis-prevent>

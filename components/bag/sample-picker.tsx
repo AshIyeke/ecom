@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Gem } from "@/components/ui/gem";
 import { setFreeSamples } from "@/lib/actions/bag";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +39,7 @@ export function SamplePicker({ choices, selected: initial, max }: { choices: Cho
                 onClick={() => toggle(c.productId)}
                 className={cn("flex w-full items-center gap-3 border px-4 py-3 text-left transition-colors", on ? "border-ink bg-panel" : "border-line hover:border-soft")}
               >
-                {c.gem && <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: c.gem }} />}
+                {c.gem && <Gem color={c.gem} />}
                 <span className="flex-1 text-body">{c.name}</span>
                 <span className="text-meta">{on ? "Chosen" : "Choose"}</span>
               </button>

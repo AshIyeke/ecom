@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Gem } from "@/components/ui/gem";
 import Link from "next/link";
 import { searchCatalogue } from "@/lib/data/search";
 import { SearchBox } from "@/components/catalogue/search-box";
@@ -28,7 +29,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               ))}
               {r.families.map((f) => (
                 <Link key={f.id} href={`/families/${f.id}`} className="flex h-9 items-center gap-2 border border-ink px-3 text-body">
-                  <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: f.gem }} />{f.name}
+                  <Gem color={f.gem} />{f.name}
                 </Link>
               ))}
             </div>

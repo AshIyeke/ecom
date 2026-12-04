@@ -239,7 +239,11 @@ async function seedOwnPerfumes() {
       published_at: new Date().toISOString(),
     };
   });
-  await upsertProducts(products, []);
+  // Stand-in bottle photos from the Figma file (public/images/products/<slug>.jpg) until real ones are shot.
+  await upsertProducts(
+    products,
+    ownFile.products.map((p: any) => ({ slug: p.id, url: `/images/products/${p.id}.jpg`, credit: "Design stand-in (Figma)" })),
+  );
   await upsertVariants(ownFile.products.flatMap((p: any) => p.variants.map((v: any) => ({ ...v, slug: p.id }))));
   log(`own perfumes: ${products.length}`);
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Gem } from "@/components/ui/gem";
 import { ProductPhoto } from "@/components/product/product-photo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -155,7 +156,7 @@ export function SearchBox({ initial = "" }: { initial?: string }) {
                     <p className="text-meta font-normal text-soft">Scent families</p>
                     {instant.families.map((f) => (
                       <Link key={f.id} href={`/families/${f.id}`} className="flex items-center gap-2 py-1.5 text-body hover:underline">
-                        <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: f.gem }} />{f.name}
+                        <Gem color={f.gem} />{f.name}
                       </Link>
                     ))}
                   </div>

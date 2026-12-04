@@ -26,13 +26,13 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-8 flex items-end justify-between gap-6 lg:mb-12", className)} data-reveal>
+    <div className={cn("mb-6 flex items-end justify-between gap-6 lg:mb-9", className)} data-reveal>
       <div>
         {eyebrow && <p className="text-eyebrow mb-3">{eyebrow}</p>}
         <As className="text-h2">{title}</As>
       </div>
       {href && (
-        <Link href={href} className="text-btn-sm shrink-0 underline underline-offset-4">
+        <Link href={href} className="text-link shrink-0">
           {linkLabel}
         </Link>
       )}

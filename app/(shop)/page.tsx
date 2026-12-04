@@ -1,24 +1,83 @@
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { getCatalogue, getFamilies, getHarvests, applyFilters } from "@/lib/data/catalogue";
+import { getCatalogue, getFamilies, getHarvests, getBrands, applyFilters } from "@/lib/data/catalogue";
+import { getBundles } from "@/lib/data/bundles";
 import { getSettings } from "@/lib/data/settings";
-import { ProductGrid } from "@/components/product/product-card";
-import { Section, SectionHeading } from "@/components/ui/section";
-import { Button } from "@/components/ui/button";
+import { ProductCard } from "@/components/product/product-card";
+import { AddBundleButton } from "@/components/product/add-bundle";
+import { Gem } from "@/components/ui/gem";
 import { HeroEnter } from "@/components/motion/motion-provider";
 import { naira } from "@/lib/format";
 import { JsonLd } from "@/components/content/json-ld";
+import { cn } from "@/lib/utils";
+
+import heroBottle from "@/public/images/home/hero-smoked-agarwood.webp";
+import harvestStamp from "@/public/images/home/harvest-stamp-07.png";
+import layeringMist from "@/public/images/home/layering-vanilla-28.jpg";
+import layeringNo7 from "@/public/images/home/layering-no-7.jpg";
+import shelfOwn from "@/public/images/home/shelf-our-perfumes.jpg";
+import shelfDesigner from "@/public/images/home/shelf-designer-brands.jpg";
+import harvestPhoto from "@/public/images/home/harvest-incense.jpg";
+import discoveryPhoto from "@/public/images/home/discovery-vials.jpg";
+import famOud from "@/public/images/families/oud-smoky.jpg";
+import famWarm from "@/public/images/families/warm-spicy.jpg";
+import famFresh from "@/public/images/families/fresh-woody.jpg";
+import famSweet from "@/public/images/families/sweet-gourmand.jpg";
+import famFloral from "@/public/images/families/floral.jpg";
 
 export const metadata = { alternates: { canonical: "/" } };
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export const revalidate = 60;
 
+const FAMILY_PHOTOS: Record<string, StaticImageData> = {
+  "oud-smoky": famOud,
+  "warm-spicy": famWarm,
+  "fresh-woody": famFresh,
+  "sweet-gourmand": famSweet,
+  floral: famFloral,
+};
+
+const HERO_SLUG = "smoked-agarwood-07";
+const LAYERING_SLUG = "vanilla-smoked";
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/** Caps link with an underline (Figma "Shop all", "Take the scent quiz"). */
+function CapsLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+  return <Link href={href} className={cn("text-link shrink-0", className)}>{children}</Link>;
+}
+
+const priceBar = "flex h-[52px] items-center bg-ink text-on-ink transition-colors hover:bg-[#33332f]";
+const outlineBtn = "flex h-[52px] items-center justify-center border border-ink px-7 text-btn-lg text-ink transition-colors hover:bg-ink hover:text-on-ink";
+
+/** Figma: Storefront · Home v6 (desktop 181:343, phone 183:364). */
 export default async function Home() {
-  const [catalogue, families, harvests, settings] = await Promise.all([getCatalogue(), getFamilies(), getHarvests(), getSettings()]);
-  const own = applyFilters(catalogue, { shelf: "own" }, []).filter((p) => p.type === "perfume").slice(0, 4);
-  const bestsellers = applyFilters(catalogue, { sort: "bestselling", inStock: true }, []).filter((p) => p.isBestseller).slice(0, 8);
-  const sameDay = settings.delivery?.methods?.find((m) => m.id === "same-day");
+  const [catalogue, families, harvests, brands, layering, discovery, settings] = await Promise.all([
+    getCatalogue(),
+    getFamilies(),
+    getHarvests(),
+    getBrands(),
+    getBundles("layering"),
+    getBundles("discovery_fixed"),
+    getSettings(),
+  ]);
+  const hero = catalogue.find((p) => p.slug === HERO_SLUG) ?? applyFilters(catalogue, { shelf: "own" }, [])[0];
+  const heroPrice = hero?.variants.find((v) => !v.isSample)?.price ?? hero?.fromPrice ?? null;
+  const bestsellers = applyFilters(catalogue, { sort: "bestselling", inStock: true }, []).filter((p) => p.isBestseller).slice(0, 4);
+  const set = layering.find((b) => b.slug === LAYERING_SLUG) ?? layering[0];
+  const mist = set?.items.find((i) => i.role === "mist");
+  const perfume = set?.items.find((i) => i.role === "perfume");
+  const house = discovery[0];
+  // Bottled batches, oldest first (Figma ledger: 07 Assam 2019 · 11 Pursat 2020 · 02 Kano 2021).
+  const batches = harvests
+    .filter((h) => h.batch && h.status === "bottled")
+    .sort((a, b) => (a.harvest_year ?? 0) - (b.harvest_year ?? 0))
+    .slice(0, 3);
+  const stocked = brands.filter((b) => !b.is_own).slice(0, 8);
   const samples = settings.samples?.free_per_order ?? 2;
+  const heroNumber = hero?.number ? String(Number(hero.number)) : null;
+  // "Vanilla | 28" reads as "Vanilla 28 body mist" in a sentence.
+  const mistName = mist ? `${mist.product.displayName.replace(" | ", " ")}${mist.product.type === "body_mist" ? " body mist" : ""}` : "";
 
   return (
     <>
@@ -43,99 +102,254 @@ export default async function Home() {
           },
         ]}
       />
-      {/* Hero: flat peach, one heading, two actions. */}
-      <section className="bg-peach px-edge pt-16 pb-14 lg:pt-28 lg:pb-24">
-        <HeroEnter className="max-w-[1100px]">
-          <p data-hero-part className="text-eyebrow">Perfume house · Lagos</p>
-          <h1 data-hero-part className="text-hashtag mt-5">Oud, from where it grows</h1>
-          <p data-hero-part className="text-body-lg mt-6 max-w-xl text-soft">
-            Our own perfumes from single-origin agarwood, numbered by batch. Beside them, the designer brands we stand behind. One bag for both.
+
+      {/* 01 Hero: peach, bottle photo right with a peach glow over its left edge, harvest stamp. */}
+      <section className="relative overflow-hidden bg-peach lg:h-[788px]">
+        <div className="relative h-[420px] overflow-hidden lg:absolute lg:inset-0 lg:h-auto">
+          {/* Phone: 560 × 700 frame centred, 150 px above the top. Desktop: 1000 px square from x 560 at 1440, 110 px above. */}
+          <div className="absolute top-[-150px] left-1/2 h-[700px] w-[560px] -translate-x-1/2 lg:top-[-110px] lg:left-[calc(50%-160px)] lg:size-[1000px] lg:translate-x-0">
+            <Image
+              src={heroBottle}
+              alt={hero ? `${hero.displayName}, a bottle of our own perfume` : ""}
+              priority
+              fill
+              sizes="(min-width: 1024px) 1000px, 560px"
+              className="object-cover"
+            />
+          </div>
+          <div aria-hidden className="absolute inset-0 hidden bg-[linear-gradient(90deg,#fbe7d2_0%,#fbe7d2_41%,rgba(251,231,210,0.6)_47%,rgba(251,231,210,0)_55%)] lg:block" />
+          <Image
+            src={harvestStamp}
+            alt="Harvest stamp: Assam, batch 07, harvest 2019"
+            sizes="(min-width: 1024px) 230px, 136px"
+            className="absolute top-[280px] right-px w-[136px] lg:top-[470px] lg:right-auto lg:left-[calc(50%+431px)] lg:w-[230px]"
+          />
+        </div>
+        <HeroEnter className="relative flex flex-col gap-3.5 px-4 pt-7 pb-10 lg:absolute lg:top-[274px] lg:left-12 lg:w-[660px] lg:gap-[22px] lg:p-0">
+          <p data-hero-part className="text-eyebrow">Perfume shop in Lagos</p>
+          <h1 data-hero-part className="text-[30px] leading-[1.1] font-light tracking-[0.01em] uppercase lg:text-[52px] lg:leading-[1.05]">
+            {hero?.displayName ?? "Our own perfumes"}
+          </h1>
+          <p data-hero-part className="text-body lg:w-[480px] lg:text-[16px] lg:leading-[1.55]">
+            Our new perfume, from one {hero ? "Assam" : "single"} harvest and made in Lagos. We also stock the designer brands you already wear.
           </p>
-          <div data-hero-part className="mt-8 flex flex-wrap gap-3">
-            <Button asChild><Link href="/our-perfumes">Our perfumes</Link></Button>
-            <Button asChild variant="secondary"><Link href="/designer-brands">Designer brands</Link></Button>
+          <div data-hero-part className="flex flex-col gap-3.5 lg:mt-2.5 lg:flex-row lg:gap-3">
+            {hero && (
+              <Link href={`/p/${hero.slug}`} className={cn(priceBar, "justify-between px-5 lg:justify-start lg:gap-8 lg:px-7")}>
+                {heroPrice !== null && <span className="tabular text-[13px] font-semibold">{naira(heroPrice)}</span>}
+                <span className="text-btn-lg">{heroNumber ? `Shop No. ${heroNumber}` : "Shop now"}</span>
+              </Link>
+            )}
+            <Link href="/our-perfumes" className={outlineBtn}>Shop all perfumes</Link>
           </div>
         </HeroEnter>
       </section>
 
-      {/* Shortcuts by family */}
-      <Section>
-        <SectionHeading eyebrow="Start with a mood" title="Shop by scent family" href="/finder" linkLabel="Take the scent quiz" />
-        <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+      {/* 02 Shop by scent family: five photos (swipe on phone). */}
+      <section className="py-12 lg:px-12 lg:py-24">
+        <div className="mb-6 flex items-end justify-between gap-6 px-4 lg:mb-9 lg:px-0" data-reveal>
+          <h2 className="text-h2">Shop by scent family</h2>
+          <CapsLink href="/finder">Take the scent quiz</CapsLink>
+        </div>
+        <ul className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0">
           {families.map((f) => (
-            <li key={f.id}>
-              <Link href={`/families/${f.id}`} className="group flex h-full flex-col justify-between gap-6 border border-line p-5 transition-colors hover:border-ink">
-                <span aria-hidden className="size-3 rounded-full" style={{ backgroundColor: f.gem }} />
-                <span>
-                  <span className="block text-body-lg font-medium">{f.name}</span>
-                  {f.key_notes?.length ? <span className="mt-1 block text-meta font-normal text-soft">{f.key_notes.slice(0, 3).join(", ")}</span> : null}
+            <li key={f.id} className="w-[150px] shrink-0 snap-start lg:w-auto">
+              <Link href={`/families/${f.id}`} className="group flex flex-col gap-2.5 lg:gap-3.5">
+                <span className="relative block h-[190px] overflow-hidden bg-panel lg:h-[320px]">
+                  {FAMILY_PHOTOS[f.id] && (
+                    <Image
+                      src={FAMILY_PHOTOS[f.id]}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 20vw, 150px"
+                      placeholder="blur"
+                      className="object-cover transition-transform duration-500 ease-quiet group-hover:scale-[1.03]"
+                    />
+                  )}
+                </span>
+                <span className="flex items-center gap-2 text-[12px] leading-none font-medium tracking-[0.03em] uppercase lg:text-[14px]">
+                  <Gem color={f.gem} className="h-[9.6px] w-3" />
+                  {f.name}
                 </span>
               </Link>
             </li>
           ))}
         </ul>
-      </Section>
+      </section>
 
-      {own.length > 0 && (
-        <Section panel>
-          <SectionHeading eyebrow="Made by us" title="Our perfumes" href="/our-perfumes" />
-          <ProductGrid products={own} />
-        </Section>
-      )}
-
+      {/* 03 Bestsellers this week */}
       {bestsellers.length > 0 && (
-        <Section>
-          <SectionHeading eyebrow="What Lagos is wearing" title="Bestsellers" href="/bestsellers" />
-          <ProductGrid products={bestsellers} ranked />
-        </Section>
-      )}
-
-      {/* Harvest strip */}
-      {harvests.length > 0 && (
-        <section className="bg-ink px-edge py-section text-on-ink">
-          <p className="text-eyebrow text-on-ink-soft" data-reveal>Origin · Batch · Harvest</p>
-          <h2 className="text-h2 mt-3 max-w-3xl" data-reveal>Every bottle of ours names the trees it came from</h2>
-          <ul className="mt-10 grid gap-px bg-white/10 md:grid-cols-2 lg:grid-cols-4">
-            {harvests.map((h) => (
-              <li key={h.id} className="bg-ink p-6" data-reveal>
-                <p className="text-meta text-on-ink-soft">{h.batch ? `Batch ${h.batch}` : h.status === "resting" ? "Resting" : "Planned"}</p>
-                <p className="text-title mt-3">{h.region}</p>
-                <p className="mt-1 text-body text-on-ink-soft">
-                  {[h.country, h.harvest_year && `harvested ${h.harvest_year}`, h.rested_years && `rested ${h.rested_years} years`].filter(Boolean).join(" · ")}
-                </p>
-              </li>
+        <section className="border-t border-line px-4 py-12 lg:px-12 lg:py-24">
+          <div className="mb-6 flex items-end justify-between gap-6 lg:mb-9" data-reveal>
+            <h2 className="text-h2">Bestsellers this week</h2>
+            <CapsLink href="/bestsellers" className="hidden lg:inline">Shop all</CapsLink>
+          </div>
+          <ul className="grid grid-cols-2 gap-x-2 gap-y-5 lg:grid-cols-4 lg:gap-6">
+            {bestsellers.map((p, i) => (
+              <li key={p.id}><ProductCard product={p} rank={i + 1} /></li>
             ))}
           </ul>
+          <Link href="/bestsellers" className={cn(outlineBtn, "mt-5 lg:hidden")}>Shop all bestsellers</Link>
+          <p className="mt-9 hidden text-meta font-normal text-soft lg:block">Updated every Monday from last week&apos;s orders.</p>
         </section>
       )}
 
-      {/* Promises */}
-      <Section>
-        <ul className="grid gap-8 md:grid-cols-3">
-          <li data-reveal>
-            <h2 className="text-eyebrow">Delivery</h2>
-            <p className="text-title mt-3">Same day across Lagos</p>
-            <p className="mt-2 text-body text-soft">
-              {sameDay ? `${naira(sameDay.fee_ngn)} when you order by ${settings.delivery.same_day_cutoff}.` : "Order by the afternoon cut-off."} Nationwide in two to four days.
+      {/* 04 Layering set: two photos, then the bill. */}
+      {set && mist && perfume && (
+        <section className="flex flex-col bg-panel lg:flex-row">
+          <div className="grid shrink-0 grid-cols-2 lg:w-1/2">
+            <div className="relative h-[260px] lg:h-[620px]">
+              <Image src={layeringMist} alt={`${mist.product.brandName} ${mist.product.displayName}`} fill sizes="(min-width: 1024px) 25vw, 50vw" placeholder="blur" className="object-cover" />
+            </div>
+            <div className="relative h-[260px] lg:h-[620px]">
+              <Image src={layeringNo7} alt={perfume.product.displayName} fill sizes="(min-width: 1024px) 25vw, 50vw" placeholder="blur" className="object-cover" />
+            </div>
+          </div>
+          <div className="flex flex-1 flex-col justify-center gap-[18px] px-4 pt-7 pb-4 lg:px-20 lg:py-0">
+            <p className="text-eyebrow">Wear it with</p>
+            <h2 className="text-h2 lg:leading-[1.15]">{set.name}</h2>
+            <p className="text-body lg:text-[15px] lg:leading-[1.55]">
+              {mist.product.brandName} {mistName} softens {heroNumber && perfume.product.slug === HERO_SLUG ? `No. ${heroNumber}` : perfume.product.displayName} and makes it last into the next morning.
+              {set.discountPct ? ` Buy the two together and save ${set.discountPct}%.` : null}
             </p>
-          </li>
-          <li data-reveal>
-            <h2 className="text-eyebrow">Samples</h2>
-            <p className="text-title mt-3">{samples} free with every order</p>
-            <p className="mt-2 text-body text-soft">Pick them at checkout. Try before you commit to a full bottle.</p>
-          </li>
-          <li data-reveal>
-            <h2 className="text-eyebrow">Authenticity</h2>
-            <p className="text-title mt-3">Sealed, sourced, traceable</p>
-            <p className="mt-2 text-body text-soft">
-              Designer bottles bought from the brands and their distributors. <Link href="/authenticity" className="underline underline-offset-2">How we check</Link>
-            </p>
-          </li>
-        </ul>
-      </Section>
+            <dl className="hidden text-[13px] lg:block">
+              {[mist, perfume].map((it) => (
+                <div key={it.variant.id} className="flex justify-between border-b border-ink py-3.5">
+                  <dt className="font-light tracking-[0.03em] uppercase">
+                    {it.product.shelf === "designer" && <span className="font-semibold">{it.product.brandName} </span>}
+                    {it.product.shelf === "own" ? (
+                      <><span className="font-semibold">{it.product.name}</span>{it.product.number ? ` | ${it.product.number}` : null}</>
+                    ) : (
+                      <>{it.product.displayName}{it.product.type === "body_mist" ? " body mist" : null}</>
+                    )}
+                  </dt>
+                  <dd className="tabular">{naira(it.variant.price)}</dd>
+                </div>
+              ))}
+            </dl>
+            <AddBundleButton slug={set.slug} block label="Add both to bag" price={set.price !== null ? naira(set.price) : undefined} disabled={set.soldOut} />
+          </div>
+        </section>
+      )}
 
-      <section className="bg-peach px-edge py-section text-center">
-        <p className="text-hashtag" data-reveal>#OudAndOrigin</p>
+      {/* 05 Two shelves */}
+      <section className="grid gap-9 px-4 py-12 lg:grid-cols-2 lg:gap-6 lg:px-12 lg:py-24">
+        {[
+          { img: shelfOwn, eyebrow: "Our own perfumes", title: "Made from one harvest at a time", body: "Each bottle is numbered and its wood is traced to a single grower.", href: "/our-perfumes", link: "Shop our perfumes" },
+          {
+            img: shelfDesigner,
+            eyebrow: "Designer brands",
+            title: "The brands you already wear",
+            body: `${stocked.slice(0, 4).map((b) => b.name).join(", ")} and more. Sealed bottles from authorised distributors, each batch code recorded.`,
+            href: "/designer-brands",
+            link: "Shop designer brands",
+          },
+        ].map((s) => (
+          <div key={s.href} className="flex flex-col gap-[18px]" data-reveal>
+            <Link href={s.href} tabIndex={-1} aria-hidden className="relative block h-[300px] overflow-hidden lg:h-[560px]">
+              <Image src={s.img} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" placeholder="blur" className="object-cover" />
+            </Link>
+            <p className="text-eyebrow">{s.eyebrow}</p>
+            <h2 className="text-[20px] leading-tight font-light tracking-[0.02em] uppercase lg:text-[26px]">{s.title}</h2>
+            <p className="text-body lg:leading-[1.55]">{s.body}</p>
+            <CapsLink href={s.href} className="self-start">{s.link}</CapsLink>
+          </div>
+        ))}
+      </section>
+
+      {/* 06 The harvest */}
+      <section className="flex flex-col bg-ink text-on-ink lg:flex-row">
+        <div className="relative h-[240px] shrink-0 lg:h-[620px] lg:w-1/2">
+          <Image src={harvestPhoto} alt="Agarwood smoke rising from a burner at the atelier" fill sizes="(min-width: 1024px) 50vw, 100vw" placeholder="blur" className="object-cover" />
+        </div>
+        <div className="flex flex-1 flex-col justify-center gap-[18px] px-4 py-10 lg:px-20 lg:py-0">
+          <p className="text-eyebrow text-peach">Where our perfumes come from</p>
+          <h2 className="text-h2">One grower, one cut, one batch</h2>
+          <p className="text-body leading-[1.6] text-on-ink-soft">
+            We buy agarwood from single growers, rest it in our Ikoyi atelier, and bottle each harvest as its own numbered batch. When a batch sells out, it is gone.
+          </p>
+          {batches.length > 0 && (
+            <ul className="flex pt-2">
+              {batches.map((h) => (
+                <li key={h.id} className="flex flex-1 flex-col gap-1 border-l border-on-ink-soft pl-3.5">
+                  <span className="text-[11px] font-medium tracking-[0.03em] text-on-ink-soft uppercase">Batch {h.batch}</span>
+                  <span className="text-[14px] font-light lg:text-[16px]">{[h.region, h.harvest_year].filter(Boolean).join(", ")}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <CapsLink href="/about#harvests" className="self-start text-on-ink">Read about the harvest</CapsLink>
+        </div>
+      </section>
+
+      {/* 07 Discovery set: photo first on phone, right on desktop. */}
+      {house && (
+        <section className="flex flex-col lg:flex-row-reverse">
+          <div className="relative h-[260px] shrink-0 lg:h-[620px] lg:w-1/2">
+            <Image src={discoveryPhoto} alt="A sample vial of perfume oil in the sun" fill sizes="(min-width: 1024px) 50vw, 100vw" placeholder="blur" className="object-cover" />
+          </div>
+          <div className="flex flex-1 flex-col justify-center gap-[18px] bg-panel px-4 py-10 lg:px-20 lg:py-0">
+            <p className="text-eyebrow">Discovery set</p>
+            <h2 className="text-h2">{house.vials ? `Try all ${WORDS[house.vials] ?? house.vials} before you choose` : house.name}</h2>
+            <p className="text-body leading-[1.6]">
+              {house.vials ? `${WORDS[house.vials]?.replace(/^./, (c) => c.toUpperCase()) ?? house.vials} of our own perfumes in ${house.vialMl ?? 2} ml vials` : house.name}
+              {house.price !== null ? `, ${naira(house.price)}.` : "."} Wear each one for a day.
+              {house.creditNgn ? (house.creditNgn === house.price ? " The full price comes off your first bottle." : ` ${naira(house.creditNgn)} comes off your first bottle.`) : null}
+            </p>
+            <div className="flex flex-col gap-3.5 lg:flex-row lg:gap-3">
+              <Link href="/discovery" className={cn(priceBar, "justify-between px-5 lg:justify-start lg:gap-8 lg:px-7")}>
+                {house.price !== null && <span className="tabular text-[13px] font-semibold">{naira(house.price)}</span>}
+                <span className="text-btn-lg">Order the set</span>
+              </Link>
+              <Link href="/finder" className={outlineBtn}>Take the scent quiz</Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 08 Brands we stock */}
+      {stocked.length > 0 && (
+        <section className="flex flex-col gap-5 px-4 py-12 lg:gap-7 lg:px-12 lg:py-24">
+          <div className="flex items-end justify-between gap-6">
+            <h2 className="text-h2">Brands we stock</h2>
+            <CapsLink href="/brands" className="hidden lg:inline">All brands A to Z</CapsLink>
+          </div>
+          <ul className="flex flex-wrap gap-x-5 gap-y-3.5 border-y border-ink py-[18px] text-[13px] font-light tracking-[0.03em] uppercase lg:justify-between lg:py-7 lg:text-[18px]">
+            {stocked.map((b) => (
+              <li key={b.slug}><Link href={`/brands/${b.slug}`} className="link-quiet">{b.name}</Link></li>
+            ))}
+          </ul>
+          <CapsLink href="/brands" className="self-start lg:hidden">All brands A to Z</CapsLink>
+        </section>
+      )}
+
+      {/* 09 Hashtag and promises */}
+      <section className="flex flex-col gap-10 bg-peach px-4 pt-12 lg:gap-[72px] lg:px-12 lg:pt-24">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-2.5 lg:gap-4">
+            <p className="text-[12px] font-medium tracking-[0.06em] text-caramel uppercase">On Instagram</p>
+            <p className="text-hashtag" data-reveal>#OudAndOrigin</p>
+          </div>
+          <div className="flex flex-col gap-6 lg:w-[340px] lg:pb-3.5">
+            <p className="text-body-lg text-soft">Wearing one of ours? Post it with the tag. With your OK, we share favourites here and on our Instagram.</p>
+            <a href="https://www.instagram.com/explore/tags/oudandorigin/" target="_blank" rel="noopener noreferrer" className={cn(outlineBtn, "lg:self-start")}>
+              See the tag on Instagram
+            </a>
+          </div>
+        </div>
+        <ul className="flex flex-col border-t border-ink/20 lg:flex-row">
+          {["Same-day delivery in Lagos", `${WORDS[samples] ?? samples} free samples with every order`, "Card, transfer or USSD"].map((t, i) => (
+            <li
+              key={t}
+              className={cn(
+                "py-4 text-[12px] font-medium tracking-[0.06em] uppercase lg:flex-1 lg:py-7 lg:text-center",
+                i > 0 && "border-t border-ink/20 lg:border-t-0 lg:border-l",
+              )}
+            >
+              {t}
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );
