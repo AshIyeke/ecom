@@ -49,3 +49,4 @@ export const IconBag = make("IconBag", 22, [
 ]);
 export const IconMenu = make("IconMenu", 22, ["M3.66667 6.41667H18.3333M3.66667 11H18.3333M3.66667 15.5833H18.3333"]);
 export const IconPlus = make("IconPlus", 18, ["M9 3.75V14.25M3.75 9H14.25"]);
+export const IconClose = make("IconClose", 24, ["M6 6L18 18M18 6L6 18"]);

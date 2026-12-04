@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { OrderStatus, OrderView } from "@/lib/data/orders";
-import { dateTime, naira, sizeLabel } from "@/lib/format";
+import { friendlyTime, naira, sizeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
@@ -29,27 +29,66 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
   return <span className={cn("inline-flex h-7 items-center px-2.5 text-meta", tone)}>{STATUS_LABEL[status]}</span>;
 }
 
-/** Step line: Confirmed → Packed → Out for delivery → Delivered, with times from order_events. */
-export function OrderTimeline({ order }: { order: OrderView }) {
-  if (order.status === "cancelled" || order.status === "awaiting_payment") return null;
+const STEP_LABEL: Partial<Record<OrderStatus, string>> = { paid: "Paid", packed: "Packed", with_rider: "With rider", ready_to_collect: "Ready to collect", delivered: "Delivered" };
+
+/**
+ * Step line (Figma confirmation 200:462): square markers joined by a rule, ink when reached.
+ * Under each step: when it happened (caramel), or what to expect (`expect`, by status).
+ */
+export function OrderTimeline({
+  order,
+  expect = {},
+  lead,
+}: {
+  order: OrderView;
+  expect?: Partial<Record<OrderStatus, string>>;
+  /** A step before Paid while the order waits for its money (caramel marker): "Waiting for transfer". */
+  lead?: { label: string; note: React.ReactNode };
+}) {
+  if (order.status === "cancelled" || (order.status === "awaiting_payment" && !lead)) return null;
   const steps = order.deliveryMethod === "pickup" ? PICKUP_STEPS : DELIVERY_STEPS;
-  const reachedAt = (s: OrderStatus) => [...order.events].reverse().find((e) => e.to === s)?.at;
+  const reachedAt = (s: OrderStatus) => [...order.events].reverse().find((e) => e.to === s)?.at ?? (s === "paid" ? order.paidAt : null);
   const current = steps.indexOf(order.status as OrderStatus);
-  const doneIdx = current === -1 ? steps.length - 1 : current;
+  const doneIdx = order.status === "awaiting_payment" ? -1 : current === -1 ? steps.length - 1 : current;
 
   return (
-    <ol className="grid grid-cols-4 gap-2">
+    <ol className="flex flex-col gap-4 sm:flex-row sm:gap-0">
+      {lead && (
+        <li className="flex flex-1 gap-3 sm:flex-col sm:gap-2.5">
+          <div className="flex flex-col items-center sm:flex-row" aria-hidden>
+            <span className="size-3.5 shrink-0 border border-ink bg-caramel" />
+            <span className="w-px flex-1 bg-ink max-sm:min-h-5 sm:h-px sm:w-auto" />
+          </div>
+          <div className="flex flex-col gap-[3px] pr-3 text-[12px]">
+            <span className="font-medium tracking-[0.04em] uppercase">
+              {lead.label}
+              <span className="sr-only"> (current step)</span>
+            </span>
+            <span className="tabular text-caramel">{lead.note}</span>
+          </div>
+        </li>
+      )}
       {steps.map((s, i) => {
         const done = i <= doneIdx;
         const at = reachedAt(s);
+        const last = i === steps.length - 1;
         return (
-          <li key={s} className="flex flex-col gap-2">
-            <span aria-hidden className={cn("h-0.5", done ? "bg-ink" : "bg-line")} />
-            <span className={cn("text-meta", done ? "text-ink" : "text-soft")}>
-              {STATUS_LABEL[s]}
-              {done && i === doneIdx && <span className="sr-only"> (current step)</span>}
-            </span>
-            {at && done && <span className="tabular text-meta font-normal text-soft">{dateTime(at)}</span>}
+          <li key={s} className="flex flex-1 gap-3 sm:flex-col sm:gap-2.5">
+            <div className="flex flex-col items-center sm:flex-row" aria-hidden>
+              <span className={cn("size-3.5 shrink-0 border border-ink", done ? "bg-ink" : "bg-canvas")} />
+              {!last && <span className="w-px flex-1 bg-ink max-sm:min-h-5 sm:h-px sm:w-auto" />}
+            </div>
+            <div className="flex flex-col gap-[3px] pr-3 text-[12px]">
+              <span className={cn("font-medium tracking-[0.04em] uppercase", done ? "text-ink" : "text-soft")}>
+                {STEP_LABEL[s] ?? STATUS_LABEL[s]}
+                {done && i === doneIdx && <span className="sr-only"> (current step)</span>}
+              </span>
+              {done && at ? (
+                <span className="tabular text-caramel">{friendlyTime(at)}</span>
+              ) : expect[s] ? (
+                <span className="text-soft">{expect[s]}</span>
+              ) : null}
+            </div>
           </li>
         );
       })}

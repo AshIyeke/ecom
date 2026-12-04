@@ -50,7 +50,7 @@ test("browse, filter, add to bag and place a bank-transfer order as a guest", as
   const { data: v } = await admin.from("variants").select("price_ngn, sale_price_ngn").eq("id", line.variant_id!).single();
   expect(line.unit_price_ngn).toBe(v!.sale_price_ngn ?? v!.price_ngn);
   expect(order!.total_ngn).toBe(line.unit_price_ngn * line.qty);
-  if (page.url().includes("/checkout/transfer")) await expect(page.getByText("Account number")).toBeVisible();
+  if (page.url().includes("/checkout/transfer")) await expect(page.getByRole("dialog", { name: "Pay by bank transfer" })).toBeVisible();
 });
 
 test("the bag shows the size and price that were chosen", async ({ page }) => {
