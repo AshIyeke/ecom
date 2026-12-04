@@ -62,7 +62,7 @@ test("the bag shows the size and price that were chosen", async ({ page }) => {
   await expect(page.getByText(/is in your bag/)).toBeVisible();
   await page.goto("/bag");
   await expect(page.getByRole("link", { name: "Bag, 1 item" })).toBeVisible();
-  await expect(page.getByText(price).first()).toBeVisible();
+  await expect(page.getByText(price).filter({ visible: true }).first()).toBeVisible();
 });
 
 test("an unknown URL shows the not-found page", async ({ page }) => {

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { addToBag } from "@/lib/actions/bag";
+import { openBag } from "@/components/bag/bag-drawer";
 import { naira } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +57,10 @@ export function QuickAdd({
           start(async () => {
             const r = await addToBag({ variantId, qty: 1 });
             setState(r.ok ? { ok: true, text: `${name} is in your bag.` } : { ok: false, text: r.message });
-            if (r.ok) setTimeout(() => setState(null), 2500);
+            if (r.ok) {
+              setTimeout(() => setState(null), 2500);
+              openBag(name);
+            }
           })
         }
       >

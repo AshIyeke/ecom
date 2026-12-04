@@ -50,6 +50,12 @@ export async function getBagCount(): Promise<number> {
 export type BagLine = {
   id: string;
   kind: "variant" | "bundle";
+  /** The product behind a single-bottle line (for "Save for later"). */
+  productId: string | null;
+  /** "Extrait de parfum", "Body mist"… */
+  detail: string | null;
+  /** "Layering set · 10% off" on set lines. */
+  tag: string | null;
   variantId: string | null;
   bundleId: string | null;
   qty: number;
@@ -68,6 +74,8 @@ export type BagLine = {
 };
 
 export type Quote = {
+  /** Lines at full price, before any set saving. */
+  listSubtotal: number;
   subtotal: number;
   discount: number;
   discountCode: string | null;
@@ -93,8 +101,10 @@ export type Bag = {
   hasProblems: boolean;
 };
 
+const TYPE_LABEL: Record<string, string> = { body_mist: "Body mist", hair_mist: "Hair mist", sample: "Sample", set: "Set", gift_box: "Gift box" };
+
 const EMPTY_QUOTE: Quote = {
-  subtotal: 0, discount: 0, discountCode: null, discountMessage: null, deliveryMethod: null, deliveryFee: 0,
+  listSubtotal: 0, subtotal: 0, discount: 0, discountCode: null, discountMessage: null, deliveryMethod: null, deliveryFee: 0,
   giftWrap: 0, extras: 0, total: 0, vatIncluded: 0, hasFullBottle: false, itemCount: 0,
 };
 
@@ -127,6 +137,11 @@ export async function getBag(deliveryMethod: string | null = null): Promise<Bag>
   // Lines that failed pricing are not in quote.lines: show them too, so they can be removed.
   const { data: rawLines } = await supabaseAdmin.from("cart_lines").select("id, variant_id, bundle_id, qty").eq("cart_id", cartId).order("created_at");
   const priced = new Map<string, any>((quote.lines ?? []).map((l: any) => [l.line_id, l]));
+  const bundleSlugs = [...priced.values()].map((l) => l.bundle_slug).filter(Boolean);
+  const { data: bundleRows } = bundleSlugs.length
+    ? await supabaseAdmin.from("bundles").select("slug, kind").in("slug", bundleSlugs)
+    : { data: [] as { slug: string; kind: string }[] };
+  const bundleKind = new Map((bundleRows ?? []).map((b) => [b.slug, b.kind as string]));
 
   const lines: BagLine[] = (rawLines ?? []).map((raw) => {
     const l = priced.get(raw.id);
@@ -137,6 +152,9 @@ export async function getBag(deliveryMethod: string | null = null): Promise<Bag>
       return {
         id: raw.id,
         kind: "variant",
+        productId: p?.id ?? null,
+        detail: p ? (p.type === "perfume" ? p.concentration ?? "Perfume" : TYPE_LABEL[p.type] ?? null) : null,
+        tag: null,
         variantId: raw.variant_id,
         bundleId: null,
         qty: raw.qty,
@@ -158,12 +176,21 @@ export async function getBag(deliveryMethod: string | null = null): Promise<Bag>
     return {
       id: raw.id,
       kind: "bundle",
+      productId: null,
+      detail: null,
+      tag: (() => {
+        const list = l?.list_unit_price ?? 0;
+        const pct = list > 0 ? Math.round((1 - (l?.unit_price ?? list) / list) * 100) : 0;
+        const kind = bundleKind.get(l?.bundle_slug) ?? "";
+        const what = kind === "layering" ? "Layering set" : kind.startsWith("discovery") ? "Discovery set" : kind === "gift_box" ? "Gift box" : "Set";
+        return pct > 0 ? `${what} · ${pct}% off` : what;
+      })(),
       variantId: null,
       bundleId: raw.bundle_id,
       qty: raw.qty,
       name: l?.name ?? "Set",
       brand: "Set",
-      href: l?.bundle_slug ? `/layering/${l.bundle_slug}` : null,
+      href: l?.bundle_slug ? (bundleKind.get(l.bundle_slug) === "layering" ? `/layering/${l.bundle_slug}` : bundleKind.get(l.bundle_slug)?.startsWith("discovery") ? "/discovery" : null) : null,
       image: parts[0]?.p.image?.url ?? null,
       sizeMl: null,
       isSample: false,
@@ -180,6 +207,7 @@ export async function getBag(deliveryMethod: string | null = null): Promise<Bag>
     cartId,
     lines,
     quote: {
+      listSubtotal: lines.reduce((sum, l) => sum + (l.listUnitPrice || l.unitPrice) * l.qty, 0),
       subtotal: quote.subtotal_ngn ?? 0,
       discount: quote.discount_ngn ?? 0,
       discountCode: cart?.discount_code ?? null,
@@ -203,9 +231,9 @@ export async function getBag(deliveryMethod: string | null = null): Promise<Bag>
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** Our own perfumes that have a 2 ml sample in stock: the free-sample choices. */
-export async function getSampleChoices(): Promise<{ productId: string; name: string; family: string | null; gem: string | null }[]> {
+export async function getSampleChoices(): Promise<{ productId: string; name: string; family: string | null; gem: string | null; image: string | null }[]> {
   const catalogue = await getCatalogue();
   return catalogue
     .filter((p) => p.shelf === "own" && p.variants.some((v) => v.isSample && v.stock !== "sold_out"))
-    .map((p) => ({ productId: p.id, name: p.displayName, family: p.family?.name ?? null, gem: p.family?.gem ?? null }));
+    .map((p) => ({ productId: p.id, name: p.displayName, family: p.family?.name ?? null, gem: p.family?.gem ?? null, image: p.image?.url ?? null }));
 }

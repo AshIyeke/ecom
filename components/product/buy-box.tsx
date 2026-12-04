@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { ProductPhoto } from "@/components/product/product-photo";
 import { addToBag } from "@/lib/actions/bag";
+import { openBag } from "@/components/bag/bag-drawer";
 import { naira, sizeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { VariantView } from "@/lib/data/catalogue";
@@ -63,6 +64,7 @@ export function BuyBox({ productName, variants, lowStockUnder, thumb, delivery, 
     start(async () => {
       const res = await addToBag({ variantId: selected.id, qty: 1 });
       setMessage(res.ok ? { ok: true, text: `${productName}, ${sizeText(selected)}, is in your bag.` } : { ok: false, text: res.message });
+      if (res.ok) openBag(`${productName}, ${sizeText(selected)}`);
     });
   };
 

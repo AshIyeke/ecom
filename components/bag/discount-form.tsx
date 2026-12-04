@@ -3,24 +3,27 @@
 import { useState, useTransition } from "react";
 import { applyDiscountCode, removeDiscountCode } from "@/lib/actions/bag";
 
-export function DiscountForm({ current }: { current: string | null }) {
+/** "Promo or gift card code" field + outline APPLY (Figma 194:491). */
+export function DiscountForm({ current, problem }: { current: string | null; problem?: string | null }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   if (current) {
     return (
-      <div className="mt-5 flex items-center justify-between border-t border-line pt-5 text-body">
-        <span>Code <b className="font-medium">{current}</b> applied</span>
-        <button type="button" disabled={pending} onClick={() => start(async () => { await removeDiscountCode(); })} className="text-meta underline underline-offset-2">
-          Remove
-        </button>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-4 border border-ink bg-canvas px-4 py-3 text-[14px]">
+          <span>Code <b className="font-medium uppercase">{current}</b> {problem ? "not applied" : "applied"}</span>
+          <button type="button" disabled={pending} onClick={() => start(async () => { await removeDiscountCode(); })} className="text-[12px] font-medium tracking-[0.04em] uppercase underline underline-offset-2">
+            Remove
+          </button>
+        </div>
+        {problem && <p role="alert" className="text-meta text-berry">{problem}</p>}
       </div>
     );
   }
   return (
     <form
-      className="mt-5 border-t border-line pt-5"
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);
@@ -31,18 +34,19 @@ export function DiscountForm({ current }: { current: string | null }) {
         });
       }}
     >
-      <label htmlFor="discount-code" className="text-meta">Discount or credit code</label>
-      <div className="mt-2 flex">
+      <div className="flex gap-2">
+        <label htmlFor="discount-code" className="sr-only">Promo or gift card code</label>
         <input
           id="discount-code"
           value={code}
           onChange={(e) => setCode(e.target.value)}
+          placeholder="Promo or gift card code"
           autoComplete="off"
           aria-invalid={!!error || undefined}
           aria-describedby={error ? "discount-error" : undefined}
-          className="h-11 min-w-0 flex-1 border border-line bg-canvas px-3 text-body uppercase focus-visible:border-ink"
+          className="h-[52px] min-w-0 flex-1 border border-ink bg-canvas px-4 text-[14px] placeholder:text-soft focus-visible:outline-caramel"
         />
-        <button type="submit" disabled={pending || !code.trim()} className="h-11 shrink-0 border border-ink px-4 text-btn-sm hover:bg-ink hover:text-on-ink disabled:opacity-40">
+        <button type="submit" disabled={pending || !code.trim()} className="h-[52px] shrink-0 border border-ink px-7 text-btn-lg hover:bg-ink hover:text-on-ink disabled:opacity-40">
           {pending ? "…" : "Apply"}
         </button>
       </div>

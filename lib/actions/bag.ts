@@ -244,3 +244,61 @@ export async function setGiftOptions(input: z.input<typeof giftSchema>): Promise
   done();
   return { ok: true };
 }
+
+export type DrawerBag = {
+  lines: import("@/lib/data/bag").BagLine[];
+  count: number;
+  subtotal: number;
+  listSubtotal: number;
+  total: number;
+  hasProblems: boolean;
+  cutoff: string | null;
+  upsell: { slug: string; name: string; vials: number | null; vialMl: number | null; price: number | null; image: string | null } | null;
+};
+
+/** What the bag drawer shows: the lines, totals and the discovery-set add-on (when it isn't in the bag). */
+export async function readBag(): Promise<DrawerBag> {
+  const [{ getBag }, { getSettings }, { getBundles }, { clock }] = await Promise.all([
+    import("@/lib/data/bag"),
+    import("@/lib/data/settings"),
+    import("@/lib/data/bundles"),
+    import("@/lib/format"),
+  ]);
+  const [bag, settings, discovery] = await Promise.all([getBag(), getSettings(), getBundles("discovery_fixed")]);
+  const set = discovery.find((b) => !b.soldOut && b.price);
+  const inBag = set && bag.lines.some((l) => l.kind === "bundle" && l.href === "/discovery");
+  return {
+    lines: bag.lines,
+    count: bag.lines.reduce((n, l) => n + l.qty, 0),
+    subtotal: bag.quote.subtotal,
+    listSubtotal: bag.quote.listSubtotal,
+    total: bag.quote.total,
+    hasProblems: bag.hasProblems,
+    cutoff: settings.delivery?.methods?.some((m) => m.id === "same-day") ? clock(settings.delivery.same_day_cutoff) : null,
+    upsell: set && !inBag && bag.lines.length > 0 ? { slug: set.slug, name: set.name, vials: set.vials, vialMl: set.vialMl, price: set.price, image: set.imageUrl ?? "/images/home/discovery-vials.jpg" } : null,
+  };
+}
+
+export type SaveResult = { ok: true } | { ok: false; signIn: string } | { ok: false; message: string };
+
+/** "Save for later": keep the product in the wishlist (never toggles it off), then take the line out of the bag. */
+export async function saveLineForLater(lineId: string, returnTo: string): Promise<SaveResult> {
+  if (!z.string().uuid().safeParse(lineId).success) return { ok: false, message: "That item is no longer in your bag." };
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  const back = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/bag";
+  if (!auth.user) return { ok: false, signIn: `/account/sign-in?next=${encodeURIComponent(back)}` };
+  const line = await ownLine(lineId);
+  if (!line?.variant_id) return { ok: false, message: "That item is no longer in your bag." };
+  const { data: v } = await supabaseAdmin.from("variants").select("product_id, products(from_price_ngn)").eq("id", line.variant_id).single();
+  if (!v) return { ok: false, message: "That item is no longer available." };
+  const price = (v.products as unknown as { from_price_ngn: number | null } | null)?.from_price_ngn ?? null;
+  const { error } = await supabase
+    .from("wishlist_items")
+    .upsert({ user_id: auth.user.id, product_id: v.product_id, price_when_saved_ngn: price }, { onConflict: "user_id,product_id", ignoreDuplicates: true });
+  if (error) return { ok: false, message: "We couldn't save that. Try again." };
+  await supabaseAdmin.from("cart_lines").delete().eq("id", line.id);
+  revalidatePath("/account/wishlist");
+  done();
+  return { ok: true };
+}
