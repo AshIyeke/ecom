@@ -9,10 +9,10 @@ import { getSettings } from "@/lib/data/settings";
 import { GUEST_COOKIE } from "@/lib/data/bag";
 import { after } from "next/server";
 import { enqueue, processOutbox } from "@/lib/notify/send";
+import { RESEND_AFTER_S, SIGN_IN_CODE_LENGTH } from "@/lib/auth/code";
 
 /** Holds the email between the two sign-in steps. httpOnly, short-lived. */
 const SIGNIN_COOKIE = "oo_signin";
-const RESEND_AFTER_S = 60;
 
 export type SignInState = { status: "idle" | "error" | "sent"; message?: string; email?: string };
 
@@ -76,6 +76,14 @@ export async function pendingSignInEmail(): Promise<string | null> {
   return (await cookies()).get(SIGNIN_COOKIE)?.value ?? null;
 }
 
+/** When the pending code went out (for the "Resend code in 0:42" timer). */
+export async function pendingCodeSentAt(): Promise<string | null> {
+  const email = (await cookies()).get(SIGNIN_COOKIE)?.value;
+  if (!email) return null;
+  const { data } = await supabaseAdmin.from("otp_attempts").select("code_sent_at").eq("email", email).maybeSingle();
+  return data?.code_sent_at ?? null;
+}
+
 /**
  * Step 2: check the code. Three tries per code and codes last the minutes in
  * settings; both are enforced here as well as by Supabase.
@@ -85,7 +93,7 @@ export async function verifySignInCode(_: SignInState, form: FormData): Promise<
   const email = jar.get(SIGNIN_COOKIE)?.value;
   if (!email) return { status: "error", message: "Start again with your email." };
   const code = String(form.get("code") ?? "").replace(/\D/g, "");
-  if (code.length < 6 || code.length > 8) return { status: "error", message: "Enter the code from the email." };
+  if (code.length !== SIGN_IN_CODE_LENGTH) return { status: "error", message: `Enter the ${SIGN_IN_CODE_LENGTH}-digit code from the email.` };
 
   const settings = await getSettings();
   const tries = settings.sign_in?.tries ?? 3;

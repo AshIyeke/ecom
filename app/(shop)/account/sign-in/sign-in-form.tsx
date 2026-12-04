@@ -2,17 +2,17 @@
 
 import { useActionState } from "react";
 import { requestSignInCode, type SignInState } from "@/lib/actions/auth";
-import { Button } from "@/components/ui/button";
-import { FieldError, Input, Label } from "@/components/ui/input";
 
-export function SignInForm({ next }: { next: string }) {
+/** Email field + Send me a code (Figma 205:521). */
+export function SignInForm({ next, email }: { next: string; email?: string }) {
   const [state, action, pending] = useActionState<SignInState, FormData>(requestSignInCode, { status: "idle" });
+  const error = state.status === "error" ? state.message : null;
   return (
-    <form action={action} className="mt-8 flex flex-col gap-4" noValidate>
+    <form action={action} className="flex flex-col gap-5" noValidate>
       <input type="hidden" name="next" value={next} />
-      <div>
-        <Label htmlFor="email">Email</Label>
-        <Input
+      <div className="flex flex-col gap-2">
+        <label htmlFor="email" className="text-[11px] font-medium tracking-[0.05em] text-soft uppercase">Email</label>
+        <input
           id="email"
           name="email"
           type="email"
@@ -20,13 +20,17 @@ export function SignInForm({ next }: { next: string }) {
           inputMode="email"
           required
           autoFocus
-          defaultValue={state.email}
-          aria-invalid={state.status === "error" || undefined}
-          aria-describedby={state.status === "error" ? "email-error" : undefined}
+          placeholder="you@example.com"
+          defaultValue={state.email ?? email}
+          aria-invalid={!!error || undefined}
+          aria-describedby={error ? "email-error" : undefined}
+          className="h-[52px] w-full border border-ink bg-canvas px-4 text-[14px] placeholder:text-soft aria-[invalid=true]:border-berry"
         />
-        <FieldError id="email-error">{state.status === "error" ? state.message : null}</FieldError>
+        {error && <p id="email-error" role="alert" className="text-[13px] text-berry">{error}</p>}
       </div>
-      <Button type="submit" block disabled={pending}>{pending ? "Sending…" : "Send me a code"}</Button>
+      <button type="submit" disabled={pending} className="flex h-[52px] w-full items-center justify-center bg-ink px-6 text-btn-lg text-on-ink hover:bg-[#33332f] disabled:opacity-60">
+        {pending ? "Sending…" : "Send me a code"}
+      </button>
     </form>
   );
 }

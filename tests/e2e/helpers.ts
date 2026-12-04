@@ -21,8 +21,8 @@ export async function signIn(page: Page, email: string, next = "/account") {
   const code = execFileSync("npx", ["tsx", "scripts/dev-sign-in-code.mts", email], { encoding: "utf8", shell: true }).trim().split(/\s+/).pop()!;
   await page.context().addCookies([{ name: "oo_signin", value: email, url: `${BASE}/account/sign-in` }]);
   await page.goto(`/account/sign-in/code?next=${encodeURIComponent(next)}`);
+  // The form submits itself once all digits are in.
   await page.getByLabel(/code/i).first().fill(code);
-  await page.getByRole("button", { name: /sign in/i }).click();
   await expect(page).toHaveURL((u) => u.pathname === next.split("?")[0], { timeout: 30_000 });
 }
 
