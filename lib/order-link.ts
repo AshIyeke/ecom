@@ -21,6 +21,14 @@ export function checkOrderToken(number: string, token: string | null | undefined
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/**
+ * The shop's own address, for payment callbacks and email links. Preview
+ * deployments use their own URL so a test payment never lands on production.
+ */
 export function siteUrl(): string {
+  if (process.env.VERCEL_ENV === "preview") {
+    const host = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL;
+    if (host) return `https://${host}`;
+  }
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 }
