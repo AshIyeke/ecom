@@ -43,6 +43,9 @@ export type ShopSettings = {
   atelier: {
     address: string;
     hours: { mon_fri: string; sat: string; sun: string };
+    whatsapp?: string | null;
+    email?: string | null;
+    instagram?: string | null;
     consultation: { minutes: number; fee_ngn: number; credited_to_purchase: boolean };
     engraving: { fee_ngn: number; max_letters: number };
   };

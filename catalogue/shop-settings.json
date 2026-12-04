@@ -361,7 +361,10 @@
       "fee_ngn": 7500,
       "max_letters": 12
     },
-    "status": "draft"
+    "status": "draft",
+    "whatsapp": null,
+    "email": null,
+    "instagram": null
   },
   "finder": {
     "status": "draft questions",

@@ -111,6 +111,9 @@ export const SETTING_GROUPS: SettingGroup[] = [
       { path: "hours.mon_fri", label: "Monday to Friday", kind: "text" },
       { path: "hours.sat", label: "Saturday", kind: "text" },
       { path: "hours.sun", label: "Sunday", kind: "text" },
+      { path: "whatsapp", label: "WhatsApp number", kind: "text", nullable: true, hint: "Shown on Contact and Help. Leave empty to hide the WhatsApp buttons." },
+      { path: "email", label: "Shop email", kind: "text", nullable: true, hint: "For Email us buttons. Leave empty to hide them." },
+      { path: "instagram", label: "Instagram handle", kind: "text", nullable: true, hint: "Like @oudandorigin. Leave empty to hide." },
     ],
   },
   {

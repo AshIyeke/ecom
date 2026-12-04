@@ -28,7 +28,10 @@ export async function saveSettingsGroup(_: AdminFormState, form: FormData): Prom
         next = form.get(`f${i}`) === "on";
         break;
       case "text":
-        if (!raw) return { error: `${f.label}: fill this in.` };
+        if (!raw) {
+          if (f.nullable) { next = null; break; }
+          return { error: `${f.label}: fill this in.` };
+        }
         next = raw.slice(0, 300);
         break;
       case "time":

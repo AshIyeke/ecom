@@ -8,9 +8,12 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { normalisePhone } from "@/lib/domain/checkout";
 import { enqueue, processOutbox } from "@/lib/notify/send";
 
-export type ContactState = { status: "idle" | "error"; message?: string; fieldErrors?: Record<string, string> };
+export type ContactState =
+  | { status: "idle" | "error"; message?: string; fieldErrors?: Record<string, string>; values?: Record<string, string> }
+  | { status: "sent"; first: string; email: string; topic: Topic; order: string | null; text: string; at: number };
 
 const TOPICS = ["order", "return", "advice", "events", "other"] as const;
+type Topic = (typeof TOPICS)[number];
 
 const schema = z.object({
   name: z.string().trim().min(2, "Add your name.").max(80),
@@ -47,13 +50,14 @@ export async function sendContactMessage(_: ContactState, form: FormData): Promi
   if (!parsed.success) {
     const fe: Record<string, string> = {};
     for (const i of parsed.error.issues) fe[String(i.path[0])] ??= i.message;
-    return { status: "error", fieldErrors: fe };
+    return { status: "error", fieldErrors: fe, values: { name: get("name"), email: get("email"), topic: get("topic"), order: get("order"), message: get("message") } };
   }
   const d = parsed.data;
 
   const since = new Date(Date.now() - 10 * 60_000).toISOString();
   const { count } = await supabaseAdmin.from("contact_messages").select("id", { count: "exact", head: true }).eq("email", d.email).gte("created_at", since);
-  if ((count ?? 0) >= 3) return { status: "error", message: "We have your messages. Give us a little time to reply." };
+  const values = { name: d.name, email: d.email, topic: d.topic, order: d.order ?? "", message: d.message };
+  if ((count ?? 0) >= 3) return { status: "error", message: "We have your messages. Give us a little time to reply.", values };
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
@@ -64,7 +68,7 @@ export async function sendContactMessage(_: ContactState, form: FormData): Promi
     .single();
   if (error) {
     console.error("contact insert", error);
-    return { status: "error", message: "That didn't send. Try again in a moment." };
+    return { status: "error", message: "That didn't send. Try again in a moment.", values };
   }
 
   await enqueue({ template: "contact_received", payload: { message: d.message }, email: d.email, userId: auth.user?.id, dedupe: `contact_received:${msg.id}` });
@@ -74,5 +78,5 @@ export async function sendContactMessage(_: ContactState, form: FormData): Promi
     p_dedupe: `staff_contact_message:${msg.id}`,
   });
   after(() => processOutbox().catch((e) => console.error("outbox", e)));
-  redirect("/contact/sent");
+  return { status: "sent", first: d.name.split(/\s+/)[0], email: d.email, topic: d.topic, order: d.order || null, text: d.message, at: Date.now() };
 }
