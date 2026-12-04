@@ -1,3 +1,4 @@
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import {
   applyFilters,
@@ -13,8 +14,10 @@ import {
 import { getSettings } from "@/lib/data/settings";
 import { ProductGrid } from "@/components/product/product-card";
 import { FilterBar, type FilterGroup } from "./filter-bar";
+import { ShelfTabs, SHELVES } from "./shelf-tabs";
+import bannerPhoto from "@/public/images/shop/banner-flowers.jpg";
+import quizPhoto from "@/public/images/shop/quiz-resin.jpg";
 import { Breadcrumbs, type Crumb } from "@/components/ui/breadcrumbs";
-import { Button } from "@/components/ui/button";
 
 const PAGE_SIZE = 24;
 
@@ -25,6 +28,8 @@ const MADE_FOR_LABELS: Record<string, string> = { everyone: "Everyone", women: "
 
 type Props = {
   eyebrow?: string;
+  /** Banner photo on the right (top on phone). Defaults to the shop banner. */
+  photo?: StaticImageData;
   title: string;
   intro?: React.ReactNode;
   crumbs?: Crumb[];
@@ -39,7 +44,7 @@ type Props = {
   basePath: string;
 };
 
-export async function ShelfPage({ eyebrow, title, intro, crumbs, scope, hide = [], searchParams, ranked, defaultSort, empty, basePath }: Props) {
+export async function ShelfPage({ eyebrow, photo = bannerPhoto, title, intro, crumbs, scope, hide = [], searchParams, ranked, defaultSort, empty, basePath }: Props) {
   const [catalogue, brands, families, settings] = await Promise.all([getCatalogue(), getBrands(), getFamilies(), getSettings()]);
   const bands = settings.price_bands ?? [];
 
@@ -102,45 +107,83 @@ export async function ShelfPage({ eyebrow, title, intro, crumbs, scope, hide = [
   );
   nextParams.set("page", String(page + 1));
 
+  const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  const samples = settings.samples?.free_per_order ?? 2;
+  const promises = ["Same-day delivery in Lagos", `${WORDS[samples] ?? samples} free samples with every order`, "Card, transfer or USSD"];
+
   return (
-    <div className="px-edge pt-8 pb-section lg:pt-12">
-      {crumbs && <Breadcrumbs items={crumbs} />}
-      <header className="mb-8 max-w-3xl lg:mb-12">
-        {eyebrow && <p className="text-eyebrow mb-3">{eyebrow}</p>}
-        <h1 className="text-h2">{title}</h1>
-        {intro && <div className="text-body-lg mt-4 text-soft">{intro}</div>}
-      </header>
-
-      <FilterBar groups={groups} total={results.length} />
-
-      {results.length === 0 ? (
-        <div className="border border-line px-6 py-16 text-center">
-          {empty ?? (
-            <>
-              <p className="text-title">Nothing matches those filters</p>
-              <p className="mt-3 text-body text-soft">Try removing one, or browse everything on this shelf.</p>
-              <Button asChild variant="secondary" size="sm" className="mt-6">
-                <Link href={basePath}>Clear filters</Link>
-              </Button>
-            </>
-          )}
+    <>
+      {/* 01 Banner (Figma Shop 178:323 / phone 179:339 + 179:340): blush title panel, photo right. */}
+      <section className="flex flex-col-reverse lg:h-[440px] lg:flex-row">
+        <div className="flex flex-1 flex-col justify-center gap-2.5 bg-blush px-4 py-6 lg:gap-4 lg:pr-16 lg:pl-12">
+          {crumbs && <Breadcrumbs items={crumbs} className="mb-0 [&_ol]:text-[11px] lg:[&_ol]:text-[12px]" />}
+          {eyebrow && <p className="text-eyebrow">{eyebrow}</p>}
+          <h1 className="text-[30px] leading-tight font-light tracking-[0.02em] uppercase lg:text-[48px]">{title}</h1>
+          {intro && <div className="max-w-[480px] text-[13px] leading-[1.5] lg:text-[15px] lg:leading-[1.55]">{intro}</div>}
         </div>
-      ) : (
-        <>
-          <h2 className="sr-only">{results.length} {results.length === 1 ? "result" : "results"}</h2>
-          <ProductGrid products={shown} ranked={ranked} priority />
-          {shown.length < results.length && (
-            <div className="mt-12 flex flex-col items-center gap-4">
-              <p className="tabular text-meta font-normal text-soft">
+        <div className="relative h-[200px] shrink-0 lg:h-auto lg:w-1/2">
+          <Image src={photo} alt="" fill priority sizes="(min-width: 1024px) 50vw, 100vw" placeholder="blur" className="object-cover" />
+        </div>
+      </section>
+
+      <div className="px-4 md:px-8 lg:px-12">
+        <ShelfTabs current={basePath} />
+        <FilterBar groups={groups} total={results.length} shelves={SHELVES} />
+
+        {results.length === 0 ? (
+          <div className="border border-line px-6 py-16 text-center">
+            {empty ?? (
+              <>
+                <p className="text-title">Nothing matches those filters</p>
+                <p className="mt-3 text-body text-soft">Try removing one, or browse everything on this shelf.</p>
+                <Link href={basePath} className="mt-6 inline-flex h-11 items-center border border-ink px-5 text-btn-sm hover:bg-ink hover:text-on-ink">
+                  Clear filters
+                </Link>
+              </>
+            )}
+          </div>
+        ) : (
+          <>
+            <h2 className="sr-only">{results.length} {results.length === 1 ? "result" : "results"}</h2>
+            <ProductGrid products={shown} ranked={ranked} priority />
+            <div className="flex flex-col items-center gap-3 pt-4 pb-12 lg:pt-12 lg:pb-0">
+              <p className="tabular text-[11px] text-soft lg:text-meta lg:font-normal">
                 Showing {shown.length} of {results.length}
               </p>
-              <Button asChild variant="secondary">
-                <Link href={`${basePath}?${nextParams.toString()}`} scroll={false}>Show more</Link>
-              </Button>
+              {shown.length < results.length && (
+                <Link
+                  href={`${basePath}?${nextParams.toString()}`}
+                  scroll={false}
+                  className="flex h-[52px] w-full items-center justify-center border border-ink px-5 text-btn-lg hover:bg-ink hover:text-on-ink lg:w-auto lg:min-w-[280px]"
+                >
+                  Load more perfumes
+                </Link>
+              )}
             </div>
-          )}
-        </>
-      )}
-    </div>
+          </>
+        )}
+      </div>
+
+      {/* 04 Scent quiz (178:526) */}
+      <section className="lg:px-12 lg:pt-24">
+        <div className="flex flex-col bg-panel lg:h-[420px] lg:flex-row">
+          <div className="relative h-[200px] shrink-0 lg:h-auto lg:w-[672px] lg:max-w-[50%]">
+            <Image src={quizPhoto} alt="" fill sizes="(min-width: 1024px) 672px, 100vw" placeholder="blur" className="object-cover" />
+          </div>
+          <div className="flex flex-1 flex-col justify-center gap-4 px-4 py-8 lg:px-16 lg:py-0">
+            <h2 className="text-[22px] font-light tracking-[0.02em] uppercase lg:text-[30px]">Not sure where to start?</h2>
+            <p className="text-body lg:leading-[1.55]">Answer six questions about what you already wear. We suggest three perfumes and send them as samples first.</p>
+            <Link href="/finder" className="flex h-[52px] items-center justify-center self-stretch bg-ink px-7 text-btn-lg text-on-ink hover:bg-[#33332f] lg:self-start">
+              Take the scent quiz
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 05 Promises (178:535) */}
+      <ul className="mt-12 flex flex-col gap-3 bg-[linear-gradient(180deg,#f8ddbe,#f1c394)] px-4 py-6 text-center text-[12px] font-medium tracking-[0.04em] uppercase lg:mt-24 lg:flex-row lg:justify-between lg:px-12 lg:py-7">
+        {promises.map((t) => <li key={t}>{t}</li>)}
+      </ul>
+    </>
   );
 }

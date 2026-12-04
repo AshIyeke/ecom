@@ -3,7 +3,7 @@ import Link from "next/link";
 export type Crumb = { href?: string; label: string };
 
 /** Breadcrumbs with BreadcrumbList JSON-LD. */
-export function Breadcrumbs({ items }: { items: Crumb[] }) {
+export function Breadcrumbs({ items, className = "mb-6" }: { items: Crumb[]; className?: string }) {
   const all: Crumb[] = [{ href: "/", label: "Home" }, ...items];
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const jsonLd = {
@@ -17,7 +17,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
     })),
   };
   return (
-    <nav aria-label="Breadcrumb" className="mb-6">
+    <nav aria-label="Breadcrumb" className={className}>
       <ol className="flex flex-wrap items-center gap-1.5 text-meta font-normal text-soft">
         {all.map((c, i) => (
           <li key={i} className="flex items-center gap-1.5">

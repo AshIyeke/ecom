@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 export default async function Shop({ searchParams }: { searchParams: SearchParams }) {
   return (
     <ShelfPage
-      title="Shop all"
-      intro="Our own perfumes and the designer brands we stand behind, on one shelf."
-      crumbs={[{ label: "Shop all" }]}
+      title="All perfumes"
+      intro="Our own harvest perfumes, the designer brands we keep in stock in Lagos, and body mists to layer under them."
+      crumbs={[{ label: "Shop" }]}
       scope={{}}
       searchParams={await searchParams}
       basePath="/shop"

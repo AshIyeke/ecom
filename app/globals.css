@@ -10,6 +10,7 @@
   --color-panel: #f9f6f0;         /* bg/panel: split sections, form and summary panels */
   --color-ink: #1b1b19;           /* bg/ink + text/ink + line/strong */
   --color-peach: #fbe7d2;         /* accent/peach: hero and #OudAndOrigin band only, flat */
+  --color-blush: #fcecef;         /* bg/blush: shelf page title panels (Figma Shop 178:324) */
   --color-soft: #5b534d;          /* text/soft */
   --color-caramel: #935c37;       /* text/caramel: eyebrows, focus ring */
   --color-on-ink: #fffefc;        /* text/on-ink */

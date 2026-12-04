@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShelfPage, type SearchParams } from "@/components/catalogue/shelf-page";
 import { getFamilies } from "@/lib/data/catalogue";
+import { FAMILY_PHOTOS } from "@/lib/family-photos";
 
 async function findFamily(id: string) {
   return (await getFamilies()).find((f) => f.id === id) ?? null;
@@ -27,6 +28,7 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
   return (
     <ShelfPage
       eyebrow="Scent family"
+      photo={FAMILY_PHOTOS[f.id]}
       title={f.name}
       intro={
         <>

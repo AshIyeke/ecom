@@ -1,4 +1,4 @@
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { getCatalogue, getFamilies, getHarvests, getBrands, applyFilters } from "@/lib/data/catalogue";
 import { getBundles } from "@/lib/data/bundles";
@@ -19,24 +19,12 @@ import shelfOwn from "@/public/images/home/shelf-our-perfumes.jpg";
 import shelfDesigner from "@/public/images/home/shelf-designer-brands.jpg";
 import harvestPhoto from "@/public/images/home/harvest-incense.jpg";
 import discoveryPhoto from "@/public/images/home/discovery-vials.jpg";
-import famOud from "@/public/images/families/oud-smoky.jpg";
-import famWarm from "@/public/images/families/warm-spicy.jpg";
-import famFresh from "@/public/images/families/fresh-woody.jpg";
-import famSweet from "@/public/images/families/sweet-gourmand.jpg";
-import famFloral from "@/public/images/families/floral.jpg";
+import { FAMILY_PHOTOS } from "@/lib/family-photos";
 
 export const metadata = { alternates: { canonical: "/" } };
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export const revalidate = 60;
-
-const FAMILY_PHOTOS: Record<string, StaticImageData> = {
-  "oud-smoky": famOud,
-  "warm-spicy": famWarm,
-  "fresh-woody": famFresh,
-  "sweet-gourmand": famSweet,
-  floral: famFloral,
-};
 
 const HERO_SLUG = "smoked-agarwood-07";
 const LAYERING_SLUG = "vanilla-smoked";
