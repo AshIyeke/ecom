@@ -2,48 +2,34 @@
 
 import { useActionState } from "react";
 import { trackOrder, type TrackState } from "@/lib/actions/track";
-import { Button } from "@/components/ui/button";
-import { FieldError, Input, Label } from "@/components/ui/input";
-import { OrderTimeline, OrderLines, StatusBadge, DeliveryBlock } from "@/components/order/order-parts";
-import { dateTime } from "@/lib/format";
 
-export function TrackForm() {
+const label = "text-[11px] font-medium tracking-[0.05em] text-soft uppercase";
+const input = "h-[52px] w-full border border-ink bg-canvas px-4 text-[14px] placeholder:text-soft aria-[invalid=true]:border-berry";
+
+/** Track form (Figma 203:486): order number, email or phone, Track order. */
+export function TrackForm({ number }: { number?: string }) {
   const [state, action, pending] = useActionState<TrackState, FormData>(trackOrder, { status: "idle" });
-  const o = state.order;
+  const failed = state.status === "error" || state.status === "missing";
   return (
-    <>
-      <form action={action} className="grid gap-4 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end">
-        <div>
-          <Label htmlFor="number">Order number</Label>
-          <Input id="number" name="number" placeholder="OO-10482" required autoComplete="off" />
-        </div>
-        <div>
-          <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" autoComplete="email" required />
-        </div>
-        <Button type="submit" disabled={pending}>{pending ? "Looking…" : "Track"}</Button>
-      </form>
-      {(state.status === "error" || state.status === "missing") && <FieldError>{state.message}</FieldError>}
-
-      {o && (
-        <section className="mt-12 border-t border-line pt-10" aria-live="polite">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-title">{o.number}</h2>
-            <StatusBadge status={o.status} />
-          </div>
-          <p className="mt-1 text-meta font-normal text-soft">Placed {dateTime(o.placedAt)}</p>
-          <div className="mt-8"><OrderTimeline order={o} /></div>
-          {o.status === "with_rider" && o.delivery?.riderFirstName && (
-            <p className="mt-6 bg-sage-bg p-4 text-body text-sage">
-              {o.delivery.riderFirstName} is on the way{o.delivery.riderPhone ? <> · <a href={`tel:${o.delivery.riderPhone}`} className="underline">{o.delivery.riderPhone}</a></> : null}
-            </p>
-          )}
-          <div className="mt-8 grid gap-10 lg:grid-cols-2">
-            <DeliveryBlock order={o} />
-            <OrderLines order={o} hidePrices={!!o.gift.hide_prices} />
-          </div>
-        </section>
+    <form action={action} className="flex flex-col gap-3" noValidate>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+      <div className="flex flex-1 flex-col gap-2">
+        <label htmlFor="number" className={label}>Order number</label>
+        <input id="number" name="number" defaultValue={state.number ?? number} placeholder="OO-10482" required autoComplete="off" aria-invalid={failed} aria-describedby={failed ? "track-error" : undefined} className={input} />
+      </div>
+      <div className="flex flex-1 flex-col gap-2">
+        <label htmlFor="contact" className={label}>Email or phone</label>
+        <input id="contact" name="contact" defaultValue={state.contact} placeholder="you@example.com" required autoComplete="email" aria-invalid={failed} aria-describedby={failed ? "track-error" : undefined} className={input} />
+      </div>
+      <button type="submit" disabled={pending} className="flex h-[52px] shrink-0 items-center justify-center bg-ink px-7 text-btn-lg text-on-ink hover:bg-[#33332f] disabled:opacity-60 max-sm:mt-1">
+        {pending ? "Looking…" : "Track order"}
+      </button>
+      </div>
+      {failed && (
+        <p id="track-error" role="alert" className="text-[13px] text-berry">
+          {state.message}
+        </p>
       )}
-    </>
+    </form>
   );
 }

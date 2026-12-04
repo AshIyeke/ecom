@@ -132,10 +132,14 @@ export async function getOrderForViewer(number: string, token?: string | null): 
 }
 
 /** Track page: order number plus the email it was placed with. */
-export async function findOrderByNumberAndEmail(number: string, email: string): Promise<OrderView | null> {
+/** Track an order: its number plus the email or phone it was placed with (phones compared on the last 10 digits). */
+export async function findOrderByNumberAndContact(number: string, contact: string): Promise<OrderView | null> {
   const order = await load(number.trim());
-  if (!order || order.email.toLowerCase() !== email.trim().toLowerCase()) return null;
-  return strip(order);
+  if (!order) return null;
+  const c = contact.trim().toLowerCase();
+  const digits = (v: string | null) => (v ?? "").replace(/\D/g, "").slice(-10);
+  const ok = c.includes("@") ? order.email.toLowerCase() === c : digits(c).length === 10 && digits(order.phone) === digits(c);
+  return ok ? strip(order) : null;
 }
 
 function strip(o: OrderView & { userId: string | null }): OrderView {

@@ -80,10 +80,15 @@ export function OrderSummaryPanel({
   title = "Your order",
   footer,
   className,
+  prices = true,
+  samplesLabel = "Free samples",
 }: {
   order: OrderView;
   catalogue: ProductView[];
   deliveryLabel: string;
+  /** Off on Track: lines and samples only, then the footer. */
+  prices?: boolean;
+  samplesLabel?: string;
   totalLabel?: string;
   title?: string;
   footer?: React.ReactNode;
@@ -107,7 +112,7 @@ export function OrderSummaryPanel({
     <div className={cn("flex flex-col gap-[18px] bg-panel p-5 lg:p-8", className)}>
       <div className="flex items-center justify-between uppercase">
         <h2 className="text-[20px] font-light">{title}</h2>
-        <span className="text-[12px] font-medium tracking-[0.04em] text-soft">{order.number}</span>
+        {prices && <span className="text-[12px] font-medium tracking-[0.04em] text-soft">{order.number}</span>}
       </div>
       <ul className="flex flex-col gap-[18px]">
         {rows.map((r) => {
@@ -129,16 +134,17 @@ export function OrderSummaryPanel({
                 </p>
                 <p className="text-soft">{r.detail}</p>
               </div>
-              <p className="tabular shrink-0 text-[14px]">{naira(r.total)}</p>
+              {prices && <p className="tabular shrink-0 text-[14px]">{naira(r.total)}</p>}
             </li>
           );
         })}
       </ul>
       {samples.length > 0 && (
         <p className="pt-1 text-[12px] text-soft">
-          Free samples: {samples.length > 1 ? `${samples.slice(0, -1).join(", ")} and ${samples.at(-1)}` : samples[0]}, 2 ml each
+          {samplesLabel}: {samples.length > 1 ? `${samples.slice(0, -1).join(", ")} and ${samples.at(-1)}` : samples[0]}{prices ? ", 2 ml each" : ""}
         </p>
       )}
+      {prices && (
       <dl className="flex flex-col gap-3 border-t border-line pt-5 text-[14px]">
         <div className="flex justify-between gap-4"><dt>Subtotal</dt><dd className="tabular">{naira(listSubtotal || order.subtotal)}</dd></div>
         {saving > 0 && (
@@ -158,7 +164,8 @@ export function OrderSummaryPanel({
         </div>
         <p className="-mt-1 text-right text-[12px] text-soft">Includes {naira(order.vatIncluded)} VAT</p>
       </dl>
-      {footer && <div className="flex flex-col gap-2.5 border-t border-line pt-3 text-[13px] text-soft">{footer}</div>}
+      )}
+      {footer && <div className={cn("flex flex-col gap-2.5 border-t border-line text-[13px] text-soft", prices ? "pt-3" : "pt-4")}>{footer}</div>}
     </div>
   );
 }

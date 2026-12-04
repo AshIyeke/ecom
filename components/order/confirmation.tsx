@@ -6,6 +6,7 @@ import type { OrderStatus, OrderView } from "@/lib/data/orders";
 import type { ProductView } from "@/lib/data/catalogue";
 import type { ShopSettings } from "@/lib/data/settings";
 import { clock, friendlyTime, naira, shortDate } from "@/lib/format";
+import { orderToken } from "@/lib/order-link";
 
 const PAY: Record<string, string> = { card: "Card", bank_transfer: "Bank transfer", ussd: "USSD" };
 const btn = "flex h-[52px] items-center justify-center px-7 text-btn-lg";
@@ -131,7 +132,7 @@ export function OrderConfirmation({
 
         <div className="flex flex-col gap-3 pt-2 pb-12 sm:flex-row">
           {paid && (
-            <Link href={signedIn ? `/account/orders/${order.number}` : `/track?number=${order.number}`} className={`${btn} bg-ink text-on-ink hover:bg-[#33332f]`}>
+            <Link href={signedIn ? `/account/orders/${order.number}` : `/track?number=${order.number}&t=${orderToken(order.number)}`} className={`${btn} bg-ink text-on-ink hover:bg-[#33332f]`}>
               Track this order
             </Link>
           )}

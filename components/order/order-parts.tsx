@@ -39,11 +39,14 @@ export function OrderTimeline({
   order,
   expect = {},
   lead,
+  reached = {},
 }: {
   order: OrderView;
   expect?: Partial<Record<OrderStatus, string>>;
   /** A step before Paid while the order waits for its money (caramel marker): "Waiting for transfer". */
   lead?: { label: string; note: React.ReactNode };
+  /** Note for a step once reached (default: when it happened), e.g. with_rider → "Left Ikoyi at 5:05 pm". */
+  reached?: Partial<Record<OrderStatus, (at: string) => string>>;
 }) {
   if (order.status === "cancelled" || (order.status === "awaiting_payment" && !lead)) return null;
   const steps = order.deliveryMethod === "pickup" ? PICKUP_STEPS : DELIVERY_STEPS;
@@ -84,7 +87,7 @@ export function OrderTimeline({
                 {done && i === doneIdx && <span className="sr-only"> (current step)</span>}
               </span>
               {done && at ? (
-                <span className="tabular text-caramel">{friendlyTime(at)}</span>
+                <span className={cn("tabular", i === doneIdx ? "text-caramel" : "text-soft")}>{reached[s]?.(at) ?? friendlyTime(at)}</span>
               ) : expect[s] ? (
                 <span className="text-soft">{expect[s]}</span>
               ) : null}
