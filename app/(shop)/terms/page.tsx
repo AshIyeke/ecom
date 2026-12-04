@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSettings } from "@/lib/data/settings";
 import { ContentPage, ContentSection } from "@/components/content/content-page";
+import { BTN_OUTLINE, BTN_SOLID } from "@/components/content/questions";
+import { contactLinks } from "@/lib/contact-links";
 
 export const metadata: Metadata = {
   title: "Terms of sale",
@@ -12,10 +14,12 @@ export const metadata: Metadata = {
 export default async function TermsPage() {
   const s = await getSettings();
   const vat = Math.round(s.vat.rate * 1000) / 10;
+  const links = contactLinks(s);
   return (
     <ContentPage
       eyebrow="Legal"
-      crumb="Terms of sale"
+      current="terms"
+      summary={["Prices are in naira and include VAT. Delivery is shown before you pay.", `Sealed bottles can come back within ${s.returns.window_days} days. Opened perfume cannot, unless it is faulty.`, "Every designer bottle is checked and genuine."]}
       title="Terms of sale"
       updated="3 December 2026"
       intro={<p>These terms apply when you buy from Oud &amp; Origin, {s.atelier?.address ?? "Awolowo Road, Ikoyi"}, Lagos. They don&rsquo;t affect your rights under Nigerian consumer law.</p>}
@@ -27,7 +31,7 @@ export default async function TermsPage() {
         { id: "cancel", label: "Cancelling" },
         { id: "returns", label: "Returns" },
         { id: "codes", label: "Codes and credit" },
-        { id: "law", label: "Law" },
+        { id: "law", label: "If something goes wrong" },
       ]}
     >
       <ContentSection id="prices" title="Prices">
@@ -64,11 +68,15 @@ export default async function TermsPage() {
         <p>One discount code per order. Codes have the dates and limits shown when they are given out, can&rsquo;t be exchanged for cash, and come off the goods, not delivery, unless they say so. Store credit is used like a code and expires when its email says.</p>
       </ContentSection>
 
-      <ContentSection id="law" title="Law">
+      <ContentSection id="law" title="If something goes wrong">
         <p>
           Every designer bottle we sell is genuine (see <Link href="/authenticity">Authenticity</Link>). {s.store.not_affiliated_line} These terms are governed by the laws of
-          Nigeria, and the courts of Lagos State can hear any dispute. Talk to us first through the <Link href="/contact">contact page</Link>; most things are solved quickly.
+          Nigeria, and the courts of Lagos State can hear any dispute. Talk to us first; most things are solved quickly.
         </p>
+        <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+          <Link href="/contact" className={BTN_SOLID}>Ask about an order</Link>
+          {links.whatsapp && <a href={links.whatsapp} target="_blank" rel="noreferrer" className={BTN_OUTLINE}>Chat on WhatsApp</a>}
+        </div>
       </ContentSection>
     </ContentPage>
   );

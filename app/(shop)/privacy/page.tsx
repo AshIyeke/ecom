@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSettings } from "@/lib/data/settings";
 import { ContentPage, ContentSection } from "@/components/content/content-page";
+import { BTN_OUTLINE, BTN_SOLID } from "@/components/content/questions";
+import { contactLinks } from "@/lib/contact-links";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -11,10 +13,12 @@ export const metadata: Metadata = {
 
 export default async function PrivacyPage() {
   const s = await getSettings();
+  const links = contactLinks(s);
   return (
     <ContentPage
       eyebrow="Legal"
-      crumb="Privacy policy"
+      current="privacy"
+      summary={["We use your details to take, deliver and look after your orders.", "We never sell your details.", "You can ask to see, change or delete them at any time."]}
       title="Privacy policy"
       updated="3 December 2026"
       intro={<p>We keep what we need to sell you perfume and look after your orders, and nothing more. This page explains what, why, and what you can ask us to do with it.</p>}
@@ -25,6 +29,8 @@ export default async function PrivacyPage() {
         { id: "share", label: "Who we share it with" },
         { id: "keep", label: "How long we keep it" },
         { id: "rights", label: "Your rights" },
+        { id: "cookies", label: "Cookies" },
+        { id: "contact", label: "Contact us about your data" },
       ]}
     >
       <ContentSection id="who" title="Who we are">
@@ -81,7 +87,19 @@ export default async function PrivacyPage() {
           <li>write to us through the <Link href="/contact">contact page</Link> for anything else. We reply within a month.</li>
         </ul>
         <p>If you are unhappy with how we handle your information, you can complain to the Nigeria Data Protection Commission.</p>
-        <p>Cookies are covered in our <Link href="/cookies">cookie policy</Link>.</p>
+      </ContentSection>
+
+      <ContentSection id="cookies" title="Cookies">
+        <p>Our cookie policy lists every cookie we use and lets you change your choice at any time.</p>
+        <p><Link href="/cookies" className="text-[12px] font-medium tracking-[0.03em] uppercase">Read the cookie policy</Link></p>
+      </ContentSection>
+
+      <ContentSection id="contact" title="Contact us about your data">
+        <p>Message us and a person replies. Tell us what you want to see, change or delete.</p>
+        <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+          <Link href="/contact" className={BTN_SOLID}>Ask about your data</Link>
+          {links.whatsapp && <a href={links.whatsapp} target="_blank" rel="noreferrer" className={BTN_OUTLINE}>Chat on WhatsApp</a>}
+        </div>
       </ContentSection>
     </ContentPage>
   );

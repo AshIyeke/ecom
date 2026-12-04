@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage, ContentSection } from "@/components/content/content-page";
 import { CookieChoicesButton } from "@/components/content/cookie-choices-button";
+import { BTN_OUTLINE } from "@/components/content/questions";
 
 export const metadata: Metadata = {
   title: "Cookie policy",
@@ -20,7 +21,8 @@ export default function CookiesPage() {
   return (
     <ContentPage
       eyebrow="Legal"
-      crumb="Cookie policy"
+      current="cookies"
+      summary={["Essential cookies keep your bag, checkout and sign-in working. They are always on.", "We don’t use analytics or marketing cookies today. If we add them, they stay off until you say yes.", "You can change your choice at any time from Cookies in the footer."]}
       title="Cookie policy"
       updated="3 December 2026"
       intro={<p>Cookies are small files a website keeps in your browser. We use as few as we can.</p>}
@@ -33,21 +35,23 @@ export default function CookiesPage() {
       <ContentSection id="necessary" title="Cookies we need">
         <p>These make the shop work, so they are always on. None of them track you across other sites.</p>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Cookies we use">
-          <table className="w-full min-w-[520px] border-t border-line text-body">
+          <table className="w-full min-w-[560px] text-[14px]">
             <caption className="sr-only">Necessary cookies</caption>
             <thead>
-              <tr className="border-b border-line text-left text-meta text-soft">
+              <tr className="border-b border-line text-left text-[11px] tracking-[0.05em] text-caramel uppercase">
                 <th scope="col" className="py-3 pr-4 font-medium">Name</th>
                 <th scope="col" className="py-3 pr-4 font-medium">What it does</th>
-                <th scope="col" className="py-3 font-medium">Lasts</th>
+                <th scope="col" className="py-3 pr-4 font-medium">How long</th>
+                <th scope="col" className="py-3 font-medium">Set by</th>
               </tr>
             </thead>
             <tbody>
               {NECESSARY.map(([n, w, l]) => (
                 <tr key={n} className="border-b border-line align-top">
-                  <th scope="row" className="py-3 pr-4 text-left font-mono text-meta font-normal">{n}</th>
-                  <td className="py-3 pr-4 text-soft">{w}</td>
-                  <td className="py-3 whitespace-nowrap text-soft">{l}</td>
+                  <th scope="row" className="py-3.5 pr-4 text-left font-medium">{n}</th>
+                  <td className="py-3.5 pr-4">{w}</td>
+                  <td className="py-3.5 pr-4 text-soft">{l}</td>
+                  <td className="py-3.5 text-soft">Oud &amp; Origin</td>
                 </tr>
               ))}
             </tbody>
@@ -65,8 +69,11 @@ export default function CookiesPage() {
 
       <ContentSection id="choices" title="Your choices">
         <p>You can change your mind at any time. Saying no to optional cookies doesn&rsquo;t change what you can buy or how much you pay.</p>
-        <div><CookieChoicesButton /></div>
-        <p>You can also clear cookies in your browser settings; you will be signed out and your bag emptied if you do. More in our <Link href="/privacy">privacy policy</Link>.</p>
+        <p>You can also clear cookies in your browser settings; you will be signed out and your bag emptied if you do.</p>
+        <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+          <CookieChoicesButton />
+          <Link href="/privacy" className={BTN_OUTLINE}>Read the privacy policy</Link>
+        </div>
       </ContentSection>
     </ContentPage>
   );

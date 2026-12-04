@@ -1,57 +1,106 @@
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { JumpTo } from "./jump-to";
 
-/** Help and policy pages: one H1, an optional "on this page" list, then numbered-free sections. */
+const LEGAL = [
+  { key: "privacy", href: "/privacy", label: "Privacy policy" },
+  { key: "terms", href: "/terms", label: "Terms of sale" },
+  { key: "cookies", href: "/cookies", label: "Cookie policy" },
+] as const;
+
+/**
+ * Legal pages (Figma Privacy 238:936 / 239:949, Terms 350:11 / 350:437, Cookies 351:39 / 351:369): panel title with
+ * the legal tabs, numbered "On this page" rail (a select on the phone), peach short version, numbered sections.
+ */
 export function ContentPage({
-  eyebrow,
+  eyebrow = "Legal",
   title,
   intro,
-  crumb,
+  current,
   toc,
   updated,
-  aside,
+  summary,
   children,
 }: {
   eyebrow?: string;
   title: string;
   intro?: React.ReactNode;
-  crumb: string;
-  toc?: { id: string; label: string }[];
+  current: (typeof LEGAL)[number]["key"];
+  toc: { id: string; label: string }[];
   updated?: string;
-  aside?: React.ReactNode;
+  summary?: React.ReactNode[];
   children: React.ReactNode;
 }) {
   return (
-    <div className="px-edge pb-section mx-auto max-w-6xl pt-8">
-      <Breadcrumbs items={[{ label: crumb }]} />
-      <header className="mt-8 max-w-3xl">
-        {eyebrow && <p className="text-eyebrow">{eyebrow}</p>}
-        <h1 className="text-h2 mt-3">{title}</h1>
-        {intro && <div className="text-body-lg mt-4 text-soft">{intro}</div>}
-        {updated && <p className="mt-4 text-meta text-soft">Last updated {updated}</p>}
+    <>
+      <header className="flex flex-col gap-3 bg-panel px-4 pt-8 lg:gap-4 lg:px-12 lg:pt-18">
+        <p className="text-[11px] font-medium tracking-[0.05em] text-caramel uppercase">{eyebrow}</p>
+        <h1 className="text-[30px] leading-[1.08] font-light uppercase lg:text-[60px] lg:leading-[1.05]" data-reveal>{title}</h1>
+        {intro && <div className="max-w-180 text-[15px] leading-[1.5] lg:text-[17px]">{intro}</div>}
+        {updated && <p className="text-[12px] text-soft lg:text-[13px]">Last updated {updated}</p>}
+        <nav aria-label="Legal pages" className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+          <ul className="flex gap-6 pt-4 lg:gap-8 lg:pt-6">
+            {LEGAL.map((l) => (
+              <li key={l.key} className="shrink-0">
+                <Link
+                  href={l.href}
+                  aria-current={l.key === current ? "page" : undefined}
+                  className={cn("block pb-3 text-[12px] font-medium tracking-[0.03em] uppercase lg:pb-4", l.key === current ? "border-b-2 border-ink" : "text-soft hover:text-ink")}
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
-      <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
-        <div className="hidden lg:block">
-          {toc && toc.length > 1 && (
-            <nav aria-label="On this page" className="sticky top-28">
-              <p className="text-eyebrow">On this page</p>
-              <ul className="mt-4 flex flex-col gap-2 text-body">
-                {toc.map((t) => <li key={t.id}><a href={`#${t.id}`} className="text-soft underline-offset-4 hover:text-ink hover:underline">{t.label}</a></li>)}
+      <div className="flex gap-24 px-4 pt-6 pb-12 lg:px-12 lg:pt-16 lg:pb-24">
+        <nav aria-label="On this page" className="sticky top-28 hidden w-75 shrink-0 self-start lg:block">
+          <p className="pb-4 text-[11px] font-medium tracking-[0.05em] text-caramel uppercase">On this page</p>
+          <ol>
+            {toc.map((t, i) => (
+              <li key={t.id}>
+                <a href={`#${t.id}`} className={cn("flex gap-3 py-2.5 pl-4 text-[14px] hover:text-ink", i === 0 ? "border-l-2 border-ink" : "border-l border-line text-soft")}>
+                  <span className="text-caramel tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                  {t.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="flex max-w-220 min-w-0 flex-1 flex-col gap-9 [counter-reset:section] lg:gap-12">
+          <JumpTo toc={toc} />
+          {summary && summary.length > 0 && (
+            <div className="flex flex-col gap-2.5 bg-peach px-4 py-5 lg:px-8 lg:py-7">
+              <p className="text-[11px] font-medium tracking-[0.05em] uppercase">The short version</p>
+              <ul className="flex flex-col gap-2.5">
+                {summary.map((p, i) => (
+                  <li key={i} className="flex gap-3 text-[15px] leading-[1.5] lg:text-[16px]">
+                    <span aria-hidden className="mt-2 size-[5px] shrink-0 bg-ink" />
+                    <span>{p}</span>
+                  </li>
+                ))}
               </ul>
-            </nav>
+            </div>
           )}
-          {aside}
+          {children}
         </div>
-        <div className="flex min-w-0 max-w-3xl flex-col gap-12">{children}</div>
       </div>
-    </div>
+    </>
   );
 }
 
+/** A numbered section: the number comes from a CSS counter, so sections number themselves in order. */
 export function ContentSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-28">
-      <h2 id={`${id}-h`} className="text-title">{title}</h2>
-      <div className="prose-oo mt-4 flex flex-col gap-4 text-body-lg">{children}</div>
+    <section id={id} aria-labelledby={`${id}-h`} className="flex scroll-mt-28 flex-col gap-2.5 [counter-increment:section] lg:gap-4">
+      <h2
+        id={`${id}-h`}
+        className="flex items-baseline gap-3 border-b border-ink pb-2.5 text-[20px] leading-[1.08] font-light uppercase before:text-[12px] before:font-normal before:text-caramel before:content-[counter(section,decimal-leading-zero)] lg:gap-4 lg:pb-4 lg:text-[28px]"
+      >
+        {title}
+      </h2>
+      <div className="legal-prose flex flex-col gap-3 text-[15px] leading-[1.55] lg:text-[16px]">{children}</div>
     </section>
   );
 }
@@ -59,7 +108,7 @@ export function ContentSection({ id, title, children }: { id: string; title: str
 /** Two-column facts table (label, value), used for fees and time limits. */
 export function Facts({ rows, caption }: { rows: [React.ReactNode, React.ReactNode][]; caption?: string }) {
   return (
-    <table className="w-full border-t border-line text-body">
+    <table className="w-full border-t border-line text-[15px]">
       {caption && <caption className="sr-only">{caption}</caption>}
       <tbody>
         {rows.map(([k, v], i) => (

@@ -1,8 +1,12 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /** Reopens the cookie banner (it listens for `oo:cookies`). */
-export function CookieChoicesButton() {
-  return <Button variant="secondary" size="sm" onClick={() => window.dispatchEvent(new Event("oo:cookies"))}>Change cookie choices</Button>;
+export function CookieChoicesButton({ className, children = "Choose cookies" }: { className?: string; children?: React.ReactNode }) {
+  return (
+    <button type="button" onClick={() => window.dispatchEvent(new Event("oo:cookies"))} className={cn("flex h-[52px] items-center justify-center bg-ink px-7 text-btn-lg text-on-ink hover:bg-[#33332f]", className)}>
+      {children}
+    </button>
+  );
 }
