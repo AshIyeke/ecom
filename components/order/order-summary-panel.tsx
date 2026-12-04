@@ -20,7 +20,7 @@ function findProduct(part: string, catalogue: ProductView[]) {
   return catalogue.find((p) => p.displayName.toLowerCase() === key || `${p.brandName} ${p.displayName}`.toLowerCase() === key);
 }
 
-type Row = { key: string; product: ProductView | undefined; name: string; detail: string; total: number; list: number };
+export type Row = { key: string; product: ProductView | undefined; name: string; detail: string; total: number; list: number; variantId?: string; setPct?: number };
 
 /**
  * A set is stored as one line; the design lists its parts with their set prices. Find the sizes
@@ -43,12 +43,15 @@ function rowsFor(l: Line, catalogue: ProductView[], kids: Line[]): Row[] {
           const total = i === found.length - 1 ? left : Math.round((l.lineTotal * f.full) / fullSum);
           left -= total;
           const name = f.p && f.p.shelf !== "own" ? `${f.p.brandName} ${f.p.displayName}` : f.c.name;
-          return { key: f.c.id, product: f.p, name, detail: [sizeLabel(f.c.sizeMl), `Qty ${f.c.qty * l.qty}`].filter(Boolean).join(" · "), total, list: f.full };
+          const v = f.p?.variants.find((x) => !x.isSample && Number(x.sizeMl) === Number(f.c.sizeMl));
+          const setPct = f.full > 0 ? Math.round((1 - l.lineTotal / fullSum) * 100) : 0;
+          return { key: f.c.id, product: f.p, name, detail: [sizeLabel(f.c.sizeMl), `Qty ${f.c.qty * l.qty}`].filter(Boolean).join(" · "), total, list: f.full, variantId: v?.id, setPct: setPct > 0 ? setPct : undefined };
         })
         .sort((a, b) => Number(b.product?.shelf === "own") - Number(a.product?.shelf === "own"));
     }
   }
-  const single: Row[] = [{ key: l.id, product: (l.productSlug ? catalogue.find((p) => p.slug === l.productSlug) : undefined) ?? findProduct(parts[0], catalogue), name: parts[0], detail: [parts.length > 1 ? `with ${parts.slice(1).join(" + ")}` : l.sizeMl ? sizeLabel(l.sizeMl) : null, `Qty ${l.qty}`].filter(Boolean).join(" · "), total: l.lineTotal, list }];
+  const lone = (l.productSlug ? catalogue.find((p) => p.slug === l.productSlug) : undefined) ?? findProduct(parts[0], catalogue);
+  const single: Row[] = [{ key: l.id, variantId: parts.length < 2 ? lone?.variants.find((v) => !v.isSample && Number(v.sizeMl) === Number(l.sizeMl))?.id : undefined, product: lone, name: parts[0], detail: [parts.length > 1 ? `with ${parts.slice(1).join(" + ")}` : l.sizeMl ? sizeLabel(l.sizeMl) : null, `Qty ${l.qty}`].filter(Boolean).join(" · "), total: l.lineTotal, list }];
   if (parts.length < 2 || !pct) return single;
   // A name can belong to a perfume and a body mist: try every size of every match.
   const options = parts.map((n) => {
@@ -63,8 +66,35 @@ function rowsFor(l: Line, catalogue: ProductView[], kids: Line[]): Row[] {
   const match = combos.find((c) => Math.abs(c.reduce((n, o) => n + per(o), 0) - l.lineTotal) <= c.length);
   if (!match) return single;
   return match
-    .map((o, i) => ({ key: `${l.id}-${i}`, product: o.p, name: parts[i], detail: [sizeLabel(o.v.sizeMl), `Qty ${l.qty}`].filter(Boolean).join(" · "), total: per(o), list: o.v.listPrice * l.qty }))
+    .map((o, i) => ({ key: `${l.id}-${i}`, product: o.p, name: parts[i], detail: [sizeLabel(o.v.sizeMl), `Qty ${l.qty}`].filter(Boolean).join(" · "), total: per(o), list: o.v.listPrice * l.qty, variantId: o.v.id, setPct: pct }))
     .sort((a, b) => Number(b.product?.shelf === "own") - Number(a.product?.shelf === "own"));
+}
+
+/** Lines as shown (sets as their parts), samples, full-price subtotal and the set saving. */
+export function orderBreakdown(order: Pick<OrderView, "lines" | "subtotal">, catalogue: ProductView[]) {
+  const parents = order.lines.filter((l) => !l.parentId && !l.isFreeSample);
+  const samples = order.lines.filter((l) => l.isFreeSample).map((l) => l.name.replace(/\s*\(free sample\)$/i, ""));
+  const rows = parents.flatMap((l) => rowsFor(l, catalogue, order.lines.filter((c) => c.parentId === l.id)));
+  const listSubtotal = rows.reduce((n, r) => n + r.list, 0) || order.subtotal;
+  const saving = Math.max(0, listSubtotal - order.subtotal);
+  const sets = [...new Set(rows.flatMap((r) => (r.setPct ? [r.setPct] : [])))];
+  const savingLabel = sets.length === 1 ? `Layering set, ${sets[0]}% off` : "Set savings";
+  return { rows, samples, listSubtotal, saving, savingLabel };
+}
+
+/** "SMOKED AGARWOOD | 07", "KAYALI VANILLA | 28": the lead (house name or brand) in SemiBold. */
+export function ItemName({ row }: { row: Pick<Row, "name" | "product"> }) {
+  const p = row.product;
+  const designer = p && p.shelf !== "own" && row.name.startsWith(p.brandName);
+  const [head, ...tail] = row.name.split(" | ");
+  const bold = designer ? p.brandName : head;
+  const light = designer ? ` ${row.name.slice(p.brandName.length).trim()}` : tail.length ? ` | ${tail.join(" | ")}` : "";
+  return (
+    <>
+      <span className="font-semibold">{bold}</span>
+      {light}
+    </>
+  );
 }
 
 /** The products in an order (a set as its parts), own shelf first: for order photos. */
@@ -101,19 +131,7 @@ export function OrderSummaryPanel({
   footer?: React.ReactNode;
   className?: string;
 }) {
-  const parents = order.lines.filter((l) => !l.parentId && !l.isFreeSample);
-  const samples = order.lines.filter((l) => l.isFreeSample).map((l) => l.name.replace(/\s*\(free sample\)$/i, ""));
-  const parsed = parents.map((l) => parseLine(l));
-  const rows = parents.flatMap((l) => rowsFor(l, catalogue, order.lines.filter((c) => c.parentId === l.id)));
-  const listSubtotal = rows.reduce((n, r) => n + r.list, 0);
-  const saving = Math.max(0, listSubtotal - order.subtotal);
-  // Set discounts: from the stored name ("… (set, 10% off)") or worked out from the parts' full prices.
-  const kidPcts = parents.flatMap((l) => {
-    const kids = rows.filter((r) => order.lines.some((c) => c.id === r.key && c.parentId === l.id));
-    const full = kids.reduce((n, r) => n + r.list, 0);
-    return kids.length && full > l.lineTotal ? [Math.round(((full - l.lineTotal) / full) * 100)] : [];
-  });
-  const sets = [...new Set([...parsed.filter((p) => p.pct).map((p) => p.pct), ...kidPcts])];
+  const { rows, samples, listSubtotal, saving, savingLabel } = orderBreakdown(order, catalogue);
 
   return (
     <div className={cn("flex flex-col gap-[18px] bg-panel p-5 lg:p-8", className)}>
@@ -123,12 +141,7 @@ export function OrderSummaryPanel({
       </div>
       <ul className="flex flex-col gap-[18px]">
         {rows.map((r) => {
-          const p = r.product;
-          const designer = p && p.shelf !== "own" && r.name.startsWith(p.brandName);
-          const [head, ...tail] = r.name.split(" | ");
-          const bold = designer ? p.brandName : head;
-          const light = designer ? ` ${r.name.slice(p.brandName.length).trim()}` : tail.length ? ` | ${tail.join(" | ")}` : "";
-          const img = p?.image?.url ?? null;
+          const img = r.product?.image?.url ?? null;
           return (
             <li key={r.key} className="flex items-center gap-3.5">
               <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-[linear-gradient(180deg,#f5dfc4_0%,#efd2b0_75%,#e9c9a3_75%)]">
@@ -136,8 +149,7 @@ export function OrderSummaryPanel({
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1 text-[12px]">
                 <p className="font-light tracking-[0.03em] uppercase">
-                  <span className="font-semibold">{bold}</span>
-                  {light}
+                  <ItemName row={r} />
                 </p>
                 <p className="text-soft">{r.detail}</p>
               </div>
@@ -153,10 +165,10 @@ export function OrderSummaryPanel({
       )}
       {prices && (
       <dl className="flex flex-col gap-3 border-t border-line pt-5 text-[14px]">
-        <div className="flex justify-between gap-4"><dt>Subtotal</dt><dd className="tabular">{naira(listSubtotal || order.subtotal)}</dd></div>
+        <div className="flex justify-between gap-4"><dt>Subtotal</dt><dd className="tabular">{naira(listSubtotal)}</dd></div>
         {saving > 0 && (
           <div className="flex justify-between gap-4">
-            <dt>{sets.length === 1 ? `Layering set, ${sets[0]}% off` : "Set savings"}</dt>
+            <dt>{savingLabel}</dt>
             <dd className="tabular text-caramel">−{naira(saving)}</dd>
           </div>
         )}

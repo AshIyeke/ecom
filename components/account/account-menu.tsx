@@ -90,10 +90,10 @@ export function AccountChips() {
   );
 }
 
-/** Phone, every account page but the overview (Figma 215:594): "← My account". */
+/** Phone, the account's own pages (Figma 215:594): "← My account". Deeper pages carry their own back link. */
 export function AccountBack() {
   const path = usePathname();
-  if (path === "/account") return null;
+  if (path.split("/").filter(Boolean).length !== 2) return null;
   return (
     <Link href="/account" className="mb-2 inline-flex text-[11px] font-medium tracking-[0.05em] text-soft uppercase hover:text-ink lg:hidden print:hidden">
       ← My account

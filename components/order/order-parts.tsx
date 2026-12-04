@@ -1,6 +1,5 @@
-import Link from "next/link";
 import type { OrderStatus, OrderView } from "@/lib/data/orders";
-import { friendlyTime, naira, sizeLabel } from "@/lib/format";
+import { friendlyTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
@@ -96,64 +95,6 @@ export function OrderTimeline({
         );
       })}
     </ol>
-  );
-}
-
-export function OrderLines({ order, hidePrices = false }: { order: OrderView; hidePrices?: boolean }) {
-  const parents = order.lines.filter((l) => !l.parentId);
-  const children = (id: string) => order.lines.filter((l) => l.parentId === id);
-  return (
-    <div>
-      <ul className="border-t border-line">
-        {parents.map((l) => (
-          <li key={l.id} className="flex justify-between gap-4 border-b border-line py-4 text-body">
-            <div className="min-w-0">
-              <p>
-                {l.productSlug && !l.isFreeSample && !children(l.id).length ? <Link href={`/p/${l.productSlug}`} className="link-quiet">{l.name}</Link> : l.name}
-                {l.qty > 1 && <span className="text-soft"> × {l.qty}</span>}
-              </p>
-              {l.sizeMl && <p className="text-meta font-normal text-soft">{sizeLabel(l.sizeMl, l.isFreeSample)}</p>}
-              {children(l.id).length > 0 && (
-                <ul className="mt-1 text-meta font-normal text-soft">
-                  {children(l.id).map((c) => <li key={c.id}>{c.name}{c.sizeMl ? `, ${sizeLabel(c.sizeMl)}` : ""}</li>)}
-                </ul>
-              )}
-            </div>
-            {!hidePrices && <p className="tabular shrink-0">{l.isFreeSample ? "Free" : naira(l.lineTotal)}</p>}
-          </li>
-        ))}
-      </ul>
-      {!hidePrices && (
-        <dl className="mt-4 text-body">
-          <div className="flex justify-between py-1"><dt>Subtotal</dt><dd className="tabular">{naira(order.subtotal)}</dd></div>
-          {order.discount > 0 && <div className="flex justify-between py-1"><dt>Discount{order.discountCode ? ` (${order.discountCode})` : ""}</dt><dd className="tabular text-berry">-{naira(order.discount)}</dd></div>}
-          <div className="flex justify-between py-1"><dt>Delivery</dt><dd className="tabular">{order.deliveryFee === 0 ? "Free" : naira(order.deliveryFee)}</dd></div>
-          {order.giftWrap > 0 && <div className="flex justify-between py-1"><dt>Gift wrap</dt><dd className="tabular">{naira(order.giftWrap)}</dd></div>}
-          <div className="mt-2 flex items-baseline justify-between border-t border-line pt-3">
-            <dt className="font-medium">Total</dt>
-            <dd className="tabular text-[18px] font-semibold">{naira(order.total)}</dd>
-          </div>
-          <p className="text-meta font-normal text-soft">Includes {naira(order.vatIncluded)} VAT</p>
-        </dl>
-      )}
-    </div>
-  );
-}
-
-export function DeliveryBlock({ order, atelierAddress }: { order: OrderView; atelierAddress?: string }) {
-  const a = order.address;
-  return (
-    <div className="text-body">
-      <p className="text-meta font-normal text-soft">{order.deliveryMethod === "pickup" ? "Collect from" : "Delivering to"}</p>
-      {order.deliveryMethod === "pickup" ? (
-        <p className="mt-1">{atelierAddress ?? "Our atelier"}</p>
-      ) : (
-        <p className="mt-1">
-          {[order.firstName && `${order.firstName} ${order.lastName ?? ""}`.trim(), a?.street, a?.area, a?.state ?? a?.country].filter(Boolean).join(", ")}
-          {a?.landmark && <span className="block text-soft">{a.landmark}</span>}
-        </p>
-      )}
-    </div>
   );
 }
 
