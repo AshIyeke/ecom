@@ -12,7 +12,9 @@ export function GiftOptions({ gift, fee, maxChars }: { gift: Bag["gift"]; fee: n
   const [pending, start] = useTransition();
   const save = (next: Partial<Bag["gift"]>) =>
     start(async () => {
-      await setGiftOptions({ ...gift, wrap, message: message || undefined, hide_prices: gift.hide_prices ?? false, ...next });
+      const merged = { ...gift, wrap, message: message || undefined, ...next };
+      // A gift (wrapped, or with a card) never shows prices in the box.
+      await setGiftOptions({ ...merged, hide_prices: !!(merged.wrap || merged.message) });
     });
 
   return (

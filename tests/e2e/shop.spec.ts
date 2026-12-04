@@ -37,7 +37,7 @@ test("browse, filter, add to bag and place a bank-transfer order as a guest", as
   await page.locator('input[name="delivery"][value="pickup"]').check({ force: true });
   await page.locator('input[name="payment"][value="bank_transfer"]').check({ force: true });
 
-  const pay = page.getByRole("button", { name: /^Pay ₦/ });
+  const pay = page.getByRole("button", { name: /Pay now/ });
   await expect(pay).toBeEnabled();
   await pay.click();
 

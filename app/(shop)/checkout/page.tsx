@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getBag } from "@/lib/data/bag";
+import { getBag, getSampleChoices } from "@/lib/data/bag";
 import { getSettings } from "@/lib/data/settings";
 import { createClient } from "@/lib/supabase/server";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
-import { sizeLabel } from "@/lib/format";
+import { clock, sizeLabel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {
-  const [bag, settings, supabase] = await Promise.all([getBag(), getSettings(), createClient()]);
+  const [bag, settings, supabase, sampleChoices] = await Promise.all([getBag(), getSettings(), createClient(), getSampleChoices()]);
   if (bag.lines.length === 0 || bag.hasProblems) redirect("/bag");
 
   // Prefill for signed-in shoppers: profile and default address.
@@ -30,31 +30,37 @@ export default async function CheckoutPage() {
     };
   }
 
-  const summaryLines = bag.lines.map((l) => ({
-    id: l.id,
-    name: `${l.kind === "variant" && l.brand ? `${l.brand} ` : ""}${l.name}`,
-    detail: l.kind === "variant" ? sizeLabel(l.sizeMl, l.isSample) : l.items.map((i) => i.name).join(" + "),
-    qty: l.qty,
-    total: l.lineTotal,
-  }));
-  const freeCount = bag.freeSamples.length;
-  if (freeCount) summaryLines.push({ id: "samples", name: `${freeCount} free ${freeCount === 1 ? "sample" : "samples"}`, detail: "2 ml, our own perfumes", qty: 1, total: 0 });
+  const summaryLines = bag.lines.map((l) => {
+    const own = l.kind === "bundle" || !l.brand || l.brand === "Oud & Origin";
+    const [lead, ...rest] = l.name.split(" | ");
+    const size = l.kind === "variant" ? sizeLabel(l.sizeMl, l.isSample) : l.items.length ? `${l.items.length} bottles` : "";
+    return {
+      id: l.id,
+      image: l.image,
+      bold: own ? lead : l.brand,
+      light: own ? (rest.length ? ` | ${rest.join(" | ")}` : "") : ` ${l.name}`,
+      detail: [size, `Qty ${l.qty}`].filter(Boolean).join(" · "),
+      total: l.lineTotal,
+    };
+  });
+  const sampleNames = bag.freeSamples.map((id) => sampleChoices.find((c) => c.productId === id)?.name).filter(Boolean) as string[];
+  const samplesLine = sampleNames.length
+    ? `Free samples: ${sampleNames.length > 1 ? `${sampleNames.slice(0, -1).join(", ")} and ${sampleNames.at(-1)}` : sampleNames[0]}, 2 ml each`
+    : null;
+  const tags = [...new Set(bag.lines.map((l) => l.tag).filter((t): t is string => !!t && t.includes("%")))];
+  const savingLabel = tags.length === 1 ? tags[0].replace(" · ", ", ") : tags.length ? "Set savings" : "Set saving";
 
   return (
-    <div className="px-edge pt-8 pb-section lg:pt-12">
-      <h1 className="text-h2 mb-8">Checkout</h1>
-      <CheckoutForm
-        methods={settings.delivery.methods}
-        cutoff={settings.delivery.same_day_cutoff}
-        atelierAddress={settings.atelier?.address ?? "our atelier"}
-        initialQuote={bag.quote}
-        prefill={prefill}
-        gift={bag.gift}
-        giftWrapFee={settings.gifting?.gift_wrap_ngn ?? 0}
-        messageMax={settings.gifting?.message_max_chars ?? 200}
-        holdMinutes={settings.payments?.bank_transfer_hold_minutes ?? 30}
-        summaryLines={summaryLines}
-      />
-    </div>
+    <CheckoutForm
+      methods={settings.delivery.methods}
+      cutoff={clock(settings.delivery.same_day_cutoff)}
+      initialQuote={bag.quote}
+      prefill={prefill}
+      signedIn={!!auth.user}
+      holdMinutes={settings.payments?.bank_transfer_hold_minutes ?? 30}
+      summaryLines={summaryLines}
+      samplesLine={samplesLine}
+      savingLabel={savingLabel}
+    />
   );
 }

@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CookieBanner } from "@/components/layout/cookie-banner";
 import { BagDrawer } from "@/components/bag/bag-drawer";
+import { ShopChrome } from "@/components/layout/shop-chrome";
 import { getBagCount } from "@/lib/data/bag";
 import { SavedProvider } from "@/components/product/saved-provider";
 import { createClient } from "@/lib/supabase/server";
@@ -39,15 +40,17 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </a>
         <MotionProvider>
           <SavedProvider ids={savedIds}>
-          <div className="contents print:hidden">
+          <ShopChrome>
             <AnnouncementBar />
             <Header bagCount={bagCount} signedIn={!!auth.user} />
-          </div>
+          </ShopChrome>
           <main id="main" className="flex-1">
             {children}
           </main>
-          <div className="contents print:hidden">
+          <ShopChrome>
             <Footer />
+          </ShopChrome>
+          <div className="contents print:hidden">
             <CookieBanner />
             <BagDrawer />
           </div>
