@@ -68,7 +68,7 @@ function rowsFor(l: Line, catalogue: ProductView[], kids: Line[]): Row[] {
 }
 
 /** The products in an order (a set as its parts), own shelf first: for order photos. */
-export function orderProducts(order: OrderView, catalogue: ProductView[]): ProductView[] {
+export function orderProducts(order: Pick<OrderView, "lines">, catalogue: ProductView[]): ProductView[] {
   const parents = order.lines.filter((l) => !l.parentId && !l.isFreeSample);
   const found = parents.flatMap((l) => rowsFor(l, catalogue, order.lines.filter((c) => c.parentId === l.id))).flatMap((r) => (r.product ? [r.product] : []));
   return [...new Map(found.map((p) => [p.id, p])).values()];

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAddresses, getMyAlerts, getMyOrders, getProfile, getWishlist } from "@/lib/data/account";
-import { getOrderForViewer, type OrderStatus, type OrderView } from "@/lib/data/orders";
+import { getOrderForViewer, type OrderView } from "@/lib/data/orders";
 import { getSettings, type ShopSettings } from "@/lib/data/settings";
 import { getCatalogue } from "@/lib/data/catalogue";
 import { orderToken } from "@/lib/order-link";
@@ -12,26 +12,12 @@ import { ProductCard } from "@/components/product/product-card";
 import { AccountChips, SignOutButton } from "@/components/account/account-menu";
 import { friendlyTime, naira, shortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { IN_PROGRESS, LIST_STATUS, itemsText } from "@/components/account/order-text";
 
 export const metadata: Metadata = { title: "Your account", robots: { index: false } };
 
-const IN_PROGRESS: OrderStatus[] = ["awaiting_payment", "paid", "packed", "with_rider", "ready_to_collect", "return_requested"];
-const LIST_STATUS: Record<OrderStatus, string> = {
-  awaiting_payment: "Awaiting payment",
-  paid: "Paid",
-  packed: "Packed",
-  with_rider: "With rider",
-  ready_to_collect: "Ready to collect",
-  delivered: "Delivered",
-  return_requested: "Return requested",
-  returned: "Returned",
-  refunded: "Refunded",
-  cancelled: "Cancelled",
-};
 const link = "text-[12px] font-medium tracking-[0.04em] uppercase underline underline-offset-2 hover:text-soft";
 
-/** "Smoked Agarwood | 07 + Kayali Vanilla | 28 (set, 10% off)" → "Smoked Agarwood | 07, Kayali Vanilla | 28". */
-const itemsText = (names: string[]) => names.map((n) => n.replace(/\s*\([^)]*\)$/, "").replace(/ \+ /g, ", ")).join(", ");
 
 function headline(order: OrderView, settings: ShopSettings): [string, string] {
   const method = settings.delivery.methods.find((m) => m.id === order.deliveryMethod);

@@ -54,9 +54,16 @@ export type OrderSummary = {
   number: string;
   status: OrderStatus;
   placedAt: string;
+  deliveredAt: string | null;
+  deliveryMethod: string;
+  deliveryWindow: string | null;
+  area: string | null;
+  cancelReason: string | null;
   total: number;
   itemNames: string[];
   itemCount: number;
+  /** Same shape as OrderView lines, for photos (`orderProducts`). */
+  lines: { id: string; parentId: string | null; name: string; productSlug: string | null; sizeMl: number | null; qty: number; unitPrice: number; lineTotal: number; isFreeSample: boolean }[];
 };
 
 /** Own orders, newest first. Orders quietly replaced by a new checkout are left out. */
@@ -65,7 +72,7 @@ export async function getMyOrders(limit = 50): Promise<OrderSummary[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("orders")
-    .select("number, status, placed_at, total_ngn, cancel_reason, order_lines ( name, qty, parent_line_id, is_free_sample )")
+    .select("number, status, placed_at, delivered_at, delivery_method, delivery_window, address, total_ngn, cancel_reason, order_lines ( id, name, qty, parent_line_id, is_free_sample, product_slug, size_ml, unit_price_ngn, line_total_ngn )")
     .eq("user_id", user.id)
     .order("placed_at", { ascending: false })
     .limit(limit);
@@ -77,9 +84,25 @@ export async function getMyOrders(limit = 50): Promise<OrderSummary[]> {
         number: o.number,
         status: o.status,
         placedAt: o.placed_at,
+        deliveredAt: o.delivered_at,
+        deliveryMethod: o.delivery_method,
+        deliveryWindow: o.delivery_window,
+        area: (o.address as { area?: string } | null)?.area ?? null,
+        cancelReason: o.cancel_reason,
         total: o.total_ngn,
         itemNames: top.map((l) => l.name),
         itemCount: top.reduce((n, l) => n + l.qty, 0),
+        lines: (o.order_lines ?? []).map((l) => ({
+          id: l.id,
+          parentId: l.parent_line_id,
+          name: l.name,
+          productSlug: l.product_slug,
+          sizeMl: l.size_ml,
+          qty: l.qty,
+          unitPrice: l.unit_price_ngn,
+          lineTotal: l.line_total_ngn,
+          isFreeSample: l.is_free_sample,
+        })),
       };
     });
 }
