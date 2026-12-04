@@ -26,7 +26,7 @@ export type Row = { key: string; product: ProductView | undefined; name: string;
  * A set is stored as one line; the design lists its parts with their set prices. Find the sizes
  * whose discounted total matches the line (orders keep no variant ids for sets); otherwise one row.
  */
-function rowsFor(l: Line, catalogue: ProductView[], kids: Line[]): Row[] {
+export function rowsFor(l: Line, catalogue: ProductView[], kids: Line[]): Row[] {
   const { parts, pct, list } = parseLine(l);
   // Orders placed through checkout keep a set's parts as child lines: share the set price by full price.
   if (kids.length) {

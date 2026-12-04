@@ -6,9 +6,13 @@ import { getOrderForViewer } from "@/lib/data/orders";
 import { getSettings } from "@/lib/data/settings";
 import { createClient } from "@/lib/supabase/server";
 import { allowedKinds, returnableLines, returnWindow } from "@/lib/domain/returns";
-import { dateTime, shortDate } from "@/lib/format";
-import { Button } from "@/components/ui/button";
-import { ReturnForm } from "./return-form";
+import { getCatalogue } from "@/lib/data/catalogue";
+import { rowsFor } from "@/components/order/order-summary-panel";
+import { shortDate } from "@/lib/format";
+import { ReturnForm, type ReturnLine } from "./return-form";
+
+const eyebrow = "text-[11px] font-medium tracking-[0.05em] text-caramel uppercase";
+const linkCaps = "text-[12px] font-medium tracking-[0.04em] uppercase underline underline-offset-2 hover:text-soft";
 
 export const metadata: Metadata = { title: "Start a return", robots: { index: false } };
 
@@ -30,32 +34,39 @@ export default async function NewReturnPage({ searchParams }: { searchParams: Pr
       .limit(20);
     const open = (data ?? []).filter((o) => returnWindow({ status: o.status, deliveredAt: o.delivered_at }, rules).canReturn);
     return (
-      <>
-        <h1 className="text-h2">Start a return</h1>
-        <p className="mt-3 max-w-xl text-body text-soft">Choose the order. Sealed bottles can come back within {rules.window_days} days of delivery.</p>
+      <div className="flex flex-col gap-8 lg:gap-10">
+        <Link href="/account/returns" className={`${linkCaps} self-start`}>← Returns</Link>
+        <div className="flex flex-col gap-2.5">
+          <p className={eyebrow}>Returns</p>
+          <h1 className="text-[30px] leading-tight font-light uppercase lg:text-[40px]">Start a return</h1>
+          <p className="max-w-[640px] text-[14px] lg:text-[15px]">Choose the order. Sealed bottles can come back within {rules.window_days} days of delivery.</p>
+        </div>
         {open.length === 0 ? (
-          <div className="mt-8 border border-line p-8">
-            <p className="text-body-lg">No orders can be returned right now.</p>
-            <p className="mt-2 text-body text-soft">Something wrong with an older order? <Link href="/contact" className="text-ink underline underline-offset-2">Contact us</Link> and we&rsquo;ll help.</p>
+          <div className="flex flex-col gap-2 bg-panel p-6 lg:p-8">
+            <p className="text-[16px]">No orders can be returned right now.</p>
+            <p className="text-[14px] text-soft">Something wrong with an older order? <Link href="/contact" className="text-ink underline underline-offset-2">Message us</Link> and we&rsquo;ll help.</p>
           </div>
         ) : (
-          <ul className="mt-8 flex flex-col gap-3">
+          <ul className="flex flex-col gap-3">
             {open.map((o) => {
               const w = returnWindow({ status: o.status, deliveredAt: o.delivered_at }, rules);
               const names = (o.order_lines ?? []).filter((l) => !l.parent_line_id && !l.is_free_sample).map((l) => l.name);
               return (
                 <li key={o.number}>
-                  <Link href={`/account/returns/new?order=${o.number}`} className="flex flex-col gap-1 border border-line p-5 transition-colors hover:border-ink">
-                    <span className="text-body font-medium">{o.number}</span>
-                    <span className="text-meta font-normal text-soft">{names.join(", ")}</span>
-                    {w.changeOfMindUntil && <span className="text-meta font-normal text-soft">Return by {shortDate(w.changeOfMindUntil.toISOString())}</span>}
+                  <Link href={`/account/returns/new?order=${o.number}`} className="flex items-center justify-between gap-4 border border-ink p-5 transition-colors hover:bg-panel">
+                    <span className="flex min-w-0 flex-col gap-1">
+                      <span className="text-[14px] font-medium tracking-[0.04em] uppercase">{o.number}</span>
+                      <span className="text-[14px] text-soft">{names.join(", ")}</span>
+                      {w.changeOfMindUntil && <span className="text-[13px] text-soft">Sealed bottles until {shortDate(w.changeOfMindUntil.toISOString())}</span>}
+                    </span>
+                    <span aria-hidden className="text-[18px]">→</span>
                   </Link>
                 </li>
               );
             })}
           </ul>
         )}
-      </>
+      </div>
     );
   }
 
@@ -65,38 +76,65 @@ export default async function NewReturnPage({ searchParams }: { searchParams: Pr
   const order = own ? await getOrderForViewer(number) : null;
   if (!order) notFound();
   const w = returnWindow(order, rules);
-  const lines = returnableLines(order.lines);
+  const catalogue = await getCatalogue();
+  const lines: ReturnLine[] = returnableLines(order.lines).map((l) => {
+    const row = rowsFor(l, catalogue, order.lines.filter((c) => c.parentId === l.id))[0];
+    const p = row?.product;
+    const set = /\(set[^)]*\)\s*$/i.test(l.name);
+    const clean = l.name.replace(/\s*\(set[^)]*\)\s*$/i, "");
+    const designer = !set && p && p.shelf !== "own" && clean.startsWith(p.brandName);
+    const [head, ...tail] = clean.split(" | ");
+    const bold = set ? "Layering set" : designer ? p.brandName : head;
+    const rest = set ? ` | ${clean.replace(/ \+ /g, " and ")}` : designer ? ` ${clean.slice(p.brandName.length).trim()}` : tail.length ? ` | ${tail.join(" | ")}` : "";
+    return {
+      id: l.id,
+      name: clean,
+      bold,
+      light: `${rest}${l.sizeMl && !set ? ` | ${l.sizeMl} ml` : ""}`,
+      sizeMl: l.sizeMl,
+      qty: l.qty,
+      lineTotal: l.lineTotal,
+      image: p?.image?.url ?? null,
+      parentId: null,
+      isFreeSample: false,
+    };
+  });
+  const delivered = order.deliveredAt ? shortDate(order.deliveredAt) : null;
 
   return (
-    <>
-      <nav aria-label="Breadcrumb" className="text-meta font-normal text-soft">
-        <Link href={`/account/orders/${order.number}`} className="hover:text-ink">{order.number}</Link> <span aria-hidden>/</span> <span className="text-ink">Return</span>
-      </nav>
-      <h1 className="text-h2 mt-4">Start a return</h1>
+    <div className="flex flex-col gap-8 lg:gap-9">
+      <Link href={`/account/orders/${order.number}`} className={`${linkCaps} self-start`}>← Order {order.number}</Link>
+      <div className="flex flex-col gap-2.5">
+        <p className={eyebrow}>
+          Returns · <span className="max-lg:hidden">order {order.number}, </span>delivered {delivered ?? "—"}
+        </p>
+        <h1 className="text-[30px] leading-tight font-light uppercase lg:text-[48px]">Start a return</h1>
+        <p className="max-w-[640px] text-[14px] lg:text-[15px]">
+          Tell us what is coming back and why. We reply within one working day.
+          {w.canReturn && w.changeOfMindOpen && w.changeOfMindUntil ? <> Sealed bottles can come back until {shortDate(w.changeOfMindUntil.toISOString())}.</> : null}
+          {w.canReturn && !w.changeOfMindOpen && w.faultOpen && w.faultUntil ? <> Tell us about anything that arrived wrong by {shortDate(w.faultUntil.toISOString())}.</> : null}
+        </p>
+      </div>
       {!w.canReturn || lines.length === 0 ? (
-        <div className="mt-8 border-l-2 border-berry bg-panel p-5">
-          <p className="text-body">{w.reason ?? "Nothing on this order can be returned."}</p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Button asChild size="sm" variant="secondary"><Link href={`/account/orders/${order.number}`}>Back to the order</Link></Button>
-            <Button asChild size="sm" variant="secondary"><Link href={`/contact?order=${order.number}`}>Contact us</Link></Button>
+        <div className="flex flex-col gap-4 border-l-2 border-berry bg-panel p-6">
+          <p className="text-[15px]">{w.reason ?? "Nothing on this order can be returned."}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href={`/account/orders/${order.number}`} className="flex h-11 items-center border border-ink px-5 text-[12px] font-medium tracking-[0.08em] uppercase hover:bg-canvas">Back to the order</Link>
+            <Link href={`/contact?order=${order.number}`} className="flex h-11 items-center border border-ink px-5 text-[12px] font-medium tracking-[0.08em] uppercase hover:bg-canvas">Message us</Link>
           </div>
         </div>
       ) : (
-        <>
-          <p className="mt-3 max-w-xl text-body text-soft">
-            {w.changeOfMindOpen && w.changeOfMindUntil ? <>Sealed bottles can come back until {dateTime(w.changeOfMindUntil.toISOString())}. </> : null}
-            {w.faultOpen && w.faultUntil ? <>If something&rsquo;s wrong with it, tell us by {dateTime(w.faultUntil.toISOString())}.</> : null}
-          </p>
-          <ReturnForm
-            orderNumber={order.number}
-            lines={lines.map((l) => ({ id: l.id, name: l.name, sizeMl: l.sizeMl, qty: l.qty, lineTotal: l.lineTotal, parentId: null, isFreeSample: false }))}
-            kinds={allowedKinds(w)}
-            methods={rules.methods}
-            atelierAddress={settings.atelier?.address ?? ""}
-            dropOffDays={rules.drop_off_days}
-          />
-        </>
+        <ReturnForm
+          orderNumber={order.number}
+          lines={lines}
+          kinds={allowedKinds(w)}
+          methods={rules.methods}
+          atelierAddress={settings.atelier?.address ?? ""}
+          dropOffDays={rules.drop_off_days}
+          refundDays={rules.refund_working_days ?? 5}
+          paidWith={order.paymentMethod}
+        />
       )}
-    </>
+    </div>
   );
 }

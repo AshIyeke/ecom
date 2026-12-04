@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { dateTime } from "@/lib/format";
+import { naira, shortDate } from "@/lib/format";
 import type { ReturnStatus, ReturnView } from "@/lib/data/returns";
 
 export const RETURN_LABEL: Record<ReturnStatus, string> = {
@@ -10,33 +10,38 @@ export const RETURN_LABEL: Record<ReturnStatus, string> = {
   refunded: "Refunded",
   written_off: "Closed",
 };
-const STEPS: ReturnStatus[] = ["requested", "approved", "received", "refunded"];
+
+export const RETURN_OPEN: ReturnStatus[] = ["requested", "approved", "received"];
+export const REFUND_TO: Record<string, string> = { card: "your card", original_method: "the way you paid", bank_transfer: "your bank account", store_credit: "store credit" };
+
+/** "Smoked Agarwood | 07, 50 ml" for each item, joined with "and". */
+export function returnItemsText(ret: Pick<ReturnView, "lines">): string {
+  const names = ret.lines.map((l) => `${l.qty > 1 ? `${l.qty} × ` : ""}${l.name.replace(/\s*\(set[^)]*\)\s*$/i, "")}${l.sizeMl ? `, ${l.sizeMl} ml` : ""}`);
+  return names.length > 1 ? `${names.slice(0, -1).join("; ")} and ${names.at(-1)}` : (names[0] ?? "");
+}
+
+/** Short status line for cards ("Approved, bring it in") and the note under it. */
+export function returnCardText(ret: ReturnView): [string, string] {
+  const due = ret.dropOffBy ? new Date(ret.dropOffBy).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Africa/Lagos" }) : null;
+  switch (ret.status) {
+    case "requested":
+      return ["Request received", "We reply within a working day."];
+    case "approved":
+      return ret.method === "atelier"
+        ? ["Approved, bring it in", `Drop it at the atelier${due ? ` by ${due}` : ""}`]
+        : ["Approved, rider pickup", ret.pickupAt ? `A rider collects it ${shortDate(ret.pickupAt)}` : "We message you to agree a time."];
+    case "received":
+      return ["Checking it", "We have it and refund once the seal is checked."];
+    case "refunded":
+      return ["Refunded", ret.refund != null ? `${naira(ret.refund)} to ${REFUND_TO[ret.refundTo] ?? ret.refundTo}` : "Your refund is on its way."];
+    case "declined":
+      return ["Declined", ret.decisionNote ?? "We can't take this one back."];
+    case "written_off":
+      return ["Closed", ret.decisionNote ?? "This return is closed."];
+  }
+}
 
 export function ReturnBadge({ status }: { status: ReturnStatus }) {
   const tone = status === "declined" ? "border-berry text-berry" : status === "refunded" ? "border-sage text-sage" : "border-ink text-ink";
   return <span className={cn("inline-flex h-7 items-center border px-2.5 text-meta", tone)}>{RETURN_LABEL[status]}</span>;
-}
-
-/** Requested → approved → checked → refunded, as in the designs. */
-export function ReturnTimeline({ ret }: { ret: ReturnView }) {
-  if (ret.status === "declined") return null;
-  const current = STEPS.indexOf(ret.status === "written_off" ? "refunded" : ret.status);
-  return (
-    <ol className="grid grid-cols-4 gap-2">
-      {STEPS.map((s, i) => {
-        const done = i <= current;
-        const at = [...ret.events].reverse().find((e) => e.to === s)?.at;
-        return (
-          <li key={s} className="flex flex-col gap-2">
-            <span aria-hidden className={cn("h-0.5", done ? "bg-ink" : "bg-line")} />
-            <span className={cn("text-meta", done ? "text-ink" : "text-soft")}>
-              {RETURN_LABEL[s]}
-              {done && i === current && <span className="sr-only"> (current step)</span>}
-            </span>
-            {at && done && <span className="tabular text-meta font-normal text-soft">{dateTime(at)}</span>}
-          </li>
-        );
-      })}
-    </ol>
-  );
 }

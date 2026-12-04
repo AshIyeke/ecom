@@ -13,11 +13,11 @@ export const FAULT_KINDS: ReturnKind[] = ["damaged", "leaking", "wrong_item"];
 export const PHOTO_KINDS: ReturnKind[] = ["damaged", "leaking"];
 
 export const KIND_LABEL: Record<ReturnKind, string> = {
-  change_of_mind: "I changed my mind",
-  damaged: "It arrived damaged",
-  leaking: "It's leaking",
-  wrong_item: "You sent the wrong item",
-  counterfeit_concern: "I'm worried it isn't genuine",
+  change_of_mind: "Changed my mind",
+  damaged: "Arrived damaged",
+  leaking: "Arrived leaking",
+  wrong_item: "Wrong item sent",
+  counterfeit_concern: "Worried it isn't genuine",
   other: "Something else",
 };
 
