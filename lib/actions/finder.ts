@@ -54,10 +54,14 @@ export async function saveFinderResult(form: FormData): Promise<void> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect(`/account/sign-in?next=${encodeURIComponent(back)}`);
-  await supabaseAdmin
+  const { data: saved } = await supabaseAdmin
     .from("finder_results")
     .update({ user_id: auth.user.id, saved: true })
     .eq("share_token", token)
-    .or(`user_id.is.null,user_id.eq.${auth.user.id}`);
+    .or(`user_id.is.null,user_id.eq.${auth.user.id}`)
+    .select("answers")
+    .maybeSingle();
+  // The saved answers become the shopper's scent profile ("Picked for you" on the home page).
+  if (saved?.answers) await supabaseAdmin.from("profiles").update({ scent_profile: saved.answers }).eq("id", auth.user.id);
   redirect(back);
 }

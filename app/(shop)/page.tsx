@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getCatalogue, getFamilies, getHarvests, getBrands, applyFilters } from "@/lib/data/catalogue";
 import { getBundles } from "@/lib/data/bundles";
 import { getSettings } from "@/lib/data/settings";
+import { getShopper } from "@/lib/data/shopper";
+import { profileSentence, rankFinder } from "@/lib/domain/finder";
 import { ProductCard } from "@/components/product/product-card";
 import { AddBundleButton } from "@/components/product/add-bundle";
 import { Gem } from "@/components/ui/gem";
@@ -41,7 +43,7 @@ const outlineBtn = "flex h-[52px] items-center justify-center border border-ink 
 
 /** Figma: Storefront · Home v6 (desktop 181:343, phone 183:364). */
 export default async function Home() {
-  const [catalogue, families, harvests, brands, layering, discovery, settings] = await Promise.all([
+  const [catalogue, families, harvests, brands, layering, discovery, settings, shopper] = await Promise.all([
     getCatalogue(),
     getFamilies(),
     getHarvests(),
@@ -49,6 +51,7 @@ export default async function Home() {
     getBundles("layering"),
     getBundles("discovery_fixed"),
     getSettings(),
+    getShopper().catch(() => null),
   ]);
   const hero = catalogue.find((p) => p.slug === HERO_SLUG) ?? applyFilters(catalogue, { shelf: "own" }, [])[0];
   const heroPrice = hero?.variants.find((v) => !v.isSample)?.price ?? hero?.fromPrice ?? null;
@@ -57,6 +60,10 @@ export default async function Home() {
   const mist = set?.items.find((i) => i.role === "mist");
   const perfume = set?.items.find((i) => i.role === "perfume");
   const house = discovery[0];
+  // Signed in with a scent profile: three picks from the Finder's scoring (Figma 337:2302 / 338:2266).
+  const answers = shopper?.answers ?? null;
+  const ranked = answers ? rankFinder(catalogue, answers) : null;
+  const picks = ranked?.top ? [ranked.top, ...ranked.alternates] : [];
   // Bottled batches, oldest first (Figma ledger: 07 Assam 2019 · 11 Pursat 2020 · 02 Kano 2021).
   const batches = harvests
     .filter((h) => h.batch && h.status === "bottled")
@@ -134,13 +141,60 @@ export default async function Home() {
         </HeroEnter>
       </section>
 
+      {/* 02 Picked for you (signed in with a scent profile) */}
+      {answers && picks.length > 0 && (
+        <section aria-labelledby="picked-title" className="flex flex-col gap-4 py-12 lg:flex-row lg:gap-6 lg:px-12 lg:py-24">
+          <div className="flex flex-col gap-3.5 px-4 lg:w-[318px] lg:shrink-0 lg:gap-4 lg:px-0">
+            <p className="text-[11px] font-medium tracking-[0.05em] text-caramel uppercase">From your scent profile</p>
+            <h2 id="picked-title" className="text-[22px] leading-[1.05] font-light uppercase lg:text-[36px]">
+              Picked for you{shopper?.firstName ? `, ${shopper.firstName}` : ""}
+            </h2>
+            <p className="text-[14px] leading-[1.55] text-soft">
+              {profileSentence(answers)} {picks.length === 1 ? "This one fits" : picks.length === 2 ? "These two fit" : "These three fit"} all of that.
+            </p>
+            <ul className="flex flex-wrap gap-2" aria-label="Your scent profile">
+              {(answers.families ?? []).map((name) => {
+                const f = families.find((x) => x.name === name);
+                return (
+                  <li key={name}>
+                    {f ? (
+                      <Link href={`/families/${f.id}`} className="flex h-[30px] items-center gap-2 border border-ink px-3 text-[12px] hover:bg-panel">
+                        <Gem color={f.gem} className="h-3 w-2.5" />{name}
+                      </Link>
+                    ) : (
+                      <span className="flex h-[30px] items-center border border-ink px-3 text-[12px]">{name}</span>
+                    )}
+                  </li>
+                );
+              })}
+              {[answers.when, answers.budget].filter((x): x is string => !!x).map((x) => (
+                <li key={x}><span className="flex h-[30px] items-center border border-ink px-3 text-[12px]">{x}</span></li>
+              ))}
+            </ul>
+            <div className="mt-auto hidden gap-6 pt-6 lg:flex">
+              {shopper?.resultToken && <CapsLink href={`/finder/results?r=${shopper.resultToken}`}>See your results</CapsLink>}
+              <CapsLink href="/finder">Retake the quiz</CapsLink>
+            </div>
+          </div>
+          <ul className="flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:grid lg:flex-1 lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
+            {picks.map((p) => (
+              <li key={p.id} className="w-[175px] shrink-0 snap-start lg:w-auto"><ProductCard product={p} /></li>
+            ))}
+          </ul>
+          <div className="flex gap-6 px-4 lg:hidden">
+            {shopper?.resultToken && <CapsLink href={`/finder/results?r=${shopper.resultToken}`}>See your results</CapsLink>}
+            <CapsLink href="/finder">Retake the quiz</CapsLink>
+          </div>
+        </section>
+      )}
+
       {/* 02 Shop by scent family: five photos (swipe on phone). */}
       <section className="py-12 lg:px-12 lg:py-24">
         <div className="mb-6 flex items-end justify-between gap-6 px-4 lg:mb-9 lg:px-0" data-reveal>
           <h2 className="text-h2">Shop by scent family</h2>
           <CapsLink href="/finder">Take the scent quiz</CapsLink>
         </div>
-        <ul className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0">
+        <ul className="flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0">
           {families.map((f) => (
             <li key={f.id} className="w-[150px] shrink-0 snap-start lg:w-auto">
               <Link href={`/families/${f.id}`} className="group flex flex-col gap-2.5 lg:gap-3.5">
@@ -179,7 +233,7 @@ export default async function Home() {
             ))}
           </ul>
           <Link href="/bestsellers" className={cn(outlineBtn, "mt-5 lg:hidden")}>Shop all bestsellers</Link>
-          <p className="mt-9 hidden text-meta font-normal text-soft lg:block">Updated every Monday from last week&apos;s orders.</p>
+          <p className="mt-9 hidden text-meta font-normal text-soft lg:block">Counted from our orders. One order counts once, whatever the size.</p>
         </section>
       )}
 

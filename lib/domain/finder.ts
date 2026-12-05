@@ -163,3 +163,31 @@ export function differenceLine(top: FinderProduct, alt: FinderProduct): string {
   if (alt.shelf !== top.shelf) return alt.shelf === "own" ? "Pick this one for one of our own perfumes." : "Pick this one for a designer name.";
   return "Pick this one for a different take on the same smell.";
 }
+
+const FAMILY_NOUN: Record<string, string> = {
+  "Oud & Smoky": "smoke",
+  "Warm & Spicy": "spice",
+  "Fresh & Woody": "fresh wood",
+  "Sweet & Gourmand": "sweetness",
+  Floral: "flowers",
+};
+const WHEN_PHRASE: Record<string, string> = {
+  "Every day": "every day",
+  Office: "the office",
+  "Evenings out": "evenings out",
+  "Special occasions": "big occasions",
+};
+
+/** "You like smoke and spice, mostly for evenings out, between ₦150,000 and ₦220,000." (Figma Home logged in 337:2306), from the saved answers. */
+export function profileSentence(a: FinderAnswers): string {
+  const likes = (a.families ?? []).map((f) => FAMILY_NOUN[f] ?? f.toLowerCase());
+  const parts: string[] = [];
+  parts.push(likes.length ? `You like ${likes.length === 1 ? likes[0] : `${likes.slice(0, -1).join(", ")} and ${likes.at(-1)}`}` : "You like a little of everything");
+  if (a.when && WHEN_PHRASE[a.when]) parts.push(`mostly for ${WHEN_PHRASE[a.when]}`);
+  const band = parseBudget(a.budget);
+  if (band) {
+    const [lo, hi] = band;
+    parts.push(lo === 0 ? `under ${naira(hi)}` : hi === Number.POSITIVE_INFINITY ? `over ${naira(lo)}` : `between ${naira(lo)} and ${naira(hi)}`);
+  }
+  return `${parts.join(", ")}.`;
+}

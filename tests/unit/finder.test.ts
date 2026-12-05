@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { differenceLine, eligible, profileHeadline, parseBudget, profileWords, rankFinder, reasonsFor, scoreProduct, strengthLevel, type FinderProduct } from "@/lib/domain/finder";
+import { differenceLine, eligible, profileHeadline, profileSentence, parseBudget, profileWords, rankFinder, reasonsFor, scoreProduct, strengthLevel, type FinderProduct } from "@/lib/domain/finder";
 
 const p = (over: Partial<FinderProduct> & { id: string }): FinderProduct => ({
   brandSlug: "tom-ford",
@@ -100,5 +100,16 @@ describe("results copy", () => {
     const base: Omit<FinderProduct, "family"> = { id: "a", brandSlug: "x", shelf: "own", type: "perfume", occasions: [], intensity: 2, fromPrice: 185000, ratingAvg: null, stock: "in_stock" };
     expect(differenceLine({ ...base, family: { name: "Oud & Smoky" } }, { ...base, id: "b", family: { name: "Warm & Spicy" } })).toBe("Pick this one if you lean warm and spicy over smoky.");
     expect(differenceLine({ ...base, family: null }, { ...base, id: "b", family: null, intensity: 3 })).toBe("Pick this one if you want it stronger.");
+  });
+});
+
+describe("profileSentence", () => {
+  it("reads the saved answers back in plain words", () => {
+    expect(profileSentence({ families: ["Oud & Smoky", "Warm & Spicy"], when: "Evenings out", budget: "₦150k to ₦220k" }))
+      .toBe("You like smoke and spice, mostly for evenings out, between ₦150,000 and ₦220,000.");
+  });
+  it("handles one family, open budgets and missing answers", () => {
+    expect(profileSentence({ families: ["Floral"], budget: "Under ₦100k" })).toBe("You like flowers, under ₦100,000.");
+    expect(profileSentence({ budget: "Over ₦220k" })).toBe("You like a little of everything, over ₦220,000.");
   });
 });

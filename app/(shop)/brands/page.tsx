@@ -76,7 +76,7 @@ export default async function Brands() {
       {shelf.length > 0 && (
         <section aria-labelledby="shelf-title" className="flex flex-col gap-4 py-10 lg:gap-10 lg:px-12 lg:py-24">
           <h2 id="shelf-title" className="px-4 text-[22px] leading-[1.05] font-light uppercase lg:px-0 lg:text-[36px]">On the shelf now</h2>
-          <ul className="flex snap-x gap-3 overflow-x-auto px-4 pb-1 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0">
+          <ul className="flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0">
             {shelf.map(({ brand, product }) => {
               const perfume = product.displayName.split(" | ")[0];
               return (

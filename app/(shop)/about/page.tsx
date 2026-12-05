@@ -100,7 +100,7 @@ export default async function About() {
       <section className="flex flex-col items-center gap-6 px-4 py-14 text-center lg:gap-7 lg:px-12 lg:py-30">
         <p className="max-w-275 text-[34px] leading-[1.05] font-light uppercase lg:text-[64px]" data-reveal>Every bottle says which batch it came from.</p>
         <p className="text-[15px] text-soft lg:text-[17px]">Look on the label: the harvest stamp names the batch, so a perfume you love can be found again.</p>
-        <div tabIndex={0} role="region" aria-label="Bottles from three batches" className="flex w-full snap-x gap-3 overflow-x-auto pt-4 max-lg:-mx-4 max-lg:w-[calc(100%+2rem)] max-lg:px-4 lg:w-auto lg:gap-6 lg:pt-6">
+        <div tabIndex={0} role="region" aria-label="Bottles from three batches" className="flex w-full snap-x scroll-px-4 gap-3 overflow-x-auto pt-4 max-lg:-mx-4 max-lg:w-[calc(100%+2rem)] max-lg:px-4 lg:w-auto lg:gap-6 lg:pt-6">
           {BOTTLES.map((src) => (
             <div key={src} className="relative aspect-[4/5] w-[70%] shrink-0 snap-start overflow-hidden bg-panel lg:w-80">
               <Image src={src} alt="" fill sizes="(min-width: 1024px) 320px, 70vw" className="object-cover" />

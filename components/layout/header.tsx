@@ -9,10 +9,10 @@ const SHELVES = MAIN_NAV.filter((i) => i.href !== "/finder");
 
 /**
  * Figma: Storefront · Header (desktop 181:346, phone 183:367).
- * Desktop: shelves left, wordmark centred, Scent quiz + search/account/saved/bag right.
+ * Desktop: shelves left, wordmark centred, Scent quiz (or "Hi, Ada" signed in, Figma 337:2060) + search/account/saved/bag right.
  * Phone: menu + search left, wordmark, saved + bag right.
  */
-export function Header({ bagCount = 0, signedIn = false }: { bagCount?: number; signedIn?: boolean }) {
+export function Header({ bagCount = 0, signedIn = false, firstName = null }: { bagCount?: number; signedIn?: boolean; firstName?: string | null }) {
   const bagLabel = `Bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`;
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas">
@@ -38,9 +38,15 @@ export function Header({ bagCount = 0, signedIn = false }: { bagCount?: number; 
 
         {/* Right */}
         <div className="flex items-center justify-self-end gap-4 lg:gap-5">
-          <Link href="/finder" className="link-quiet hidden text-body whitespace-nowrap lg:inline">
-            Scent quiz
-          </Link>
+          {signedIn && firstName ? (
+            <Link href="/account" className="link-quiet hidden max-w-[160px] truncate text-body whitespace-nowrap lg:inline">
+              Hi, {firstName}
+            </Link>
+          ) : (
+            <Link href="/finder" className="link-quiet hidden text-body whitespace-nowrap lg:inline">
+              Scent quiz
+            </Link>
+          )}
           <SearchButton className="hidden lg:inline-flex">
             <IconSearch />
           </SearchButton>

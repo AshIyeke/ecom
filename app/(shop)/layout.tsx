@@ -5,6 +5,7 @@ import "../globals.css";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Header } from "@/components/layout/header";
+import { getShopper } from "@/lib/data/shopper";
 import { Footer } from "@/components/layout/footer";
 import { CookieBanner } from "@/components/layout/cookie-banner";
 import { BagDrawer } from "@/components/bag/bag-drawer";
@@ -28,7 +29,7 @@ export const viewport: Viewport = { themeColor: "#FFFEFC" };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const supabase = await createClient();
-  const [{ data: auth }, bagCount] = await Promise.all([supabase.auth.getUser(), getBagCount().catch(() => 0)]);
+  const [{ data: auth }, bagCount, shopper] = await Promise.all([supabase.auth.getUser(), getBagCount().catch(() => 0), getShopper().catch(() => null)]);
   const savedIds = auth.user
     ? ((await supabase.from("wishlist_items").select("product_id").eq("user_id", auth.user.id)).data ?? []).map((r) => r.product_id)
     : [];
@@ -43,7 +44,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <SavedProvider ids={savedIds}>
           <ShopChrome>
             <AnnouncementBar />
-            <Header bagCount={bagCount} signedIn={!!auth.user} />
+            <Header bagCount={bagCount} signedIn={!!auth.user} firstName={shopper?.firstName ?? null} />
           </ShopChrome>
           <main id="main" className="flex-1">
             {children}
