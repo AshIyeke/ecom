@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { TOPIC_IDS, topicsOn } from "@/lib/newsletter-topics";
 import { beforeAll, describe, expect, it } from "vitest";
 import { naira, sizeLabel } from "@/lib/format";
 import { getAt, SETTING_GROUPS, setAt } from "@/lib/admin/settings-fields";
@@ -67,5 +68,13 @@ describe("settings paths", () => {
 
   it("gives every settings field a unique path within its group", () => {
     for (const g of SETTING_GROUPS) expect(new Set(g.fields.map((f) => f.path)).size).toBe(g.fields.length);
+  });
+});
+
+describe("newsletter topicsOn", () => {
+  it("treats no saved topics as every topic and drops unknown ones", () => {
+    expect(topicsOn([])).toEqual(TOPIC_IDS);
+    expect(topicsOn(null)).toEqual(TOPIC_IDS);
+    expect(topicsOn(["offers", "nope"])).toEqual(["offers"]);
   });
 });

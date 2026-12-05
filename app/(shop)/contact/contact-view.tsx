@@ -4,11 +4,9 @@ import { getSettings } from "@/lib/data/settings";
 import { createClient } from "@/lib/supabase/server";
 import { BTN_OUTLINE, BTN_SOLID } from "@/components/content/questions";
 import { contactLinks } from "@/lib/contact-links";
-import { clock } from "@/lib/format";
+import { VisitPanel } from "@/components/content/visit-panel";
 import { cn } from "@/lib/utils";
 import { ContactForm, SentPanel } from "./contact-form";
-
-const hours = (v: string) => (v.toLowerCase() === "closed" ? "Closed" : /^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$/.test(v) ? v.split("-").map((t) => clock(t.trim())).join(" to ") : v);
 
 /** Contact (Figma 236:908 / 237:921) and Message sent (346:2367): hero, ways to reach us, the form or the sent panel, visit. */
 export async function ContactView({ order, find, sent = false }: { order?: string; find?: string; sent?: boolean }) {
@@ -31,9 +29,6 @@ export async function ContactView({ order, find, sent = false }: { order?: strin
   // From search "Ask us to find it": a perfume we don't stock yet.
   const wanted = find?.trim().slice(0, 80) ?? "";
   const address = s.atelier?.address ?? "Awolowo Road, Ikoyi";
-  const place = `${address}, ${s.store.city}`;
-  const h = s.atelier?.hours;
-  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Oud & Origin, ${place}`)}`;
 
   const ways = [
     links.whatsapp && { title: "WhatsApp", text: "Best for order questions. Send photos of a bottle or a gift you have in mind.", href: links.whatsapp, cta: "Chat on WhatsApp" },
@@ -103,27 +98,7 @@ export async function ContactView({ order, find, sent = false }: { order?: strin
         )}
       </section>
 
-      <section aria-labelledby="visit" className="flex flex-col bg-panel lg:flex-row">
-        <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-155 lg:w-1/2">
-          <Image src="/images/products/amber-meridian-03.jpg" alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
-        </div>
-        <div className="flex flex-col gap-5 px-4 py-12 lg:w-1/2 lg:pt-20 lg:pr-12 lg:pb-20 lg:pl-20">
-          <p className="text-[11px] font-medium tracking-[0.05em] text-caramel uppercase">Visit</p>
-          <h2 id="visit" className="text-h2">Smell them at the atelier</h2>
-          <p className="text-[16px] lg:text-[17px]">{place}</p>
-          {h && (
-            <dl className="flex flex-col pt-2">
-              {([["Monday to Friday", h.mon_fri], ["Saturday", h.sat], ["Sunday", h.sun]] as const).map(([d, v]) => (
-                <div key={d} className="flex justify-between gap-4 border-b border-line py-3.5 text-[15px]">
-                  <dt>{d}</dt>
-                  <dd className="text-soft tabular-nums">{hours(v)}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <a href={maps} target="_blank" rel="noreferrer" className={cn(BTN_SOLID, "mt-3 self-start")}>Get directions</a>
-        </div>
-      </section>
+      <VisitPanel settings={s} />
     </>
   );
 }

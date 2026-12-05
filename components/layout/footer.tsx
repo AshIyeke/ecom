@@ -28,8 +28,8 @@ export async function Footer() {
       <div aria-hidden className="absolute inset-0 -z-10 bg-ink/55" />
 
       <div className="flex flex-col gap-7 px-4 pt-12 pb-8 lg:gap-14 lg:px-12 lg:pt-[88px] lg:pb-10">
-        {/* Newsletter */}
-        <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+        {/* Newsletter (#newsletter: "Subscribe again" on /newsletter/unsubscribed jumps here) */}
+        <div id="newsletter" className="flex scroll-mt-24 flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div className="flex flex-col gap-3">
             <h2 className="text-h2">Get first pick of new batches</h2>
             <p className="hidden text-body text-on-ink-soft lg:block">One email a month. Batches sell out, so subscribers hear first.</p>

@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { processOutbox } from "@/lib/notify/send";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { TOPIC_IDS } from "@/lib/newsletter-topics";
 
 export type NewsletterState = { status: "idle" | "ok" | "error"; message?: string };
 
@@ -70,5 +71,31 @@ export async function confirmNewsletter(token: string): Promise<boolean> {
 
 export async function unsubscribeNewsletter(form: FormData): Promise<void> {
   const ok = await setSubscription(String(form.get("token") ?? ""), false, "newsletter_unsubscribe");
-  redirect(ok ? "/newsletter/unsubscribed" : "/newsletter/unsubscribed?invalid=1");
+  redirect(ok ? `/newsletter/unsubscribed?t=${String(form.get("token"))}` : "/newsletter/unsubscribed?invalid=1");
+}
+
+export type TopicsState = { status: "idle" | "saved" | "error"; message?: string; at?: number };
+
+/** "Save choices" on /newsletter/subscribed: the token from the confirm link identifies the subscriber. */
+export async function saveNewsletterTopics(_: TopicsState, form: FormData): Promise<TopicsState> {
+  const token = String(form.get("token") ?? "");
+  if (!tokenSchema.safeParse(token).success) return { status: "error", message: "That link has expired. Open the newest email from us and try again." };
+  const topics = form.getAll("topic").map(String).filter((t) => TOPIC_IDS.includes(t));
+  if (topics.length === 0) return { status: "error", message: "Pick at least one, or unsubscribe from everything below." };
+  const { data } = await supabaseAdmin
+    .from("newsletter_subscribers")
+    .update({ topics: topics.length === TOPIC_IDS.length ? [] : topics })
+    .eq("token", token)
+    .eq("status", "subscribed")
+    .select("id")
+    .maybeSingle();
+  if (!data) return { status: "error", message: "We couldn't find that subscription. It may have been stopped." };
+  return { status: "saved", at: Date.now() };
+}
+
+/** "Subscribe again" after unsubscribing: the address was confirmed before, so no second opt-in email. */
+export async function resubscribeNewsletter(form: FormData): Promise<void> {
+  const token = String(form.get("token") ?? "");
+  const ok = await setSubscription(token, true, "newsletter_resubscribe");
+  redirect(ok ? `/newsletter/subscribed?t=${token}` : "/newsletter/unsubscribed?invalid=1");
 }
