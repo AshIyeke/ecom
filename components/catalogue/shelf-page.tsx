@@ -43,15 +43,17 @@ type Props = {
   defaultSort?: CatalogueFilters["sort"];
   empty?: React.ReactNode;
   basePath: string;
-  /** Replaces the blush banner (eg the brand page hero); the shelf tabs are left out too. */
+  /** Replaces the blush banner (eg the brand page hero). */
   hero?: React.ReactNode;
-  /** Section heading over the filter bar when there is a hero (eg "Kayali on our shelf"). */
+  /** Section heading over the filter bar in place of the shelf tabs (eg "Kayali on our shelf"). */
   heading?: string;
   /** Replaces the scent quiz and promises strip under the grid. */
   tail?: React.ReactNode;
+  /** A two-column panel placed in the grid after the sixth card (eg the layering tile). */
+  tile?: React.ReactNode;
 };
 
-export async function ShelfPage({ eyebrow, photo = bannerPhoto, title, intro, crumbs, scope, hide = [], searchParams, ranked, defaultSort, empty, basePath, hero, heading, tail }: Props) {
+export async function ShelfPage({ eyebrow, photo = bannerPhoto, title, intro, crumbs, scope, hide = [], searchParams, ranked, defaultSort, empty, basePath, hero, heading, tail, tile }: Props) {
   const [catalogue, brands, families, settings] = await Promise.all([getCatalogue(), getBrands(), getFamilies(), getSettings()]);
   const bands = settings.price_bands ?? [];
 
@@ -135,8 +137,8 @@ export async function ShelfPage({ eyebrow, photo = bannerPhoto, title, intro, cr
       </section>
       )}
 
-      <div id="shelf" className={cn("scroll-mt-16 px-4 md:px-8 lg:px-12", hero && "pt-10 lg:pt-24")}>
-        {hero ? heading && <h2 className="text-[22px] leading-[1.05] font-light uppercase lg:text-[36px]">{heading}</h2> : <ShelfTabs current={basePath} />}
+      <div id="shelf" className={cn("scroll-mt-16 px-4 md:px-8 lg:px-12", heading && "pt-10 lg:pt-24")}>
+        {heading ? <h2 className="text-[22px] leading-[1.05] font-light uppercase lg:text-[36px]">{heading}</h2> : <ShelfTabs current={basePath} />}
         <FilterBar groups={groups} total={results.length} shelves={SHELVES} />
 
         {results.length === 0 ? (
@@ -154,7 +156,7 @@ export async function ShelfPage({ eyebrow, photo = bannerPhoto, title, intro, cr
         ) : (
           <>
             <h2 className="sr-only">{results.length} {results.length === 1 ? "result" : "results"}</h2>
-            <ProductGrid products={shown} ranked={ranked} priority />
+            <ProductGrid products={shown} ranked={ranked} priority tile={tile} />
             <div className="flex flex-col items-center gap-3 pt-4 pb-12 lg:pt-12 lg:pb-0">
               <p className="tabular text-[11px] text-soft lg:text-meta lg:font-normal">
                 Showing {shown.length} of {results.length}

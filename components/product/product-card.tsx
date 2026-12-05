@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { ProductPhoto } from "@/components/product/product-photo";
 import Link from "next/link";
 import type { ProductView } from "@/lib/data/catalogue";
@@ -113,14 +114,19 @@ export function ProductCard({
 }
 
 /** priority: preload the first row (only for grids at the top of a page). */
-export function ProductGrid({ products, ranked = false, priority = false }: { products: ProductView[]; ranked?: boolean; priority?: boolean }) {
+export function ProductGrid({ products, ranked = false, priority = false, tile, tileAt = 6 }: { products: ProductView[]; ranked?: boolean; priority?: boolean; tile?: React.ReactNode; tileAt?: number }) {
+  const at = Math.min(tileAt, products.length);
   return (
     <ul className="grid-products">
       {products.map((p, i) => (
-        <li key={p.id}>
-          <ProductCard product={p} rank={ranked ? i + 1 : undefined} priority={priority && i < 4} />
-        </li>
+        <Fragment key={p.id}>
+          {tile && i === at && <li className="col-span-2">{tile}</li>}
+          <li>
+            <ProductCard product={p} rank={ranked ? i + 1 : undefined} priority={priority && i < 4} />
+          </li>
+        </Fragment>
       ))}
+      {tile && at === products.length && <li className="col-span-2">{tile}</li>}
     </ul>
   );
 }
