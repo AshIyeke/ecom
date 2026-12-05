@@ -2,9 +2,9 @@
 
 import { Button } from "@/components/ui/button";
 
-export function PrintButton() {
+export function PrintButton({ className }: { className?: string }) {
   return (
-    <Button size="sm" onClick={() => window.print()}>
+    <Button variant="secondary" size="sm" className={className} onClick={() => window.print()}>
       Print or save as PDF
     </Button>
   );
