@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default async function ContactPage({ searchParams }: { searchParams: Promise<{ order?: string }> }) {
-  const { order } = await searchParams;
-  return <ContactView order={order} />;
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ order?: string; find?: string }> }) {
+  const { order, find } = await searchParams;
+  return <ContactView order={order} find={find} />;
 }

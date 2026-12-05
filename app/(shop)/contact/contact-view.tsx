@@ -11,7 +11,7 @@ import { ContactForm, SentPanel } from "./contact-form";
 const hours = (v: string) => (v.toLowerCase() === "closed" ? "Closed" : /^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$/.test(v) ? v.split("-").map((t) => clock(t.trim())).join(" to ") : v);
 
 /** Contact (Figma 236:908 / 237:921) and Message sent (346:2367): hero, ways to reach us, the form or the sent panel, visit. */
-export async function ContactView({ order, sent = false }: { order?: string; sent?: boolean }) {
+export async function ContactView({ order, find, sent = false }: { order?: string; find?: string; sent?: boolean }) {
   const s = await getSettings();
   const links = contactLinks(s);
   let name = "";
@@ -28,6 +28,8 @@ export async function ContactView({ order, sent = false }: { order?: string; sen
     }
   }
   const safeOrder = order && /^OO-\d{4,7}$/i.test(order) ? order.toUpperCase() : "";
+  // From search "Ask us to find it": a perfume we don't stock yet.
+  const wanted = find?.trim().slice(0, 80) ?? "";
   const address = s.atelier?.address ?? "Awolowo Road, Ikoyi";
   const place = `${address}, ${s.store.city}`;
   const h = s.atelier?.hours;
@@ -97,7 +99,7 @@ export async function ContactView({ order, sent = false }: { order?: string; sen
         {sent ? (
           <SentPanel whatsapp={links.whatsapp} />
         ) : (
-          <ContactForm whatsapp={links.whatsapp} defaults={{ name, email, phone, order: safeOrder, topic: safeOrder ? "order" : "" }} />
+          <ContactForm whatsapp={links.whatsapp} defaults={{ name, email, phone, order: safeOrder, topic: safeOrder ? "order" : wanted ? "other" : "", message: wanted ? `Could you find ${wanted} for me?` : "" }} />
         )}
       </section>
 

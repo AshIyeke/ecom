@@ -3,6 +3,7 @@ import { IconBag, IconHeart, IconSearch, IconUser } from "@/components/ui/icons"
 import { Logo } from "./logo";
 import { MAIN_NAV } from "./nav-items";
 import { MobileMenu } from "./mobile-menu";
+import { SearchButton } from "@/components/search/search-overlay";
 
 const SHELVES = MAIN_NAV.filter((i) => i.href !== "/finder");
 
@@ -21,9 +22,9 @@ export function Header({ bagCount = 0, signedIn = false }: { bagCount?: number; 
           <div className="lg:hidden">
             <MobileMenu signedIn={signedIn} />
           </div>
-          <Link href="/search" aria-label="Search" className="inline-flex lg:hidden">
+          <SearchButton className="inline-flex lg:hidden">
             <IconSearch />
-          </Link>
+          </SearchButton>
           <nav aria-label="Main" className="hidden items-center gap-7 text-body lg:flex">
             {SHELVES.map((item) => (
               <Link key={item.href} href={item.href} className="link-quiet whitespace-nowrap">
@@ -40,9 +41,9 @@ export function Header({ bagCount = 0, signedIn = false }: { bagCount?: number; 
           <Link href="/finder" className="link-quiet hidden text-body whitespace-nowrap lg:inline">
             Scent quiz
           </Link>
-          <Link href="/search" aria-label="Search" className="hidden lg:inline-flex">
+          <SearchButton className="hidden lg:inline-flex">
             <IconSearch />
-          </Link>
+          </SearchButton>
           <Link href="/account" aria-label={signedIn ? "Your account" : "Sign in"} className="hidden lg:inline-flex">
             <IconUser />
           </Link>

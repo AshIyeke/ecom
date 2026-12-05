@@ -87,7 +87,7 @@ function Caret() {
 }
 
 /** Native select laid over a styled box: the platform picker on phones, keyboard-friendly everywhere. */
-function SortSelect({ value, onChange, className, children }: { value: string; onChange: (v: string) => void; className?: string; children: React.ReactNode }) {
+function SortSelect({ value, onChange, className, children, featured }: { value: string; onChange: (v: string) => void; className?: string; children: React.ReactNode; featured: string }) {
   return (
     <label className={cn("relative flex cursor-pointer items-center justify-center gap-2.5", className)}>
       {children}
@@ -99,7 +99,7 @@ function SortSelect({ value, onChange, className, children }: { value: string; o
         className="absolute inset-0 cursor-pointer opacity-0"
       >
         {SORTS.map((s) => (
-          <option key={s.id} value={s.id}>{s.label}</option>
+          <option key={s.id} value={s.id}>{s.id === "featured" ? featured : s.label}</option>
         ))}
       </select>
     </label>
@@ -111,13 +111,26 @@ function SortSelect({ value, onChange, className, children }: { value: string; o
  * Desktop: Filter button, family chips, count, Sort box. Phone: sticky Filter | Sort bar.
  * Filter opens the chip sheet (bottom sheet on phone, side panel on desktop).
  */
-export function FilterBar({ groups, total, shelves = [], noun = "perfume" }: { groups: FilterGroup[]; total: number; shelves?: ShelfLink[]; noun?: string }) {
+export function FilterBar({
+  groups,
+  total,
+  shelves = [],
+  noun = "perfume",
+  featuredLabel = "Featured",
+}: {
+  groups: FilterGroup[];
+  total: number;
+  shelves?: ShelfLink[];
+  noun?: string;
+  /** Name of the default order, eg "Best match" on search. */
+  featuredLabel?: string;
+}) {
   const { pathname, params, selected, toggle, set, clear, pending } = useFilterUrl();
   const [sheet, setSheet] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const sort = params.get("sort") ?? "featured";
-  const sortLabel = SORTS.find((s) => s.id === sort)?.label ?? "Featured";
+  const sortLabel = sort === "featured" ? featuredLabel : (SORTS.find((s) => s.id === sort)?.label ?? featuredLabel);
   const inStock = params.get("instock") === "1";
   const keys = [...groups.map((g) => g.key), "instock"];
   const family = groups.find((g) => g.key === "family");
@@ -161,7 +174,7 @@ export function FilterBar({ groups, total, shelves = [], noun = "perfume" }: { g
           </Chip>
         ))}
         <span className="ml-auto text-[13px] text-soft tabular" aria-live="polite">{count}</span>
-        <SortSelect value={sort} onChange={sortTo} className="h-10 border border-ink px-3.5 text-[12px] tracking-[0.03em] uppercase">
+        <SortSelect value={sort} onChange={sortTo} featured={featuredLabel} className="h-10 border border-ink px-3.5 text-[12px] tracking-[0.03em] uppercase">
           <span><span className="font-medium">Sort by:</span> <span className="font-light">{sortLabel}</span></span>
         </SortSelect>
       </div>
@@ -171,7 +184,7 @@ export function FilterBar({ groups, total, shelves = [], noun = "perfume" }: { g
         <button type="button" onClick={openSheet} className="flex h-[52px] flex-1 items-center justify-center gap-2.5 border-r border-line text-[12px] font-medium tracking-[0.03em] uppercase">
           <FilterIcon /> Filter{activeCount ? ` (${activeCount})` : ""}
         </button>
-        <SortSelect value={sort} onChange={sortTo} className="h-[52px] flex-1 text-[12px] font-medium tracking-[0.03em] uppercase">
+        <SortSelect value={sort} onChange={sortTo} featured={featuredLabel} className="h-[52px] flex-1 text-[12px] font-medium tracking-[0.03em] uppercase">
           <span>Sort: {sortLabel}</span>
         </SortSelect>
       </div>

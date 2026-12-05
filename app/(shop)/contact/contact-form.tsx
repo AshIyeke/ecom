@@ -6,7 +6,7 @@ import { sendContactMessage, type ContactState } from "@/lib/actions/contact";
 import { FieldError, Select } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-type Defaults = { name: string; email: string; phone: string; order: string; topic: string };
+type Defaults = { name: string; email: string; phone: string; order: string; topic: string; message?: string };
 
 export const TOPIC_LABELS: Record<string, string> = {
   order: "An order",
@@ -72,7 +72,7 @@ function Round({ defaults, whatsapp, again }: { defaults: Defaults; whatsapp: st
       </div>
       <div>
         <label htmlFor="message" className={label}>Your message</label>
-        <textarea id="message" name="message" defaultValue={v.message} maxLength={3000} placeholder="Tell us what you need" className={cn(field, "h-40 resize-y py-4")} {...aria("message")} />
+        <textarea id="message" name="message" defaultValue={v.message ?? defaults.message} maxLength={3000} placeholder="Tell us what you need" className={cn(field, "h-40 resize-y py-4")} {...aria("message")} />
         <FieldError id="message-error">{fe.message}</FieldError>
       </div>
       {state.status === "error" && state.message && <p role="alert" className="text-[14px] text-berry">{state.message}</p>}

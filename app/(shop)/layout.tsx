@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CookieBanner } from "@/components/layout/cookie-banner";
 import { BagDrawer } from "@/components/bag/bag-drawer";
+import { SearchOverlay } from "@/components/search/search-overlay";
 import { ShopChrome } from "@/components/layout/shop-chrome";
 import { getBagCount } from "@/lib/data/bag";
 import { SavedProvider } from "@/components/product/saved-provider";
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <div className="contents print:hidden">
             <CookieBanner />
             <BagDrawer />
+            <SearchOverlay />
           </div>
           </SavedProvider>
         </MotionProvider>
