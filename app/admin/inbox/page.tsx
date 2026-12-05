@@ -14,7 +14,7 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
   const { rows, counts } = await listInbox(tab);
   return (
     <>
-      <AdminHeader eyebrow="Sell" title="Inbox">Messages from the contact page. Reply from your email, then mark it replied.</AdminHeader>
+      <AdminHeader eyebrow="Sell" title="Inbox">Messages from the contact page and brand requests. Reply by email (or WhatsApp when that is all they gave), then mark it replied.</AdminHeader>
       <Tabs active={tab} items={INBOX_TABS.map(([k, l]) => ({ key: k, label: l, href: `/admin/inbox?tab=${k}`, count: counts[k] }))} />
       {rows.length === 0 ? <Empty>{tab === "new" ? "No new messages." : "None here."}</Empty> : (
         <ul className="flex flex-col gap-4">
@@ -25,8 +25,9 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
                 <p className="text-meta font-normal text-soft">{dateTime(m.created_at)}</p>
               </div>
               <p className="mt-1 text-meta font-normal text-soft">
-                <a href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: your message to Oud & Origin${m.order_number ? ` (${m.order_number})` : ""}`)}`} className="underline underline-offset-4">{m.email}</a>
-                {m.phone && <> · {m.phone}</>}
+                {m.email && <a href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: your message to Oud & Origin${m.order_number ? ` (${m.order_number})` : ""}`)}`} className="underline underline-offset-4">{m.email}</a>}
+                {m.email && m.phone && " · "}
+                {m.phone && (m.email ? m.phone : <a href={`https://wa.me/${m.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">WhatsApp {m.phone}</a>)}
                 {m.order_number && <> · <Link href={`/admin/orders/${m.order_number}`} className="underline underline-offset-4">{m.order_number}</Link></>}
                 {m.user_id && <> · <Link href={`/admin/customers/${m.user_id}`} className="underline underline-offset-4">customer</Link></>}
               </p>

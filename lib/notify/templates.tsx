@@ -542,7 +542,7 @@ const staffLowStock = staff(async (row) => ({
 const staffContact = staff(async (row) => ({
   title: `Message from ${row.payload.name ?? "a customer"}`,
   lines: [
-    ["From", `${row.payload.name ?? ""} · ${row.payload.email ?? ""}`],
+    ["From", [row.payload.name, row.payload.email, row.payload.phone].filter(Boolean).join(" · ")],
     ...(row.payload.order_number ? ([["Order", String(row.payload.order_number)]] as [string, string][]) : []),
     ["Message", String(row.payload.message ?? "")],
   ],

@@ -80,3 +80,62 @@ export async function sendContactMessage(_: ContactState, form: FormData): Promi
   after(() => processOutbox().catch((e) => console.error("outbox", e)));
   return { status: "sent", first: d.name.split(/\s+/)[0], email: d.email, topic: d.topic, order: d.order || null, text: d.message, at: Date.now() };
 }
+
+// ---------------------------------------------------------------------------
+// "Ask us for a brand" (Figma Brands A to Z 268:1506): brand and perfume, and WhatsApp or email to reply on.
+
+export type BrandRequestState =
+  | { status: "idle" | "error"; message?: string; fieldErrors?: Record<string, string>; values?: Record<string, string> }
+  | { status: "sent"; wanted: string; via: "email" | "whatsapp"; at: number };
+
+export async function requestBrand(_: BrandRequestState, form: FormData): Promise<BrandRequestState> {
+  if (String(form.get("company") ?? "").trim()) return { status: "sent", wanted: "", via: "email", at: Date.now() };
+  const wanted = String(form.get("wanted") ?? "").trim();
+  const reach = String(form.get("reach") ?? "").trim();
+  const values = { wanted, reach };
+  const fe: Record<string, string> = {};
+  if (wanted.length < 3) fe.wanted = "Tell us the brand and the perfume.";
+  else if (wanted.length > 200) fe.wanted = "Keep it under 200 characters.";
+
+  let email: string | null = null;
+  let phone: string | null = null;
+  if (reach.includes("@")) {
+    const e = z.string().email().safeParse(reach.toLowerCase());
+    if (e.success) email = e.data;
+    else fe.reach = "Enter a full email address, like name@example.com.";
+  } else if (reach) {
+    phone = normalisePhone(reach);
+    if (!phone) fe.reach = "Enter a WhatsApp number, eg 0803 123 4567, or an email address.";
+  } else fe.reach = "Add a WhatsApp number or an email so we can reply.";
+  if (Object.keys(fe).length) return { status: "error", fieldErrors: fe, values };
+
+  const since = new Date(Date.now() - 10 * 60_000).toISOString();
+  const { count } = await supabaseAdmin
+    .from("contact_messages")
+    .select("id", { count: "exact", head: true })
+    .eq(email ? "email" : "phone", (email ?? phone)!)
+    .gte("created_at", since);
+  if ((count ?? 0) >= 3) return { status: "error", message: "We have your requests. Give us a little time to reply.", values };
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  const message = `Brand request: ${wanted}`;
+  const { data: msg, error } = await supabaseAdmin
+    .from("contact_messages")
+    .insert({ name: "Brand request", email, phone, topic: "brand", message, user_id: auth.user?.id ?? null })
+    .select("id")
+    .single();
+  if (error) {
+    console.error("brand request insert", error);
+    return { status: "error", message: "That didn't send. Try again in a moment.", values };
+  }
+
+  if (email) await enqueue({ template: "contact_received", payload: { message }, email, userId: auth.user?.id, dedupe: `contact_received:${msg.id}` });
+  await supabaseAdmin.rpc("notify_staff", {
+    p_template: "staff_contact_message",
+    p_payload: { message_id: msg.id, name: "Brand request", email, phone, topic: "brand", message },
+    p_dedupe: `staff_contact_message:${msg.id}`,
+  });
+  after(() => processOutbox().catch((e) => console.error("outbox", e)));
+  return { status: "sent", wanted, via: email ? "email" : "whatsapp", at: Date.now() };
+}
