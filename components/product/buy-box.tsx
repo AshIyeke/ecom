@@ -214,7 +214,7 @@ function SoldOutNotify({ variantId, text }: { variantId: string; text: string })
   const [email, setEmail] = useState(""); // controlled, so a failed submit keeps what was typed
   const err = state.status === "error" ? state.fieldErrors?.email ?? state.message : null;
   return (
-    <div className="flex flex-col gap-2.5 bg-panel px-4 py-3.5 lg:px-5">
+    <div id="notify" className="flex scroll-mt-28 flex-col gap-2.5 bg-panel px-4 py-3.5 lg:px-5">
       <p className="text-[11px] font-medium tracking-[0.05em] text-caramel uppercase">Sold out</p>
       {state.status === "ok" ? (
         <p role="status" className="text-[14px] leading-[1.5]">

@@ -15,7 +15,10 @@ export function DetailTabs({ tabs }: { tabs: DetailTab[] }) {
   useEffect(() => {
     const fromHash = () => {
       const id = window.location.hash.slice(1);
-      if (tabs.some((t) => t.id === id)) setCurrent(id);
+      if (!tabs.some((t) => t.id === id)) return;
+      setCurrent(id);
+      // After the tab opens; the photos above can still move the page on first load.
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
@@ -24,6 +27,8 @@ export function DetailTabs({ tabs }: { tabs: DetailTab[] }) {
 
   return (
     <div>
+      {/* Scroll targets for #notes, #bottles…: the effect above opens the tab. */}
+      {tabs.map((t) => <span key={t.id} id={t.id} aria-hidden className="block scroll-mt-28" />)}
       <div role="tablist" aria-label="About this perfume" className="flex gap-6 lg:gap-7">
         {tabs.map((t) => {
           const on = t.id === current;
