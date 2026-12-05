@@ -56,6 +56,12 @@ const NOTE_ROWS: { key: "top" | "heart" | "base"; label: string }[] = [
 
 const INTENSITY = ["", "Close to skin", "Noticed in a room", "Fills the room"];
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const CHECKS: [string, string][] = [
+  ["Batch code", "The code on the bottle matches the one on the box."],
+  ["Seal and wrap", "The box arrives sealed in its original film."],
+  ["Cap and sprayer", "Fit, weight and finish match the brand’s own."],
+  ["Colour and scent", "We compare each new delivery against a known bottle."],
+];
 const TYPE_LABEL: Record<string, string> = { body_mist: "Body mist", hair_mist: "Hair mist", sample: "Sample", set: "Set", gift_box: "Gift box" };
 
 /** One accordion row (Figma "Row · How to wear"): 14 px caps, › turns down when open, ink rule under. */
@@ -87,6 +93,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const kind = p.type === "perfume" ? p.concentration : TYPE_LABEL[p.type];
   const mood = [...(p.family?.name.split(" & ") ?? []), p.intensity ? INTENSITY[p.intensity] : null].filter(Boolean);
   const fullSizes = p.variants.filter((v) => !v.isSample);
+  const allSoldOut = p.variants.length > 0 && p.variants.every((v) => v.stock === "sold_out");
+  const batch = own ? (p.harvest?.batch ?? p.number) : null;
+  const soldOutText = batch
+    ? `Batch ${batch} has sold out. Leave your email and hear first when it is back on the shelf. One message, no newsletter.`
+    : "This size has sold out. Leave your email and hear first when it is back on the shelf. One message, no newsletter.";
+  const sizeChip = own
+    ? { label: "See our bottles", href: "#details" }
+    : { label: fullSizes.length === 1 ? "One size" : `${WORDS[fullSizes.length] ?? fullSizes.length} sizes`, href: "#details" };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -116,7 +130,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     </Link>
   );
 
-  const about = (
+  const designerAbout = `${p.displayName} is ${p.collection ? `part of ${p.brandName}’s ${p.collection} line` : `by ${p.brandName}`}. We sell it exactly as the brand makes it, in its sealed box, and check every bottle by hand before it reaches the shelf.`;
+
+  const about = own ? (
     <>
       <p className="flex flex-wrap gap-x-6 gap-y-1 text-[14px] font-light">
         {own && p.harvest ? (
@@ -128,9 +144,36 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </p>
       <div className="flex flex-col gap-3 pt-5 text-[13px] leading-[1.6]">
         {p.story ? <p>{p.story}</p> : p.hook ? <p>{p.hook}</p> : null}
-        {!own && p.brandIntro && <p className="text-soft">{p.brandIntro}</p>}
       </div>
     </>
+  ) : (
+    <>
+      <p className="flex flex-wrap gap-x-6 gap-y-1 text-[14px] font-medium uppercase">
+        <span>Brand: <Link href={`/brands/${p.brandSlug}`} className="underline-offset-2 hover:underline">{p.brandName}</Link>{p.collection ? `, ${p.collection}` : ""}</span>
+        {kind && <span>{p.type === "perfume" ? "Concentration" : "Type"}: {kind}</span>}
+      </p>
+      <div className="flex flex-col gap-3 pt-5 text-[13px] leading-[1.6]">
+        {(p.story ?? p.hook) && <p>{p.story ?? p.hook}</p>}
+        <p>{designerAbout}</p>
+      </div>
+    </>
+  );
+
+  // Designer third tab (Figma 248:1137): the brand's own words and where to read more.
+  const fromBrand = (
+    <div className="flex flex-col gap-4 text-[13px] leading-[1.6]">
+      {p.brandIntro ? <p>{p.brandIntro}</p> : <p>{p.brandName} makes this perfume; the notes and description come from the brand.</p>}
+      {p.officialUrl && (
+        <p>
+          <a href={p.officialUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+            {p.displayName} on the {p.brandName} site
+          </a>
+        </p>
+      )}
+      <p>
+        <Link href={`/brands/${p.brandSlug}`} className="underline underline-offset-2">Everything we stock from {p.brandName}</Link>
+      </p>
+    </div>
   );
 
   const notes = hasPyramid ? (
@@ -186,6 +229,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <PdpPhotos images={p.images} name={name} mark={p.number ?? "O&O"}>
             <WishlistButton productId={p.id} name={name} className="absolute top-3.5 left-3.5 z-10" />
             {p.family && <div className="absolute top-3.5 right-3.5 z-10 lg:hidden">{familyChip}</div>}
+            {allSoldOut && (
+              <span className="absolute top-4 left-16 z-10 bg-ink px-3 py-2 text-[11px] font-medium tracking-[0.05em] text-on-ink uppercase lg:top-8">Sold out</span>
+            )}
           </PdpPhotos>
           {own && p.harvest && (
             <HarvestStamp
@@ -237,6 +283,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             thumb={p.image?.url ?? null}
             delivery={sameDay && cutoff ? `Same-day delivery in Lagos when you order by ${cutoff}` : null}
             samples={`${WORDS[samples] ?? samples} free samples go in every bag.`}
+            sizeChip={sizeChip}
+            authentic={!own}
+            soldOutText={soldOutText}
           />
 
           {p.keyNotes.length > 0 && (
@@ -244,7 +293,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <div className="flex items-center justify-between">
                 <h2 className="text-[13px] font-medium tracking-[0.04em] uppercase">Key notes</h2>
                 <a href="#notes" className="inline-flex items-center gap-1.5 rounded-full bg-panel px-2.5 py-1 text-[11px] text-soft hover:text-ink">
-                  <span aria-hidden className="size-[11px] rounded-full border border-current" /> Our key notes
+                  <span aria-hidden className="size-[11px] rounded-full border border-current" /> {own ? "Our key notes" : "From the brand"}
                 </a>
               </div>
               <ul className="flex flex-wrap gap-2">
@@ -264,6 +313,23 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       {/* 02 About and details (169:2649 / phone 170:2735 + 170:2746) */}
       <section id="details" className="scroll-mt-24 border-t border-line lg:flex">
+        {!own ? (
+          <div id="checks" className="flex scroll-mt-24 flex-col gap-6 px-4 py-10 lg:w-1/2 lg:shrink-0 lg:gap-7 lg:border-r lg:border-line lg:px-12 lg:py-16">
+            <h2 className="text-[11px] font-medium tracking-[0.05em] text-caramel uppercase">How we check this bottle</h2>
+            <ol className="flex flex-col border-b border-line">
+              {CHECKS.map(([title, text], i) => (
+                <li key={title} className="flex gap-5 border-t border-line py-4">
+                  <span className="tabular text-[13px] text-caramel">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="flex flex-col gap-1">
+                    <span className="text-[13px] font-medium tracking-[0.03em] uppercase">{title}</span>
+                    <span className="text-[14px] text-soft lg:text-[15px]">{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <Link href="/authenticity" className="self-start text-[13px] font-medium tracking-[0.03em] uppercase underline underline-offset-2">Read about authenticity</Link>
+          </div>
+        ) : (
         <div className="flex flex-col gap-4 py-8 lg:w-1/2 lg:shrink-0 lg:gap-7 lg:border-r lg:border-line lg:px-12 lg:py-16">
           {photos.length > 0 && (
             <ul className="flex gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] lg:flex-wrap lg:gap-[9.6px] lg:px-0">
@@ -278,12 +344,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             Not sure where to start? <Link href="/finder" className="underline underline-offset-2">Take the scent quiz.</Link>
           </p>
         </div>
+        )}
         <div className="px-4 pt-1 pb-10 lg:flex-1 lg:px-12 lg:py-16">
           <DetailTabs
             tabs={[
               { id: "about", label: "About", content: about },
               { id: "notes", label: "Notes", content: notes },
-              { id: "bottles", label: own ? "Our bottles" : "The bottle", content: bottles },
+              own ? { id: "bottles", label: "Our bottles", content: bottles } : { id: "brand", label: "From the brand", content: fromBrand },
             ]}
           />
           <div className="mt-8 border-t border-ink lg:mt-12">

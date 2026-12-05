@@ -29,6 +29,7 @@ export type ProductDetail = ProductView & {
     grower: string | null;
   } | null;
   brandIntro: string | null;
+  officialUrl: string | null;
   layersWith: { product: ProductView; note: string | null }[];
   reviews: {
     id: string;
@@ -50,7 +51,7 @@ const loadDetail = unstable_cache(
     const { data, error } = await supabasePublic
       .from("products")
       .select(
-        `id, notes, story, hook, heat_note, layering_tip, nose, seasons, ingredients, allergens, seo_title, seo_description, sourcing_on_request,
+        `id, notes, story, hook, heat_note, layering_tip, nose, seasons, ingredients, allergens, seo_title, seo_description, sourcing_on_request, official_url,
          product_images ( url, alt, credit, sort, is_primary ),
          harvests ( id, batch, region, country, harvest_year, rested_years, bottles, grower ),
          brands ( intro ),
@@ -122,6 +123,7 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
         }
       : null,
     brandIntro: d.brands?.intro ?? null,
+    officialUrl: d.official_url,
     layersWith: [...(d.layering_pairs ?? [])]
       .sort((a, b) => a.sort - b.sort)
       .flatMap((l) => {

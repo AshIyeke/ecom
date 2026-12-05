@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { ProductPhoto } from "@/components/product/product-photo";
 import { addToBag } from "@/lib/actions/bag";
+import { setStockAlert, type AlertState } from "@/lib/actions/wishlist";
 import { openBag } from "@/components/bag/bag-drawer";
 import { naira, sizeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,12 @@ type Props = {
   delivery: string | null;
   /** "Two free samples go in every bag." */
   samples: string;
+  /** Info chip beside "Size": "See our bottles" (own) or "Two sizes" (designer, Figma 248:1065). */
+  sizeChip: { label: string; href: string };
+  /** Designer bottles: peach "Authentic" note with a link to the checks (Figma 248:1288). */
+  authentic?: boolean;
+  /** Sold-out panel copy (Figma 341:2426), eg "Batch 07 has sold out. …" */
+  soldOutText: string;
 };
 
 const sizeText = (v: VariantView) => (v.isSample ? `${sizeLabel(v.sizeMl)} sample` : sizeLabel(v.sizeMl) || v.label);
@@ -39,7 +46,7 @@ function Thumb({ src, className }: { src: string | null; className: string }) {
  * Size/Buy 168:2666). When the button scrolls away a sticky bar takes over: floating on desktop
  * (168:2728, with its own size select), full width on the phone (170:2832).
  */
-export function BuyBox({ productName, variants, lowStockUnder, thumb, delivery, samples }: Props) {
+export function BuyBox({ productName, variants, lowStockUnder, thumb, delivery, samples, sizeChip, authentic, soldOutText }: Props) {
   const firstInStock = variants.find((v) => !v.isSample && v.stock !== "sold_out") ?? variants.find((v) => v.stock !== "sold_out") ?? variants[0];
   const [selectedId, setSelectedId] = useState(firstInStock?.id);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -83,13 +90,13 @@ export function BuyBox({ productName, variants, lowStockUnder, thumb, delivery, 
       <div className="flex flex-col gap-3 pt-7 lg:gap-3.5 lg:pt-9">
         <div className="flex items-center justify-between">
           <label htmlFor="size" className="text-[13px] font-medium tracking-[0.04em] uppercase">Size</label>
-          <a href="#details" className="inline-flex items-center gap-1.5 rounded-full bg-panel px-2.5 py-1 text-[11px] text-soft hover:text-ink">
-            <span aria-hidden className="size-[11px] rounded-full border border-current" /> See our bottles
+          <a href={sizeChip.href} className="inline-flex items-center gap-1.5 rounded-full bg-panel px-2.5 py-1 text-[11px] text-soft hover:text-ink">
+            <span aria-hidden className="size-[11px] rounded-full border border-current" /> {sizeChip.label}
           </a>
         </div>
         <div className="relative flex h-14 items-center gap-4 border border-ink bg-canvas px-4 lg:h-[60px]">
           <Thumb src={thumb} className="h-10 w-[26px]" />
-          <span className="flex-1 text-[15px]">{selected ? sizeText(selected) : "No sizes"}</span>
+          <span className="flex-1 text-[15px]">{selected ? `${sizeText(selected)}${soldOut ? " · sold out" : ""}` : "No sizes"}</span>
           {selected && <span className="tabular text-[15px]">{naira(selected.price)}</span>}
           <Caret />
           <select
@@ -107,9 +114,7 @@ export function BuyBox({ productName, variants, lowStockUnder, thumb, delivery, 
       <div className="flex flex-col gap-2 pt-3.5 lg:pt-[18px]">
         <div ref={mainButton}>
           {soldOut ? (
-            <Link href={`/alerts/set?variant=${selected?.id ?? ""}`} className="flex h-[52px] w-full items-center justify-center border border-ink text-btn-lg hover:bg-ink hover:text-on-ink">
-              Tell me when it&rsquo;s back
-            </Link>
+            selected ? <SoldOutNotify key={selected.id} variantId={selected.id} text={soldOutText} /> : null
           ) : (
             <button
               type="button"
@@ -122,14 +127,21 @@ export function BuyBox({ productName, variants, lowStockUnder, thumb, delivery, 
             </button>
           )}
         </div>
-        {delivery && (
+        {delivery && !soldOut && (
           <p className="flex items-center gap-2.5 bg-[#dce6c8] py-2 pl-3 text-[12px] text-sage lg:pl-3.5 lg:text-[13px]">
             <span aria-hidden className="h-[11px] w-4 shrink-0 rounded-[2px] border border-current" />
             {delivery}
           </p>
         )}
-        <p className="text-[11px] text-soft">{samples}</p>
-        {stockNote && <p className="text-[12px] text-caramel">{stockNote}</p>}
+        {authentic && !soldOut && (
+          <p className="flex items-center gap-2.5 bg-peach px-3 py-2.5 text-[12px] lg:px-3.5 lg:text-[13px]">
+            <span aria-hidden className="size-2 shrink-0 rounded-full bg-ink" />
+            <span className="flex-1">Authentic. Sealed box, batch code checked by hand.</span>
+            <a href="#checks" className="shrink-0 text-[12px] font-medium underline underline-offset-2">How we check</a>
+          </p>
+        )}
+        {!soldOut && <p className="text-[11px] text-soft">{samples}</p>}
+        {stockNote && !soldOut && <p className="text-[12px] text-caramel">{stockNote}</p>}
         <div aria-live="polite">
           {message && (
             <p className={cn("flex flex-wrap items-center gap-x-3 text-body", message.ok ? "text-sage" : "text-berry")}>
@@ -192,6 +204,48 @@ export function BuyBox({ productName, variants, lowStockUnder, thumb, delivery, 
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Sold out · notify (Figma 341:2426): one back-in-stock email for the chosen size. */
+function SoldOutNotify({ variantId, text }: { variantId: string; text: string }) {
+  const [state, action, pending] = useActionState<AlertState, FormData>(setStockAlert, { status: "idle" });
+  const [email, setEmail] = useState(""); // controlled, so a failed submit keeps what was typed
+  const err = state.status === "error" ? state.fieldErrors?.email ?? state.message : null;
+  return (
+    <div className="flex flex-col gap-2.5 bg-panel px-4 py-3.5 lg:px-5">
+      <p className="text-[11px] font-medium tracking-[0.05em] text-caramel uppercase">Sold out</p>
+      {state.status === "ok" ? (
+        <p role="status" className="text-[14px] leading-[1.5]">
+          You&rsquo;re on the list. We&rsquo;ll email <b className="font-medium">{state.message}</b> once when it&rsquo;s back.{" "}
+          <Link href="/account/alerts" className="underline underline-offset-2">Your alerts</Link>
+        </p>
+      ) : (
+        <>
+          <p className="text-[14px] leading-[1.5]">{text}</p>
+          <form action={action} className="flex flex-col gap-2 sm:flex-row" noValidate>
+            <input type="hidden" name="variantId" value={variantId} />
+            <label htmlFor="notify-email" className="sr-only">Your email</label>
+            <input
+              id="notify-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="Your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={!!err || undefined}
+              aria-describedby={err ? "notify-error" : undefined}
+              className="h-[52px] w-full min-w-0 border border-ink bg-canvas px-4 text-[14px] placeholder:text-soft aria-invalid:border-berry sm:flex-1"
+            />
+            <button type="submit" disabled={pending} className="flex h-[52px] shrink-0 items-center justify-center bg-ink px-7 text-btn-lg text-on-ink hover:bg-[#33332f] disabled:opacity-60">
+              {pending ? "Saving…" : "Notify me"}
+            </button>
+          </form>
+          {err && <p id="notify-error" role="alert" className="text-[13px] text-berry">{err}</p>}
+        </>
+      )}
     </div>
   );
 }
