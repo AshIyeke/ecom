@@ -17,6 +17,7 @@ import { FilterBar, type FilterGroup } from "./filter-bar";
 import { ShelfTabs, SHELVES } from "./shelf-tabs";
 import bannerPhoto from "@/public/images/shop/banner-flowers.jpg";
 import quizPhoto from "@/public/images/shop/quiz-resin.jpg";
+import { cn } from "@/lib/utils";
 import { Breadcrumbs, type Crumb } from "@/components/ui/breadcrumbs";
 
 const PAGE_SIZE = 24;
@@ -42,9 +43,15 @@ type Props = {
   defaultSort?: CatalogueFilters["sort"];
   empty?: React.ReactNode;
   basePath: string;
+  /** Replaces the blush banner (eg the brand page hero); the shelf tabs are left out too. */
+  hero?: React.ReactNode;
+  /** Section heading over the filter bar when there is a hero (eg "Kayali on our shelf"). */
+  heading?: string;
+  /** Replaces the scent quiz and promises strip under the grid. */
+  tail?: React.ReactNode;
 };
 
-export async function ShelfPage({ eyebrow, photo = bannerPhoto, title, intro, crumbs, scope, hide = [], searchParams, ranked, defaultSort, empty, basePath }: Props) {
+export async function ShelfPage({ eyebrow, photo = bannerPhoto, title, intro, crumbs, scope, hide = [], searchParams, ranked, defaultSort, empty, basePath, hero, heading, tail }: Props) {
   const [catalogue, brands, families, settings] = await Promise.all([getCatalogue(), getBrands(), getFamilies(), getSettings()]);
   const bands = settings.price_bands ?? [];
 
@@ -113,7 +120,8 @@ export async function ShelfPage({ eyebrow, photo = bannerPhoto, title, intro, cr
 
   return (
     <>
-      {/* 01 Banner (Figma Shop 178:323 / phone 179:339 + 179:340): blush title panel, photo right. */}
+      {hero ?? (
+      /* 01 Banner (Figma Shop 178:323 / phone 179:339 + 179:340): blush title panel, photo right. */
       <section className="flex flex-col-reverse lg:h-[440px] lg:flex-row">
         <div className="flex flex-1 flex-col justify-center gap-2.5 bg-blush px-4 py-6 lg:gap-4 lg:pr-16 lg:pl-12">
           {crumbs && <Breadcrumbs items={crumbs} className="mb-0 [&_ol]:text-[11px] lg:[&_ol]:text-[12px]" />}
@@ -125,9 +133,10 @@ export async function ShelfPage({ eyebrow, photo = bannerPhoto, title, intro, cr
           <Image src={photo} alt="" fill priority sizes="(min-width: 1024px) 50vw, 100vw" placeholder="blur" className="object-cover" />
         </div>
       </section>
+      )}
 
-      <div className="px-4 md:px-8 lg:px-12">
-        <ShelfTabs current={basePath} />
+      <div id="shelf" className={cn("scroll-mt-16 px-4 md:px-8 lg:px-12", hero && "pt-10 lg:pt-24")}>
+        {hero ? heading && <h2 className="text-[22px] leading-[1.05] font-light uppercase lg:text-[36px]">{heading}</h2> : <ShelfTabs current={basePath} />}
         <FilterBar groups={groups} total={results.length} shelves={SHELVES} />
 
         {results.length === 0 ? (
@@ -164,6 +173,7 @@ export async function ShelfPage({ eyebrow, photo = bannerPhoto, title, intro, cr
         )}
       </div>
 
+      {tail ?? <>
       {/* 04 Scent quiz (178:526) */}
       <section className="lg:px-12 lg:pt-24">
         <div className="flex flex-col bg-panel lg:h-[420px] lg:flex-row">
@@ -184,6 +194,7 @@ export async function ShelfPage({ eyebrow, photo = bannerPhoto, title, intro, cr
       <ul className="mt-12 flex flex-col gap-3 bg-[linear-gradient(180deg,#f8ddbe,#f1c394)] px-4 py-6 text-center text-[12px] font-medium tracking-[0.04em] uppercase lg:mt-24 lg:flex-row lg:justify-between lg:px-12 lg:py-7">
         {promises.map((t) => <li key={t}>{t}</li>)}
       </ul>
+      </>}
     </>
   );
 }
