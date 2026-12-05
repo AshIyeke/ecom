@@ -2,17 +2,72 @@ import "server-only";
 
 import { render } from "@react-email/components";
 import { Resend } from "resend";
+import nodemailer, { type Transporter } from "nodemailer";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { renderTemplate, type OutboxRow } from "./templates";
 
 const MAX_ATTEMPTS = 5;
-let client: Resend | null = null;
-function resend() {
-  if (!process.env.RESEND_API_KEY) return null;
-  client ??= new Resend(process.env.RESEND_API_KEY);
-  return client;
+
+type Message = { from: string; to: string; subject: string; html: string; text: string; template: string; outboxId: string };
+type Mailer = (m: Message) => Promise<{ id: string | null; error: string | null }>;
+
+/**
+ * Who delivers the email. EMAIL_PROVIDER=smtp sends through an ordinary mailbox
+ * (the shop's Gmail with an app password) until there is a domain; resend is the
+ * launch setup. Unset: SMTP when SMTP_HOST is set, otherwise Resend.
+ */
+function provider(): "smtp" | "resend" {
+  const p = process.env.EMAIL_PROVIDER?.trim().toLowerCase();
+  if (p === "smtp" || p === "resend") return p;
+  return process.env.SMTP_HOST ? "smtp" : "resend";
 }
 
+let resendClient: Resend | null = null;
+let smtp: Transporter | null = null;
+
+function mailer(): Mailer | null {
+  if (provider() === "smtp") {
+    const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
+    if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
+    const port = Number(process.env.SMTP_PORT ?? 465);
+    smtp ??= nodemailer.createTransport({ host: SMTP_HOST, port, secure: port === 465, auth: { user: SMTP_USER, pass: SMTP_PASS } });
+    const t = smtp;
+    return async (m) => {
+      try {
+        const info = await t.sendMail({
+          from: m.from,
+          to: m.to,
+          subject: m.subject,
+          html: m.html,
+          text: m.text,
+          // Stable id per outbox row, so a retried row reads as the same message.
+          messageId: `<outbox-${m.outboxId}@oud-and-origin>`,
+          headers: { "X-Template": m.template },
+        });
+        return { id: info.messageId ?? null, error: null };
+      } catch (e) {
+        return { id: null, error: (e as Error).message };
+      }
+    };
+  }
+  if (!process.env.RESEND_API_KEY) return null;
+  resendClient ??= new Resend(process.env.RESEND_API_KEY);
+  const r = resendClient;
+  return async (m) => {
+    const { data, error } = await r.emails.send(
+      { from: m.from, to: [m.to], subject: m.subject, html: m.html, text: m.text, tags: [{ name: "template", value: m.template }] },
+      // Same outbox row → same key: Resend sends it once even if two workers race.
+      { idempotencyKey: `outbox-${m.outboxId}` },
+    );
+    return { id: data?.id ?? null, error: error ? `${error.name}: ${error.message}` : null };
+  };
+}
+
+function sender() {
+  if (process.env.EMAIL_FROM) return process.env.EMAIL_FROM;
+  if (provider() === "smtp") return `Oud & Origin <${process.env.SMTP_USER}>`;
+  return "Oud & Origin <onboarding@resend.dev>";
+}
 /**
  * Testing switch: with EMAIL_REDIRECT_TO set, every email goes to that inbox and
  * the subject says who it was for. Needed while sending from onboarding@resend.dev,
@@ -37,10 +92,10 @@ async function sendOne(row: OutboxRow & { attempts: number }): Promise<Result> {
     return { id: row.id, template: row.template, status: "skipped", detail: "no provider" };
   }
 
-  const r = resend();
-  if (!r) {
-    // Without a key (local dev) leave it queued; nothing is lost.
-    return { id: row.id, template: row.template, status: "retry", detail: "RESEND_API_KEY not set" };
+  const send = mailer();
+  if (!send) {
+    // Not configured (local dev): leave it queued; nothing is lost.
+    return { id: row.id, template: row.template, status: "retry", detail: "email sending not configured" };
   }
 
   let rendered;
@@ -61,21 +116,10 @@ async function sendOne(row: OutboxRow & { attempts: number }): Promise<Result> {
   }
 
   const html = await render(rendered.element);
-  const { data, error } = await r.emails.send(
-    {
-      from: process.env.EMAIL_FROM ?? "Oud & Origin <onboarding@resend.dev>",
-      to: [to],
-      subject,
-      html,
-      text: rendered.text,
-      tags: [{ name: "template", value: row.template }],
-    },
-    // Same outbox row → same key: Resend sends it once even if two workers race.
-    { idempotencyKey: `outbox-${row.id}` },
-  );
-  if (error) return retry(row, `${error.name}: ${error.message}`);
+  const { id, error } = await send({ from: sender(), to, subject, html, text: rendered.text, template: row.template, outboxId: row.id });
+  if (error) return retry(row, error);
 
-  await done("sent", { sent_at: new Date().toISOString(), provider_id: data?.id ?? null, last_error: null });
+  await done("sent", { sent_at: new Date().toISOString(), provider_id: id, last_error: null });
   return { id: row.id, template: row.template, status: "sent" };
 }
 
@@ -98,8 +142,8 @@ async function retry(row: OutboxRow & { attempts: number }, message: string): Pr
 
 /**
  * Sends what is due. Called right after an event (for that order) and by the
- * scheduled sweep. Safe to run twice at once: rows only move from queued, and
- * Resend dedupes on the idempotency key.
+ * scheduled sweep. Rows only move from queued; Resend also dedupes on the
+ * idempotency key.
  */
 export async function processOutbox(opts: { orderId?: string; limit?: number } = {}): Promise<Result[]> {
   let q = supabaseAdmin

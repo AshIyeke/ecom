@@ -1431,53 +1431,80 @@ export type Database = {
         Row: {
           author: string | null
           body_md: string
+          bundle_slugs: string[]
+          card_image_url: string | null
           created_at: string
+          featured: boolean
           hero_image_url: string | null
           id: string
+          intro: string | null
           lead: string | null
           product_ids: string[]
           published_at: string | null
+          quote: string | null
+          read_minutes: number | null
           seo_description: string | null
           seo_title: string | null
           slug: string
+          sort: number
           status: Database["public"]["Enums"]["publish_status"]
+          steps: NonNullable<Json>
           tags: string[]
           title: string
+          topic: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           author?: string | null
           body_md?: string
+          bundle_slugs?: string[]
+          card_image_url?: string | null
           created_at?: string
+          featured?: boolean
           hero_image_url?: string | null
           id?: string
+          intro?: string | null
           lead?: string | null
           product_ids?: string[]
           published_at?: string | null
+          quote?: string | null
+          read_minutes?: number | null
           seo_description?: string | null
           seo_title?: string | null
           slug: string
+          sort?: number
           status?: Database["public"]["Enums"]["publish_status"]
+          steps?: NonNullable<Json>
           tags?: string[]
           title: string
+          topic?: string | null
           updated_at?: string
         }
         Update: {
           author?: string | null
           body_md?: string
+          bundle_slugs?: string[]
+          card_image_url?: string | null
           created_at?: string
+          featured?: boolean
           hero_image_url?: string | null
           id?: string
+          intro?: string | null
           lead?: string | null
           product_ids?: string[]
           published_at?: string | null
+          quote?: string | null
+          read_minutes?: number | null
           seo_description?: string | null
           seo_title?: string | null
           slug?: string
+          sort?: number
           status?: Database["public"]["Enums"]["publish_status"]
+          steps?: NonNullable<Json>
           tags?: string[]
           title?: string
+          topic?: string | null
           updated_at?: string
         }
         Relationships: []

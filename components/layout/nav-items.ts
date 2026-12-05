@@ -7,7 +7,7 @@ export const MAIN_NAV = [
 ] as const;
 
 /**
- * Phone menu (Figma 580:5434). The design's Collections, Gift cards, The perfumer, Journal,
+ * Phone menu (Figma 580:5434). The design's Collections, Gift cards, The perfumer,
  * Events and gifting and Rewards are Phase 2 pages that don't exist yet, so they are left out
  * (as in the footer); Layering sets takes Collections' place.
  */
@@ -34,12 +34,13 @@ export const MENU_ABOUT = [
   { href: "/about", label: "Our story" },
   { href: "/about#harvests", label: "The harvest" },
   { href: "/authenticity", label: "Authenticity" },
+  { href: "/journal", label: "Journal" },
   { href: "/privacy", label: "Privacy and terms" },
 ] as const;
 
 /**
  * Footer columns as in Figma (Storefront · 10 Footer). Links the design shows for
- * Phase 2 pages that don't exist yet (Collections, Gift cards, Journal, The
+ * Phase 2 pages that don't exist yet (Collections, Gift cards, The
  * perfumer, Events and gifting, Rewards) and the social links (no WhatsApp number
  * or Instagram handle yet) are left out until there is somewhere to send people.
  */
@@ -73,6 +74,7 @@ export const FOOTER_COLUMNS = [
       { href: "/about#harvests", label: "The harvest" },
       { href: "/about#visit", label: "Visit the atelier" },
       { href: "/about", label: "Our story" },
+      { href: "/journal", label: "Journal" },
     ],
   },
 ] as const;
