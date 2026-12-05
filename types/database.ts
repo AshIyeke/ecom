@@ -4436,6 +4436,7 @@ export type Database = {
         | "discovery_fixed"
         | "discovery_pick"
         | "gift_box"
+        | "layering_pick"
       channel: "email" | "sms" | "whatsapp"
       discount_type:
         | "percent"
@@ -4662,6 +4663,7 @@ export const Constants = {
         "discovery_fixed",
         "discovery_pick",
         "gift_box",
+        "layering_pick",
       ],
       channel: ["email", "sms", "whatsapp"],
       discount_type: [

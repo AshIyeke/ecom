@@ -117,6 +117,17 @@ export async function addBundleToBag(input: { slug: string; variantIds?: string[
     const allowed = new Set(b.bundle_items.map((i) => i.variant_id));
     if (variantIds.length !== 2 || variantIds.some((v) => !allowed.has(v))) return { ok: false, message: "Choose one mist and the perfume." };
     chosen = variantIds;
+  } else if (b.kind === "layering_pick") {
+    // Make your own pair: one full-size body mist and one of our own full-size perfumes.
+    const unique = [...new Set(variantIds)];
+    const { data: vs } = unique.length === 2
+      ? await supabaseAdmin.from("variants").select("id, is_sample, status, products ( type, shelf, status )").in("id", unique)
+      : { data: [] };
+    const ok = (vs ?? []).filter((v) => !v.is_sample && v.status === "published" && v.products?.status === "published");
+    const mists = ok.filter((v) => v.products?.type === "body_mist").length;
+    const perfumes = ok.filter((v) => v.products?.type === "perfume" && v.products?.shelf === "own").length;
+    if (mists !== 1 || perfumes !== 1) return { ok: false, message: "Choose one body mist and one of our perfumes." };
+    chosen = unique;
   } else if (b.kind === "discovery_pick") {
     const need = b.vials ?? 5;
     const unique = [...new Set(variantIds)];

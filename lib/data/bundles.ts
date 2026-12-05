@@ -9,7 +9,7 @@ export type BundleItem = { role: "mist" | "perfume" | "vial" | "item" | "alterna
 export type BundleView = {
   id: string;
   slug: string;
-  kind: "layering" | "discovery_fixed" | "discovery_pick" | "gift_box";
+  kind: "layering" | "layering_pick" | "discovery_fixed" | "discovery_pick" | "gift_box";
   name: string;
   description: string | null;
   discountPct: number | null;
