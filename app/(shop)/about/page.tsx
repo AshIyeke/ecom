@@ -76,7 +76,7 @@ export default async function About() {
         </div>
       </section>
 
-      <section aria-labelledby="batch" className="flex flex-col bg-ink text-on-ink lg:flex-row">
+      <section id="harvests" aria-labelledby="batch" className="flex scroll-mt-24 flex-col bg-ink text-on-ink lg:flex-row">
         <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-190 lg:w-1/2">
           <Image src="/images/about/incense-smoke.jpg" alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
         </div>

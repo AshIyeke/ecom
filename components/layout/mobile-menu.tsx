@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
-import { IconMenu } from "@/components/ui/icons";
-import { MAIN_NAV } from "./nav-items";
+import { IconClose, IconMenu } from "@/components/ui/icons";
+import { Logo } from "./logo";
+import { MENU_ABOUT, MENU_HELP, MENU_SHOP } from "./nav-items";
 
-/** Phone menu: full-height panel, Escape closes, focus returns to the button. */
+/** Phone menu (Figma 580:5434): full-height panel, Escape closes, focus returns to the button. */
 export function MobileMenu({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -42,10 +42,8 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
       </button>
       {open && (
         <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex flex-col bg-canvas" data-lenis-prevent>
-          <div className="px-edge flex h-16 items-center justify-between border-b border-line">
-            <span className="text-logo">
-              OUD <span className="italic">&amp;</span> ORIGIN
-            </span>
+          <div className="flex shrink-0 items-center justify-between py-1 pr-1 pl-4">
+            <Logo size={[17, 17]} />
             <button
               type="button"
               aria-label="Close menu"
@@ -54,31 +52,39 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
                 setOpen(false);
                 button.current?.focus();
               }}
-              className="-mr-3 inline-flex size-11 items-center justify-center"
+              className="inline-flex size-11 items-center justify-center"
             >
-              <X className="size-5" strokeWidth={1.4} />
+              <IconClose />
             </button>
           </div>
           <nav
             aria-label="Main"
-            className="px-edge flex flex-1 flex-col overflow-y-auto py-6"
+            className="flex flex-1 flex-col overflow-y-auto"
             onClick={(e) => {
               if ((e.target as HTMLElement).closest("a")) setOpen(false);
             }}
           >
-            {MAIN_NAV.map((item) => (
-              <Link key={item.href} href={item.href} className="text-h2 border-b border-line py-4">
-                {item.label}
-              </Link>
-            ))}
-            <div className="mt-8 flex flex-col gap-4 text-body-lg">
-              <Link href="/search">Search</Link>
-              <Link href="/layering">Layering sets</Link>
-              <Link href="/discovery">Discovery sets</Link>
-              <Link href="/brands">Brands A to Z</Link>
-              <Link href="/track">Track an order</Link>
-              <Link href="/account">{signedIn ? "Your account" : "Sign in"}</Link>
-            </div>
+            <ul className="flex flex-col px-4 pt-4 pb-2">
+              {MENU_SHOP.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="block border-b border-line py-3 text-[24px] leading-tight font-light">{item.label}</Link>
+                </li>
+              ))}
+            </ul>
+            <ul className="flex flex-col gap-0.5 p-4">
+              {[MENU_HELP[0], { href: "/account", label: signedIn ? "Your account" : "Sign in or join" }, ...MENU_HELP.slice(1)].map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="block py-2.5 text-[15px] text-soft hover:text-ink">{item.label}</Link>
+                </li>
+              ))}
+            </ul>
+            <ul className="flex flex-col gap-0.5 border-t border-line p-4 pb-8">
+              {MENU_ABOUT.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="block py-2.5 text-[15px] text-soft hover:text-ink">{item.label}</Link>
+                </li>
+              ))}
+            </ul>
           </nav>
         </div>
       )}
