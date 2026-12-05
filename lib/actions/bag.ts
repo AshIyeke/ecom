@@ -234,7 +234,13 @@ export async function setFreeSamples(productIds: string[]): Promise<CodeResult> 
   if (!cartId) return { ok: false, message: "Your bag is empty." };
   const { data: s } = await supabaseAdmin.from("settings").select("value").eq("key", "samples").single();
   const max = Number((s?.value as { free_per_order?: number })?.free_per_order ?? 2);
-  await supabaseAdmin.from("carts").update({ free_samples: [...new Set(parsed.data)].slice(0, max) }).eq("id", cartId);
+  // Free samples are of our own perfumes only (designer samples are sold, in pick-your-own sets).
+  const ids = [...new Set(parsed.data)];
+  const { data: own } = ids.length
+    ? await supabaseAdmin.from("products").select("id").in("id", ids).eq("shelf", "own").eq("status", "published")
+    : { data: [] };
+  const allowed = new Set((own ?? []).map((p) => p.id));
+  await supabaseAdmin.from("carts").update({ free_samples: ids.filter((id) => allowed.has(id)).slice(0, max) }).eq("id", cartId);
   done();
   return { ok: true };
 }
