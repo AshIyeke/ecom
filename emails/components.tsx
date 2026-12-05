@@ -1,10 +1,11 @@
 import * as React from "react";
-import { Body, Button, Column, Container, Head, Hr, Html, Link, Preview, Row, Section, Text } from "@react-email/components";
+import { Body, Button, Column, Container, Head, Hr, Html, Img, Link, Preview, Row, Section, Text } from "@react-email/components";
 
 /**
- * Email building blocks in the shop's v6 style: canvas ground, ink type, square
- * buttons, caramel eyebrow, ink footer. DM Sans where the client has it,
- * Helvetica otherwise; the wordmark falls back to Georgia (no web fonts in most inboxes).
+ * Email building blocks (Figma Emails 3:9, e.g. Order confirmed 515:131): 600 wide canvas, centred
+ * wordmark over a rule, light sentence-case headline, step bars, full-width ink button, item rows
+ * with photos, soft totals, a help block and soft footer links. DM Sans where the client has it,
+ * Helvetica otherwise; the wordmark falls back to Georgia.
  */
 export const C = {
   canvas: "#FFFEFC",
@@ -14,45 +15,89 @@ export const C = {
   caramel: "#935C37",
   line: "#ECE6DD",
   berry: "#B4002A",
-  onInkSoft: "#BDB5AC",
-  sage: "#4F5D4A",
-  sageBg: "#E6EBE3",
+  accent: "#22315C",
 };
 const sans = "'DM Sans', Helvetica, Arial, sans-serif";
+const PHONE_CSS = `
+  @media (max-width: 480px) {
+    .oo-wrap { padding: 0 20px !important; }
+    .oo-h1 { font-size: 28px !important; line-height: 34px !important; }
+    .oo-step-note { display: none !important; }
+  }
+`;
+
+export type Shop = { url: string; address: string; whatsapp: string | null };
 
 export function EmailLayout({
   preview,
   children,
-  footerNote,
+  shop,
+  reason,
+  help,
+  links = "customer",
   unsubscribeUrl,
 }: {
   preview: string;
   children: React.ReactNode;
-  footerNote?: string;
+  shop: Shop;
+  /** "You get this email because …" */
+  reason: string;
+  /** The help line (default names WhatsApp only when the shop has a number); false hides the block. */
+  help?: string | false;
+  links?: "customer" | "newsletter" | "none";
   unsubscribeUrl?: string;
 }) {
+  const footerLinks: [string, string][] =
+    links === "none"
+      ? []
+      : [
+          ["Delivery", `${shop.url}/delivery`],
+          ["Returns", `${shop.url}/returns`],
+          ["Contact us", `${shop.url}/contact`],
+          links === "newsletter" && unsubscribeUrl ? ["Unsubscribe", unsubscribeUrl] : ["Email settings", unsubscribeUrl ?? `${shop.url}/account/alerts`],
+        ];
   return (
     <Html lang="en">
       <Head>
         <meta name="color-scheme" content="light only" />
+        <style>{PHONE_CSS}</style>
       </Head>
       <Preview>{preview}</Preview>
       <Body style={{ margin: 0, background: C.canvas, color: C.ink, fontFamily: sans }}>
-        <Container style={{ maxWidth: 560, padding: "40px 16px" }}>
-          <Text style={{ margin: "0 0 32px", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 22, letterSpacing: "0.24em", textTransform: "uppercase", color: C.ink }}>
-            Oud <span style={{ fontStyle: "italic", letterSpacing: 0 }}>&amp;</span> Origin
-          </Text>
+        <Container className="oo-wrap" style={{ maxWidth: 600, padding: "0 40px", background: C.canvas }}>
+          <Section style={{ padding: "28px 0 24px", textAlign: "center" }}>
+            <Link href={shop.url} style={{ textDecoration: "none", color: C.ink, fontFamily: "'Cormorant Garamond', Georgia, 'Times New Roman', serif", fontSize: 17, letterSpacing: "4px" }}>
+              OUD <span style={{ fontStyle: "italic", letterSpacing: 0, color: C.accent }}>&amp;</span> ORIGIN
+            </Link>
+          </Section>
+          <Hr style={{ borderColor: C.line, margin: "0 0 40px" }} />
           {children}
-          <Section style={{ background: C.ink, padding: "20px 24px", marginTop: 40 }}>
-            <Text style={{ margin: 0, fontSize: 12, lineHeight: "18px", color: C.onInkSoft }}>
-              Oud &amp; Origin · Lagos
-              {footerNote ? <><br />{footerNote}</> : null}
-              {unsubscribeUrl ? (
-                <>
-                  <br />
-                  <Link href={unsubscribeUrl} style={{ color: C.onInkSoft, textDecoration: "underline" }}>Unsubscribe</Link>
-                </>
-              ) : null}
+          <Section style={{ height: 36 }} />
+          {help !== false && (
+            <Section style={{ borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}`, padding: "20px 0" }}>
+              <Text style={{ margin: "0 0 6px", fontSize: 14, lineHeight: "21px", color: C.ink }}>
+                {help ?? (shop.whatsapp ? "Questions? Reply to this email, or chat with us on WhatsApp." : "Questions? Reply to this email, or send us a message.")}
+              </Text>
+              {shop.whatsapp ? (
+                <Link href={shop.whatsapp} style={{ fontSize: 14, fontWeight: 500, color: C.ink, textDecoration: "underline" }}>Chat on WhatsApp</Link>
+              ) : (
+                <Link href={`${shop.url}/contact`} style={{ fontSize: 14, fontWeight: 500, color: C.ink, textDecoration: "underline" }}>Message us</Link>
+              )}
+            </Section>
+          )}
+          <Section style={{ padding: "24px 0 32px" }}>
+            {footerLinks.length > 0 && (
+              <Text style={{ margin: "0 0 12px", fontSize: 13, color: C.soft }}>
+                {footerLinks.map(([label, href], i) => (
+                  <React.Fragment key={label}>
+                    {i > 0 && <span style={{ display: "inline-block", width: 20 }} />}
+                    <Link href={href} style={{ color: C.soft, textDecoration: "underline" }}>{label}</Link>
+                  </React.Fragment>
+                ))}
+              </Text>
+            )}
+            <Text style={{ margin: 0, fontSize: 12, lineHeight: "18px", color: C.soft }}>
+              OUD &amp; ORIGIN, {shop.address}. {reason}
             </Text>
           </Section>
         </Container>
@@ -61,83 +106,98 @@ export function EmailLayout({
   );
 }
 
-export function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <Text style={{ margin: "0 0 10px", fontSize: 12, fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase", color: C.caramel }}>{children}</Text>;
+/** Light sentence-case headline (36 px, 28 px on the phone). */
+export function H1({ children }: { children: React.ReactNode }) {
+  return <Text className="oo-h1" style={{ margin: "0 0 14px", fontSize: 36, lineHeight: "44px", fontWeight: 300, color: C.ink }}>{children}</Text>;
 }
 
-export function H1({ children }: { children: React.ReactNode }) {
-  return <Text style={{ margin: "0 0 16px", fontSize: 26, lineHeight: "32px", fontWeight: 300, letterSpacing: "0.02em", textTransform: "uppercase", color: C.ink }}>{children}</Text>;
+/** Lead paragraph under the headline. */
+export function Lead({ children }: { children: React.ReactNode }) {
+  return <Text style={{ margin: "0 0 28px", fontSize: 16, lineHeight: "25px", color: C.ink }}>{children}</Text>;
 }
 
 export function P({ children, soft = false, style }: { children: React.ReactNode; soft?: boolean; style?: React.CSSProperties }) {
   return <Text style={{ margin: "0 0 16px", fontSize: 15, lineHeight: "23px", color: soft ? C.soft : C.ink, ...style }}>{children}</Text>;
 }
 
-export function Small({ children }: { children: React.ReactNode }) {
-  return <Text style={{ margin: "0 0 8px", fontSize: 13, lineHeight: "19px", color: C.soft }}>{children}</Text>;
+/** Soft 14 px note. */
+export function Note({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
+  return <Text style={{ margin: "0 0 16px", fontSize: 14, lineHeight: "21px", color: C.soft, ...style }}>{children}</Text>;
 }
 
-export function Cta({ href, children, secondary = false }: { href: string; children: React.ReactNode; secondary?: boolean }) {
+export type Step = { label: string; note?: string | null; done: boolean };
+
+/** Four step bars: ink when done, line when not (Figma 515:142). */
+export function Steps({ steps }: { steps: Step[] }) {
   return (
-    <Section style={{ margin: "8px 0 24px" }}>
+    <Section style={{ margin: "0 0 28px" }}>
+      <Row>
+        {steps.map((s, i) => (
+          <Column key={s.label} style={{ verticalAlign: "top", width: `${100 / steps.length}%`, paddingLeft: i === 0 ? 0 : 5, paddingRight: i === steps.length - 1 ? 0 : 5 }}>
+            <div style={{ height: 3, background: s.done ? C.ink : C.line, lineHeight: "3px", fontSize: 1 }}>&nbsp;</div>
+            <Text style={{ margin: "6px 0 0", fontSize: 13, fontWeight: s.done ? 500 : 400, color: s.done ? C.ink : C.soft }}>{s.label}</Text>
+            {s.note ? <Text className="oo-step-note" style={{ margin: "6px 0 0", fontSize: 12, color: C.soft }}>{s.note}</Text> : null}
+          </Column>
+        ))}
+      </Row>
+    </Section>
+  );
+}
+
+/** Full-width ink button, with an optional underlined link under it. */
+export function Cta({ href, children, link }: { href: string; children: React.ReactNode; link?: { href: string; label: string } }) {
+  return (
+    <Section style={{ margin: "0 0 24px" }}>
       <Button
         href={href}
-        style={{
-          display: "inline-block",
-          padding: "16px 28px",
-          fontSize: 13,
-          fontWeight: 500,
-          letterSpacing: "0.08em",
-          textTransform: "uppercase",
-          textDecoration: "none",
-          border: `1px solid ${C.ink}`,
-          background: secondary ? "transparent" : C.ink,
-          color: secondary ? C.ink : C.canvas,
-        }}
+        style={{ display: "block", width: "100%", boxSizing: "border-box", padding: "18px 28px", textAlign: "center", fontSize: 13, fontWeight: 500, letterSpacing: "1.04px", textTransform: "uppercase", textDecoration: "none", background: C.ink, color: C.canvas }}
       >
         {children}
       </Button>
+      {link && (
+        <Text style={{ margin: "14px 0 0" }}>
+          <Link href={link.href} style={{ fontSize: 14, fontWeight: 500, color: C.ink, textDecoration: "underline" }}>{link.label}</Link>
+        </Text>
+      )}
     </Section>
   );
 }
 
-export function Panel({ children, tone = "panel" }: { children: React.ReactNode; tone?: "panel" | "sage" | "berry" }) {
-  const bg = tone === "sage" ? C.sageBg : C.panel;
+/** "In this order", "What was held"…: 18 px heading over a rule. */
+export function Heading({ children }: { children: React.ReactNode }) {
   return (
-    <Section style={{ background: bg, padding: "20px 24px", margin: "0 0 24px", borderLeft: tone === "berry" ? `2px solid ${C.berry}` : undefined }}>
-      {children}
-    </Section>
+    <>
+      <Text style={{ margin: "0 0 4px", fontSize: 18, color: C.ink }}>{children}</Text>
+      <Hr style={{ borderColor: C.line, margin: 0 }} />
+    </>
   );
 }
 
-export function Label({ children }: { children: React.ReactNode }) {
-  return <Text style={{ margin: "0 0 4px", fontSize: 12, color: C.soft }}>{children}</Text>;
-}
+export type EmailLine = { name: string; detail?: string | null; amount: string; image?: string | null; href?: string };
 
-export function Rule() {
-  return <Hr style={{ borderColor: C.line, margin: "8px 0" }} />;
-}
-
-export type EmailLine = { name: string; detail?: string | null; qty: number; amount: string };
-
-/** Items table: name and detail on the left, amount on the right. */
+/** Item rows: 56 × 70 photo, name and detail, amount on the right. */
 export function Lines({ lines }: { lines: EmailLine[] }) {
   return (
-    <Section style={{ margin: "0 0 8px" }}>
-      <Hr style={{ borderColor: C.line, margin: 0 }} />
+    <Section style={{ margin: 0 }}>
       {lines.map((l, i) => (
         <React.Fragment key={i}>
-          <Row style={{ padding: "12px 0" }}>
-            <Column style={{ verticalAlign: "top" }}>
-              <Text style={{ margin: 0, fontSize: 14, lineHeight: "20px", color: C.ink }}>
-                {l.name}
-                {l.qty > 1 ? <span style={{ color: C.soft }}> × {l.qty}</span> : null}
+          <Row style={{ padding: "16px 0" }}>
+            {l.image !== undefined && (
+              <Column style={{ width: 72, verticalAlign: "middle" }}>
+                {l.image ? <Img src={l.image} alt="" width={56} height={70} style={{ display: "block", objectFit: "cover", background: C.panel }} /> : <div style={{ width: 56, height: 70, background: C.panel }} />}
+              </Column>
+            )}
+            <Column style={{ verticalAlign: "middle" }}>
+              <Text style={{ margin: 0, fontSize: 15, lineHeight: "20px", color: C.ink }}>
+                {l.href ? <Link href={l.href} style={{ color: C.ink, textDecoration: "none" }}>{l.name}</Link> : l.name}
               </Text>
-              {l.detail ? <Text style={{ margin: 0, fontSize: 12, lineHeight: "18px", color: C.soft }}>{l.detail}</Text> : null}
+              {l.detail ? <Text style={{ margin: "4px 0 0", fontSize: 13, lineHeight: "18px", color: C.soft }}>{l.detail}</Text> : null}
             </Column>
-            <Column align="right" style={{ verticalAlign: "top", width: 120 }}>
-              <Text style={{ margin: 0, fontSize: 14, lineHeight: "20px", fontWeight: 600, color: C.ink, fontVariantNumeric: "tabular-nums" }}>{l.amount}</Text>
-            </Column>
+            {l.amount && (
+              <Column align="right" style={{ verticalAlign: "middle", width: 110 }}>
+                <Text style={{ margin: 0, fontSize: 15, color: C.ink, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{l.amount}</Text>
+              </Column>
+            )}
           </Row>
           <Hr style={{ borderColor: C.line, margin: 0 }} />
         </React.Fragment>
@@ -146,34 +206,81 @@ export function Lines({ lines }: { lines: EmailLine[] }) {
   );
 }
 
-export function Totals({ rows, total, note }: { rows: [string, string][]; total: [string, string]; note?: string }) {
+/** Soft rows, then the last one in ink with a bigger figure. */
+export function Totals({ rows, total }: { rows: [string, string][]; total: [string, string] }) {
   return (
-    <Section style={{ margin: "0 0 24px" }}>
+    <Section style={{ margin: "16px 0 12px" }}>
       {rows.map(([k, v]) => (
         <Row key={k}>
-          <Column><Text style={{ margin: "4px 0", fontSize: 14, color: C.ink }}>{k}</Text></Column>
-          <Column align="right"><Text style={{ margin: "4px 0", fontSize: 14, color: C.ink, fontVariantNumeric: "tabular-nums" }}>{v}</Text></Column>
+          <Column><Text style={{ margin: "6px 0", fontSize: 14, color: C.soft }}>{k}</Text></Column>
+          <Column align="right"><Text style={{ margin: "6px 0", fontSize: 14, color: C.ink, fontVariantNumeric: "tabular-nums" }}>{v}</Text></Column>
         </Row>
       ))}
-      <Hr style={{ borderColor: C.ink, margin: "8px 0" }} />
       <Row>
-        <Column><Text style={{ margin: "4px 0", fontSize: 15, fontWeight: 600, color: C.ink }}>{total[0]}</Text></Column>
-        <Column align="right"><Text style={{ margin: "4px 0", fontSize: 18, fontWeight: 600, color: C.ink, fontVariantNumeric: "tabular-nums" }}>{total[1]}</Text></Column>
+        <Column><Text style={{ margin: "6px 0", fontSize: 14, color: C.ink }}>{total[0]}</Text></Column>
+        <Column align="right"><Text style={{ margin: "6px 0", fontSize: 16, fontWeight: 500, color: C.ink, fontVariantNumeric: "tabular-nums" }}>{total[1]}</Text></Column>
       </Row>
-      {note ? <Text style={{ margin: "4px 0 0", fontSize: 12, color: C.soft }}>{note}</Text> : null}
     </Section>
   );
 }
 
-export function KeyValues({ items }: { items: [string, React.ReactNode][] }) {
+/** Label over value with a rule under it ("Delivering to", "Where", "When"). */
+export function Info({ items }: { items: [string, React.ReactNode][] }) {
   return (
-    <Section style={{ margin: "0 0 24px" }}>
+    <Section style={{ margin: "0 0 16px" }}>
       {items.map(([k, v]) => (
-        <Section key={k} style={{ margin: "0 0 12px" }}>
-          <Label>{k}</Label>
-          <Text style={{ margin: 0, fontSize: 14, lineHeight: "20px", color: C.ink }}>{v}</Text>
+        <Section key={k} style={{ padding: "14px 0", borderBottom: `1px solid ${C.line}` }}>
+          <Text style={{ margin: "0 0 4px", fontSize: 13, color: C.soft }}>{k}</Text>
+          <Text style={{ margin: 0, fontSize: 15, lineHeight: "21px", color: C.ink }}>{v}</Text>
         </Section>
       ))}
     </Section>
   );
+}
+
+/** Panel note: 15 px title, 13 px soft text (rider, refund, what you'll see). */
+export function Panel({ title, children }: { title?: string; children?: React.ReactNode }) {
+  return (
+    <Section style={{ background: C.panel, padding: "20px 24px", margin: "0 0 28px" }}>
+      {title && <Text style={{ margin: children ? "0 0 6px" : 0, fontSize: 15, color: C.ink }}>{title}</Text>}
+      {children && <Text style={{ margin: 0, fontSize: 13, lineHeight: "20px", color: C.soft }}>{children}</Text>}
+    </Section>
+  );
+}
+
+/** Big code in a panel (sign-in code). */
+export function CodeBox({ code }: { code: string }) {
+  return (
+    <Section style={{ background: C.panel, padding: "24px", margin: "0 0 28px", textAlign: "center" }}>
+      <Text style={{ margin: 0, fontSize: 40, letterSpacing: "6px", color: C.ink, fontVariantNumeric: "tabular-nums" }}>{code}</Text>
+    </Section>
+  );
+}
+
+export type LinkRow = { title: string; text: string; href: string };
+
+/** Rows with an arrow (welcome, newsletter, back in stock). */
+export function LinkRows({ rows }: { rows: LinkRow[] }) {
+  return (
+    <Section style={{ margin: "0 0 28px" }}>
+      {rows.map((r) => (
+        <Link key={r.title} href={r.href} style={{ display: "block", textDecoration: "none", borderBottom: `1px solid ${C.line}` }}>
+          <Row style={{ padding: "14px 0" }}>
+            <Column>
+              <Text style={{ margin: 0, fontSize: 15, color: C.ink }}>{r.title}</Text>
+              <Text style={{ margin: "2px 0 0", fontSize: 13, color: C.soft }}>{r.text}</Text>
+            </Column>
+            <Column align="right" style={{ width: 24 }}>
+              <Text style={{ margin: 0, fontSize: 16, color: C.ink }}>&rarr;</Text>
+            </Column>
+          </Row>
+        </Link>
+      ))}
+    </Section>
+  );
+}
+
+/** Wide photo (ready to collect). */
+export function Photo({ src, alt = "" }: { src: string; alt?: string }) {
+  return <Img src={src} alt={alt} width={520} style={{ display: "block", width: "100%", height: "auto", margin: "0 0 20px" }} />;
 }

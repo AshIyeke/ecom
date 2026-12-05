@@ -65,8 +65,22 @@ async function setSubscription(token: string, on: boolean, source: string): Prom
   return true;
 }
 
+/** The confirm link: subscribe, then send the welcome letter once per address (Figma 603:6405). */
 export async function confirmNewsletter(token: string): Promise<boolean> {
-  return setSubscription(token, true, "newsletter_confirm");
+  const ok = await setSubscription(token, true, "newsletter_confirm");
+  if (ok) {
+    const { data: sub } = await supabaseAdmin.from("newsletter_subscribers").select("email").eq("token", token).maybeSingle();
+    if (sub) {
+      await supabaseAdmin.rpc("enqueue_notification", {
+        p_template: "newsletter_welcome",
+        p_payload: { email: sub.email, token },
+        p_email: sub.email,
+        p_dedupe: `newsletter_welcome:${sub.email}`,
+      });
+      after(() => processOutbox().catch((e) => console.error("outbox", e)));
+    }
+  }
+  return ok;
 }
 
 export async function unsubscribeNewsletter(form: FormData): Promise<void> {

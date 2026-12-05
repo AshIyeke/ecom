@@ -2,6 +2,8 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
+import { after } from "next/server";
+import { enqueue, processOutbox } from "@/lib/notify/send";
 import { requireStaff } from "@/lib/auth/guards";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { audit } from "@/lib/admin/audit";
@@ -126,6 +128,10 @@ export async function addStaff(_: AdminFormState, form: FormData): Promise<Admin
   const { error } = await supabaseAdmin.rpc("set_staff_role", { p_user_id: p.id, p_role: role });
   if (error) return { error: error.message };
   await audit({ id: staff.user.id, role: staff.role }, "staff.add", "staff", p.id, { email, role });
+  // Team invite (Figma 531:4631): once per person and role.
+  const { data: prof } = await supabaseAdmin.from("profiles").select("first_name").eq("id", p.id).maybeSingle();
+  await enqueue({ template: "team_invite", payload: { role, first_name: prof?.first_name ?? null }, email, userId: p.id, dedupe: `team_invite:${p.id}:${role}` });
+  after(() => processOutbox().catch((e) => console.error("outbox", e)));
   revalidatePath("/admin/staff");
   return { ok: true, message: `${email} can now sign in to admin with an email code.`, at: Date.now() };
 }
