@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eligible, parseBudget, profileWords, rankFinder, reasonsFor, scoreProduct, strengthLevel, type FinderProduct } from "@/lib/domain/finder";
+import { differenceLine, eligible, profileHeadline, parseBudget, profileWords, rankFinder, reasonsFor, scoreProduct, strengthLevel, type FinderProduct } from "@/lib/domain/finder";
 
 const p = (over: Partial<FinderProduct> & { id: string }): FinderProduct => ({
   brandSlug: "tom-ford",
@@ -88,5 +88,17 @@ describe("rankFinder", () => {
 
   it("describes the answers in a few words", () => {
     expect(profileWords(answers)).toEqual(["Oud", "Smoky", "Bold", "Evening"]);
+  });
+});
+
+describe("results copy", () => {
+  it("builds the profile headline from the answers", () => {
+    expect(profileHeadline({ families: ["Oud & Smoky", "Warm & Spicy"], when: "Evenings out" })).toBe("Smoky, warm and made for evenings");
+    expect(profileHeadline({})).toBe("A little of everything");
+  });
+  it("names one difference for an alternate", () => {
+    const base: Omit<FinderProduct, "family"> = { id: "a", brandSlug: "x", shelf: "own", type: "perfume", occasions: [], intensity: 2, fromPrice: 185000, ratingAvg: null, stock: "in_stock" };
+    expect(differenceLine({ ...base, family: { name: "Oud & Smoky" } }, { ...base, id: "b", family: { name: "Warm & Spicy" } })).toBe("Pick this one if you lean warm and spicy over smoky.");
+    expect(differenceLine({ ...base, family: null }, { ...base, id: "b", family: null, intensity: 3 })).toBe("Pick this one if you want it stronger.");
   });
 });

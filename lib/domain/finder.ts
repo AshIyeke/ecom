@@ -126,3 +126,40 @@ export function profileWords(a: FinderAnswers): string[] {
   if (a.when) words.push(a.when === "Evenings out" ? "Evening" : a.when === "Special occasions" ? "Occasion" : a.when === "Office" ? "Office" : "Everyday");
   return [...new Set(words)].slice(0, 5);
 }
+
+const FAMILY_WORD: Record<string, string> = {
+  "Oud & Smoky": "smoky",
+  "Warm & Spicy": "warm",
+  "Fresh & Woody": "fresh",
+  "Sweet & Gourmand": "sweet",
+  Floral: "floral",
+};
+const WHEN_WORDS: Record<string, string> = {
+  "Every day": "made for every day",
+  Office: "made for the office",
+  "Evenings out": "made for evenings",
+  "Special occasions": "made for big occasions",
+};
+
+/** "Smoky, warm and made for evenings" (Figma 254:1123), from the answers. */
+export function profileHeadline(a: FinderAnswers): string {
+  const parts = (a.families ?? []).map((f) => FAMILY_WORD[f] ?? f.toLowerCase());
+  if (a.when && WHEN_WORDS[a.when]) parts.push(WHEN_WORDS[a.when]);
+  else if (a.strength === STRENGTHS[0]) parts.push("close to the skin");
+  else if (a.strength === STRENGTHS[2]) parts.push("made to be noticed");
+  if (parts.length === 0) return "A little of everything";
+  const text = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** One difference between an alternate and the top match: "Pick this one if you lean warm and spicy over smoky." */
+export function differenceLine(top: FinderProduct, alt: FinderProduct): string {
+  const t = top.family?.name;
+  const o = alt.family?.name;
+  if (t && o && t !== o) return `Pick this one if you lean ${o.toLowerCase().replace(" & ", " and ")} over ${FAMILY_WORD[t] ?? t.toLowerCase()}.`;
+  if (top.intensity != null && alt.intensity != null && top.intensity !== alt.intensity)
+    return alt.intensity > top.intensity ? "Pick this one if you want it stronger." : "Pick this one if you want it softer.";
+  if (top.fromPrice != null && alt.fromPrice != null && alt.fromPrice < top.fromPrice) return "Pick this one for a lower price.";
+  if (alt.shelf !== top.shelf) return alt.shelf === "own" ? "Pick this one for one of our own perfumes." : "Pick this one for a designer name.";
+  return "Pick this one for a different take on the same smell.";
+}

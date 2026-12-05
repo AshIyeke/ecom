@@ -13,3 +13,12 @@ export const FAMILY_PHOTOS: Record<string, StaticImageData> = {
   "sweet-gourmand": sweet,
   floral,
 };
+
+/** Short note lines under each family tile in the Finder (Figma 253:1170). */
+export const FAMILY_NOTES: Record<string, string> = {
+  "oud-smoky": "Agarwood, incense, smoke",
+  "warm-spicy": "Saffron, amber, spice",
+  "fresh-woody": "Citrus, cedar, green notes",
+  "sweet-gourmand": "Vanilla, honey, caramel",
+  floral: "Rose, jasmine, petals",
+};

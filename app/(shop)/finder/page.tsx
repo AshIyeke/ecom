@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
 import { getSettings } from "@/lib/data/settings";
+import { getFamilies } from "@/lib/data/catalogue";
 import { FinderQuiz } from "./finder-quiz";
 
 export const metadata: Metadata = {
   title: "Scent quiz",
-  description: "Five questions, about a minute: we'll pick a perfume for you from our own oud and the designer brands we stock.",
+  description: "Five questions, about a minute: we'll pick a perfume for you from our own oud and the designer brands we stock, with samples to try first.",
 };
 
+/** Fragrance Finder (Figma 253:1082 / 255:1115, questions 253:1137 / 255:1146). */
 export default async function FinderPage() {
-  const settings = await getSettings();
-  return (
-    <div className="px-edge py-section mx-auto max-w-3xl">
-      <p className="text-eyebrow">Scent quiz</p>
-      <h1 className="text-h2 mt-3">Find your perfume</h1>
-      <p className="text-body-lg mt-4 max-w-xl text-soft">Five questions, about a minute. We&rsquo;ll pick one bottle and two others worth trying.</p>
-      <FinderQuiz questions={settings.finder.questions} />
-    </div>
-  );
+  const [settings, families] = await Promise.all([getSettings(), getFamilies()]);
+  return <FinderQuiz questions={settings.finder.questions} families={families.map((f) => ({ id: f.id, name: f.name, gem: f.gem }))} />;
 }

@@ -45,3 +45,19 @@ export async function finishFinder(raw: Record<string, string | string[]>): Prom
   }
   redirect(`/finder/results?r=${data.share_token}`);
 }
+
+/** "Save my results": ties a result to the signed-in shopper (guests sign in first and come back). */
+export async function saveFinderResult(form: FormData): Promise<void> {
+  const token = String(form.get("r") ?? "");
+  if (!/^[a-f0-9]{18}$/.test(token)) return;
+  const back = `/finder/results?r=${token}`;
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) redirect(`/account/sign-in?next=${encodeURIComponent(back)}`);
+  await supabaseAdmin
+    .from("finder_results")
+    .update({ user_id: auth.user.id, saved: true })
+    .eq("share_token", token)
+    .or(`user_id.is.null,user_id.eq.${auth.user.id}`);
+  redirect(back);
+}
