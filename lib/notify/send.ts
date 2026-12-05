@@ -27,7 +27,9 @@ let smtp: Transporter | null = null;
 
 function mailer(): Mailer | null {
   if (provider() === "smtp") {
-    const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
+    const { SMTP_HOST, SMTP_USER } = process.env;
+    // Gmail shows app passwords in groups of four; the spaces are not part of it.
+    const SMTP_PASS = process.env.SMTP_PASS?.replace(/\s+/g, "");
     if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
     const port = Number(process.env.SMTP_PORT ?? 465);
     smtp ??= nodemailer.createTransport({ host: SMTP_HOST, port, secure: port === 465, auth: { user: SMTP_USER, pass: SMTP_PASS } });
