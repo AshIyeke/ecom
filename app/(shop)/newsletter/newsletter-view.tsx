@@ -1,12 +1,11 @@
 import Image, { type StaticImageData } from "next/image";
-import Link from "next/link";
 import { BTN_OUTLINE, BTN_SOLID } from "@/components/content/questions";
 import { VisitPanel } from "@/components/content/visit-panel";
+import { NumberedCards, type NumberedCard } from "@/components/content/numbered-cards";
 import { contactLinks } from "@/lib/contact-links";
 import { getSettings } from "@/lib/data/settings";
-import { cn } from "@/lib/utils";
 
-export type Card = { title: string; text: string; href: string; cta: string; external?: boolean };
+export type Card = NumberedCard;
 
 /** Newsletter pages (Figma Subscribed 603:5463 / 603:5624, Unsubscribed 603:5739 / 603:5900): split hero, three cards, optional panel, atelier visit. */
 export async function NewsletterView({ title, text, photo, actions, cardsTitle, cardsNote, cards, children }: {
@@ -34,31 +33,7 @@ export async function NewsletterView({ title, text, photo, actions, cardsTitle, 
         </div>
       </section>
 
-      {cards.length > 0 && (
-        <section aria-labelledby="cards-title" className="flex flex-col gap-8 px-4 py-12 lg:gap-12 lg:px-12 lg:py-24">
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
-            <h2 id="cards-title" className="text-h2">{cardsTitle}</h2>
-            {cardsNote && <p className="text-[15px] text-soft">{cardsNote}</p>}
-          </div>
-          <div className={cn("grid gap-4 lg:gap-6", cards.length === 3 ? "lg:grid-cols-3" : cards.length === 2 ? "lg:grid-cols-2" : "lg:max-w-108")}>
-            {cards.map((c, i) => {
-              const cls = cn("flex h-[52px] w-full items-center justify-center px-8 text-btn-lg", i === 0 ? "bg-canvas text-ink hover:bg-panel" : "border border-ink hover:bg-ink hover:text-on-ink");
-              return (
-                <div key={c.title} className={cn("flex flex-col gap-4 p-6 lg:min-h-64 lg:p-8", i === 0 ? "bg-ink text-on-ink" : "bg-panel")}>
-                  <p className={cn("text-[13px]", i === 0 ? "text-[#e2b38a]" : "text-caramel")}>{String(i + 1).padStart(2, "0")}</p>
-                  <h3 className="text-[24px] leading-[1.05] font-light uppercase lg:text-[28px]">{c.title}</h3>
-                  <p className={cn("flex-1 text-[15px] leading-[1.5]", i === 0 ? "text-[#d8d2c8]" : "text-soft")}>{c.text}</p>
-                  {c.external ? (
-                    <a href={c.href} target="_blank" rel="noreferrer" className={cls}>{c.cta}</a>
-                  ) : (
-                    <Link href={c.href} className={cls}>{c.cta}</Link>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      <NumberedCards id="cards-title" title={cardsTitle} note={cardsNote} cards={cards} />
 
       {children}
 
@@ -74,7 +49,7 @@ export async function otherWays(): Promise<Card[]> {
     links.whatsapp && { title: "WhatsApp", text: "Message us when you want something. We answer, and we don't send broadcasts.", href: links.whatsapp, cta: "Chat on WhatsApp", external: true },
     links.instagram && { title: "Instagram", text: `New batches go up there first${links.instagramHandle ? `, at ${links.instagramHandle}` : ""}. Follow along without any email.`, href: links.instagram, cta: "Open Instagram", external: true },
     { title: "Back-in-stock alerts", text: "One email when a sold-out bottle you care about is back, and nothing else.", href: "/account/alerts", cta: "Your alerts" },
-  ].filter((c): c is Card => !!c);
+  ].filter(Boolean) as Card[];
 }
 
 export { BTN_OUTLINE, BTN_SOLID };

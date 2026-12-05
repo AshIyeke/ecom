@@ -226,6 +226,8 @@ function SoldOutNotify({ variantId, text }: { variantId: string; text: string })
           <p className="text-[14px] leading-[1.5]">{text}</p>
           <form action={action} className="flex flex-col gap-2 sm:flex-row" noValidate>
             <input type="hidden" name="variantId" value={variantId} />
+            {/* Opens the confirmation (Figma 606:11642) once the alert is saved. */}
+            <input type="hidden" name="confirm" value="1" />
             <label htmlFor="notify-email" className="sr-only">Your email</label>
             <input
               id="notify-email"

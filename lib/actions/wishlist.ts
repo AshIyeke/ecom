@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -42,6 +43,7 @@ const alertSchema = z
     email: z.string().trim().toLowerCase().email("Enter a full email address, like name@example.com."),
     whatsapp: z.literal("on").optional(),
     phone: z.string().trim().optional(),
+    priceDrop: z.literal("on").optional(),
   })
   .transform((d, ctx) => {
     let phone: string | null = null;
@@ -61,6 +63,7 @@ export async function setStockAlert(_: AlertState, form: FormData): Promise<Aler
     email: form.get("email"),
     whatsapp: form.get("whatsapp") ?? undefined,
     phone: form.get("phone") ?? undefined,
+    priceDrop: form.get("priceDrop") ?? undefined,
   });
   if (!parsed.success) {
     const fe: Record<string, string> = {};
@@ -75,24 +78,28 @@ export async function setStockAlert(_: AlertState, form: FormData): Promise<Aler
   const { data: auth } = await supabase.auth.getUser();
   const userId = auth.user?.id ?? null;
 
-  // One pending alert per person and bottle: asking twice is fine and changes nothing.
+  // One pending alert per person, bottle, kind and channel: asking twice is fine and changes nothing.
   const { data: existing } = await supabaseAdmin
     .from("stock_alerts")
-    .select("id")
+    .select("id, kind, channel")
     .eq("variant_id", d.variantId)
-    .eq("kind", "back_in_stock")
     .eq("status", "pending")
-    .eq("email", d.email)
-    .maybeSingle();
-  if (!existing) {
-    const base = { product_id: v.product_id, variant_id: v.id, user_id: userId, email: d.email };
-    const rows: { product_id: string; variant_id: string; user_id: string | null; email: string; channel: "email" | "whatsapp"; phone?: string }[] = [
-      { ...base, channel: "email" },
-    ];
-    if (d.phone) rows.push({ ...base, channel: "whatsapp", phone: d.phone });
-    const { error } = await supabaseAdmin.from("stock_alerts").insert(rows);
+    .eq("email", d.email);
+  const has = (kind: string, channel: string) => (existing ?? []).some((a) => a.kind === kind && a.channel === channel);
+  const base = { product_id: v.product_id, variant_id: v.id, user_id: userId, email: d.email };
+  type Row = { product_id: string; variant_id: string; user_id: string | null; email: string; kind: string; channel: "email" | "whatsapp"; phone?: string };
+  const rows: Row[] = [];
+  if (!has("back_in_stock", "email")) rows.push({ ...base, kind: "back_in_stock", channel: "email" });
+  if (d.phone && !has("back_in_stock", "whatsapp")) rows.push({ ...base, kind: "back_in_stock", channel: "whatsapp", phone: d.phone });
+  if (d.priceDrop && !has("price_drop", "email")) rows.push({ ...base, kind: "price_drop", channel: "email" });
+  let alertId = (existing ?? []).find((a) => a.kind === "back_in_stock" && a.channel === "email")?.id;
+  if (rows.length) {
+    const { data: made, error } = await supabaseAdmin.from("stock_alerts").insert(rows).select("id, kind, channel");
     if (error) return { status: "error", message: "That didn't go through. Try again in a moment." };
+    alertId ??= made?.find((a) => a.kind === "back_in_stock" && a.channel === "email")?.id;
   }
   if (userId) revalidatePath("/account/alerts");
+  // From /alerts/set: show the confirmation page (Figma 606:11642). The alert id is the key to it.
+  if (form.get("confirm") && alertId) redirect(`/alerts/set?variant=${d.variantId}&alert=${alertId}`);
   return { status: "ok", message: d.email };
 }
