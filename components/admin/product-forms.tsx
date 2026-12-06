@@ -50,7 +50,7 @@ export function DetailsForm({ p, families, occasions, seasons }: { p: Details; f
   return (
     <ActionForm action={action} className="flex flex-col gap-8">
       <input type="hidden" name="id" value={p.id} />
-      <fieldset className="grid gap-5 sm:grid-cols-2">
+      <fieldset className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <legend className="mb-4 text-eyebrow !text-ink">Name and type</legend>
         <Field id="d-name" label="Name"><Input id="d-name" name="name" defaultValue={p.name} required className="h-11" /></Field>
         <Field id="d-display" label="Name on the shop" hint="Leave empty to use the name."><Input id="d-display" name="display_name" defaultValue={p.display_name ?? ""} className="h-11" /></Field>
@@ -60,7 +60,7 @@ export function DetailsForm({ p, families, occasions, seasons }: { p: Details; f
         <Field id="d-conc" label="Concentration"><Input id="d-conc" name="concentration" defaultValue={p.concentration ?? ""} placeholder="Eau de Parfum" className="h-11" /></Field>
       </fieldset>
 
-      <fieldset className="grid gap-5 sm:grid-cols-2">
+      <fieldset className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <legend className="mb-4 text-eyebrow !text-ink">Scent and Finder tags</legend>
         <Field id="d-family" label="Family">
           <Select id="d-family" name="family_id" defaultValue={p.family_id ?? ""} className="h-11">
@@ -99,7 +99,7 @@ export function DetailsForm({ p, families, occasions, seasons }: { p: Details; f
         <Field id="d-story" label="Story"><Textarea id="d-story" name="story" defaultValue={p.story ?? ""} rows={5} /></Field>
         <Field id="d-layer" label="Layering tip"><Input id="d-layer" name="layering_tip" defaultValue={p.layering_tip ?? ""} className="h-11" /></Field>
         {own && (
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field id="d-nose" label="Perfumer"><Input id="d-nose" name="nose" defaultValue={p.nose ?? ""} className="h-11" /></Field>
             <Field id="d-nafdac" label="NAFDAC number"><Input id="d-nafdac" name="nafdac_number" defaultValue={p.nafdac_number ?? ""} className="h-11" /></Field>
           </div>
@@ -107,7 +107,7 @@ export function DetailsForm({ p, families, occasions, seasons }: { p: Details; f
         <Field id="d-ingr" label="Ingredients"><Textarea id="d-ingr" name="ingredients" defaultValue={p.ingredients ?? ""} rows={3} /></Field>
       </fieldset>
 
-      <fieldset className="grid gap-5 sm:grid-cols-2">
+      <fieldset className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <legend className="mb-4 text-eyebrow !text-ink">Shop placement and search</legend>
         <Checkbox name="is_new" defaultChecked={p.is_new} label="Show in New" />
         <div className="flex items-center gap-3">
@@ -200,7 +200,7 @@ export function ImagesForm({ productId, images }: { productId: string; images: {
           <input type="hidden" name="imageId" value={img.id} />
           {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of external photo URLs */}
           <img src={img.url} alt="" className="size-16 bg-panel object-contain" />
-          <div className="grid gap-2 sm:grid-cols-[1fr_80px]">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_80px]">
             <div><Label htmlFor={`alt-${img.id}`}>Alt text</Label><Input id={`alt-${img.id}`} name={`alt-${img.id}`} defaultValue={img.alt ?? ""} className="h-10" /></div>
             <div><Label htmlFor={`sort-${img.id}`}>Order</Label><Input id={`sort-${img.id}`} name={`sort-${img.id}`} inputMode="numeric" defaultValue={img.sort ?? i} className="h-10" /></div>
             <div className="flex flex-wrap gap-5 text-meta font-normal">
@@ -210,7 +210,7 @@ export function ImagesForm({ productId, images }: { productId: string; images: {
           </div>
         </div>
       ))}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="sm:col-span-3"><Label htmlFor="img-url">Add a photo (link)</Label><Input id="img-url" name="newUrl" type="url" placeholder="https://" className="h-11" /></div>
         <div className="sm:col-span-2"><Label htmlFor="img-alt">Alt text</Label><Input id="img-alt" name="newAlt" className="h-11" /></div>
         <div><Label htmlFor="img-credit">Credit</Label><Input id="img-credit" name="newCredit" className="h-11" /></div>

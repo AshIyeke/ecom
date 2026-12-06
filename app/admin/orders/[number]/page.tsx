@@ -45,7 +45,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ number:
         </>}
       />
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_380px]">
         <div className="flex min-w-0 flex-col gap-6">
           <Panel title="Next step">
             <OrderMoves orderId={o.id} moves={moves} canCancel={isManager} wasPaid={o.status === "paid"} />

@@ -33,7 +33,7 @@ export function Kpi({ label, value, note, href, alert }: { label: string; value:
 
 export function Panel({ title, action, children, className }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("border border-line bg-canvas", className)}>
+    <section className={cn("relative border border-line bg-canvas", className)}>
       {title && (
         <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
           <h2 className="text-eyebrow !text-ink">{title}</h2>
@@ -49,8 +49,8 @@ export function Panel({ title, action, children, className }: { title?: string; 
 export function Table({ head, children, empty }: { head: React.ReactNode[]; children: React.ReactNode; empty?: string }) {
   const hasRows = Array.isArray(children) ? children.length > 0 : !!children;
   return (
-    <div className="overflow-x-auto border border-line bg-canvas">
-      <table className="w-full min-w-[640px] border-collapse text-left text-body">
+    <div className="relative overflow-x-auto border border-line bg-canvas">
+      <table className={cn("w-full border-collapse text-left text-body", hasRows && "min-w-[640px]")}>
         <thead>
           <tr className="border-b border-line">
             {head.map((h, i) => (

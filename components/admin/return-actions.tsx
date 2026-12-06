@@ -80,7 +80,7 @@ export function RefundReturn({ returnId, suggested, refundTo }: { returnId: stri
           <Textarea id="close-note" name="note" rows={2} maxLength={500} required />
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="refund-amount">Amount (₦)</Label>
             <Input id="refund-amount" name="amount" inputMode="numeric" defaultValue={String(suggested)} className="h-11 tabular-nums" required />

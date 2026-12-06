@@ -77,3 +77,24 @@ export async function listInbox(tab: string) {
   ]);
   return { rows: data ?? [], counts: Object.fromEntries(INBOX_TABS.map(([k], i) => [k, counts[i].count ?? 0])) as Record<string, number> };
 }
+
+/**
+ * Which logged things still exist, as "entity:id" keys, so the activity log
+ * only links to pages that open (deleted products, test returns stay as text).
+ */
+export async function existingEntities(rows: { entity: string; entity_id: string | null }[]): Promise<Set<string>> {
+  const ids = (e: string) => [...new Set(rows.filter((r) => r.entity === e && r.entity_id).map((r) => r.entity_id!))];
+  const uuid = (xs: string[]) => xs.filter((x) => /^[0-9a-f-]{36}$/.test(x));
+  const [orders, returns, products, customers] = await Promise.all([
+    ids("order").length ? supabaseAdmin.from("orders").select("number").in("number", ids("order")) : null,
+    ids("return").length ? supabaseAdmin.from("returns").select("number").in("number", ids("return")) : null,
+    uuid(ids("product")).length ? supabaseAdmin.from("products").select("id").in("id", uuid(ids("product"))) : null,
+    uuid(ids("customer")).length ? supabaseAdmin.from("profiles").select("id").in("id", uuid(ids("customer"))) : null,
+  ]);
+  return new Set([
+    ...(orders?.data ?? []).map((r) => `order:${r.number}`),
+    ...(returns?.data ?? []).map((r) => `return:${r.number}`),
+    ...(products?.data ?? []).map((r) => `product:${r.id}`),
+    ...(customers?.data ?? []).map((r) => `customer:${r.id}`),
+  ]);
+}

@@ -21,7 +21,7 @@ export default async function DiscountPage({ params }: { params: Promise<{ id: s
         actions={<><Pill tone={c.active ? "good" : "neutral"}>{c.active ? "On" : "Off"}</Pill><ToggleDiscount id={c.id} active={c.active} /></>}>
         Used {c.uses} {c.uses === 1 ? "time" : "times"}{c.email ? ` · for ${c.email}` : ""}
       </AdminHeader>
-      <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_1fr]">
         <Panel title="Rules"><DiscountForm code={c} /></Panel>
         <div>
           <h2 className="mb-4 text-eyebrow !text-ink">Orders that used it</h2>

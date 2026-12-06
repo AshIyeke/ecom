@@ -89,7 +89,7 @@ export function RefundCancelled({ orderId }: { orderId: string }) {
 export function DeliveryForm({ orderId, initial }: { orderId: string; initial: { courier?: string | null; riderFirstName?: string | null; riderPhone?: string | null; trackingUrl?: string | null } }) {
   const [state, action, pending] = useActionState(saveDelivery, {});
   return (
-    <ActionForm action={action} className="grid gap-4 sm:grid-cols-2">
+    <ActionForm action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <input type="hidden" name="orderId" value={orderId} />
       <div><Label htmlFor="courier">Courier</Label><Input id="courier" name="courier" defaultValue={initial.courier ?? ""} placeholder="Own rider, GIG, Kwik…" className="h-11" /></div>
       <div><Label htmlFor="tracking">Tracking link</Label><Input id="tracking" name="trackingUrl" type="url" defaultValue={initial.trackingUrl ?? ""} placeholder="https://" className="h-11" /></div>

@@ -40,7 +40,7 @@ export function DiscountForm({ code }: { code?: Code }) {
   const [type, setType] = useState(code?.type ?? "percent");
   const types = EDITABLE.some(([k]) => k === type) ? EDITABLE : [[type, type.replace("_", " ")], ...EDITABLE];
   return (
-    <ActionForm key={state.at ?? 0} action={action} className="grid gap-4 sm:grid-cols-2">
+    <ActionForm key={state.at ?? 0} action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {code?.id && <input type="hidden" name="id" value={code.id} />}
       <div>
         <Label htmlFor="d-code">Code</Label>

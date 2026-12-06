@@ -11,7 +11,7 @@ import { Checkbox, FieldHint, Input, Label, Select } from "@/components/ui/input
 export function SettingsGroupForm({ group, values }: { group: SettingGroup; values: unknown[] }) {
   const [state, action, pending] = useActionState(saveSettingsGroup, {});
   return (
-    <ActionForm action={action} className="grid gap-4 sm:grid-cols-2">
+    <ActionForm action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <input type="hidden" name="group" value={group.key} />
       {group.fields.map((f, i) => {
         const v = values[i];
@@ -72,7 +72,7 @@ export function StaffRoleForm({ userId, role, self }: { userId: string; role: st
 export function AddStaffForm() {
   const [state, action, pending] = useActionState(addStaff, {});
   return (
-    <ActionForm key={state.at ?? 0} action={action} className="grid gap-4 sm:grid-cols-[1fr_180px_auto] sm:items-end">
+    <ActionForm key={state.at ?? 0} action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_180px_auto] sm:items-end">
       <div><Label htmlFor="s-email">Email</Label><Input id="s-email" name="email" type="email" required className="h-11" /></div>
       <div>
         <Label htmlFor="s-role">Role</Label>

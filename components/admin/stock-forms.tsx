@@ -20,7 +20,7 @@ export function AdjustForm({ variantId, locations }: { variantId: string; locati
   const [state, action, pending] = useActionState(adjustStock, {});
   const [reason, setReason] = useState("received");
   return (
-    <ActionForm key={state.at ?? 0} action={action} className="grid gap-4 sm:grid-cols-2">
+    <ActionForm key={state.at ?? 0} action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <input type="hidden" name="variantId" value={variantId} />
       <div>
         <Label htmlFor="adj-reason">What happened</Label>
@@ -40,7 +40,7 @@ export function AdjustForm({ variantId, locations }: { variantId: string; locati
 export function TransferForm({ variantId, locations }: { variantId: string; locations: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState(transferStock, {});
   return (
-    <ActionForm key={state.at ?? 0} action={action} className="grid gap-4 sm:grid-cols-3">
+    <ActionForm key={state.at ?? 0} action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <input type="hidden" name="variantId" value={variantId} />
       <div><Label htmlFor="tr-from">From</Label><Select id="tr-from" name="from" defaultValue={locations[0]?.id} className="h-11">{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select></div>
       <div><Label htmlFor="tr-to">To</Label><Select id="tr-to" name="to" defaultValue={locations[1]?.id} className="h-11">{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select></div>

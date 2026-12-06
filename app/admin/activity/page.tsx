@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requirePageRole } from "@/lib/admin/session";
-import { ACTIVITY_PAGE, AUDIT_ENTITIES, listActivity } from "@/lib/admin/data/shop";
+import { ACTIVITY_PAGE, AUDIT_ENTITIES, existingEntities, listActivity } from "@/lib/admin/data/shop";
 import { AdminHeader, Table, Tabs } from "@/components/admin/ui";
 import { dateTime } from "@/lib/format";
 
@@ -31,6 +31,7 @@ export default async function Activity({ searchParams }: { searchParams: Promise
   const page = Math.max(1, Number(sp.page) || 1);
   const { rows, total } = await listActivity({ entity, actor, page });
   const pages = Math.max(1, Math.ceil(total / ACTIVITY_PAGE));
+  const exists = await existingEntities(rows);
   const href = (p: Record<string, string | number>) => {
     const u = new URLSearchParams();
     for (const [k, v] of Object.entries({ entity, actor, page: 1, ...p })) if (v && !(k === "page" && Number(v) === 1)) u.set(k, String(v));
@@ -42,7 +43,8 @@ export default async function Activity({ searchParams }: { searchParams: Promise
       <Tabs active={entity || "all"} items={[{ key: "all", label: "All", href: href({ entity: "" }) }, ...AUDIT_ENTITIES.map((e) => ({ key: e, label: e[0].toUpperCase() + e.slice(1), href: href({ entity: e }) }))]} />
       <Table head={["When", "Who", "What", "Detail"]} empty="Nothing logged yet.">
         {rows.map((r) => {
-          const to = r.entity_id ? LINK[r.entity]?.(r.entity_id) : null;
+          const gone = ["order", "return", "product", "customer"].includes(r.entity) && !exists.has(`${r.entity}:${r.entity_id}`);
+          const to = r.entity_id && !gone ? LINK[r.entity]?.(r.entity_id) : null;
           return (
             <tr key={r.id}>
               <td className="whitespace-nowrap text-soft">{dateTime(r.created_at)}</td>

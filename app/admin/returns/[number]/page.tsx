@@ -28,7 +28,7 @@ export default async function AdminReturn({ params }: { params: Promise<{ number
       <p className="mb-4 text-meta font-normal"><Link href="/admin/returns" className="underline underline-offset-4">Returns</Link></p>
       <AdminHeader eyebrow={`Asked ${dateTime(r.requested_at)}`} title={r.number} actions={<Pill tone={r.status === "requested" ? "warn" : "ink"}>{RETURN_STATUS_LABEL[r.status]}</Pill>} />
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_380px]">
         <div className="flex min-w-0 flex-col gap-6">
           {r.status === "requested" && (
             <Panel title="Decide">

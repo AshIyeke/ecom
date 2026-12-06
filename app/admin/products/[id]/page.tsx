@@ -35,7 +35,7 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
         /p/{p.slug}
       </AdminHeader>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_380px]">
         <div className="flex min-w-0 flex-col gap-6">
           <Panel title="Sizes and prices">
             {p.variants.map((v) => {

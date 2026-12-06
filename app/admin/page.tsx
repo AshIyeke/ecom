@@ -41,7 +41,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
         <Tabs active={String(days)} items={RANGES.map((r) => ({ key: String(r), label: `${r} days`, href: `/admin?days=${r}` }))} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_380px]">
         <Panel title="Paid sales per day">
           <RevenueChart days={o.daily} />
         </Panel>
