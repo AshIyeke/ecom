@@ -45,11 +45,13 @@ export async function NewsletterView({ title, text, photo, actions, cardsTitle, 
 /** "Other ways to hear first" after unsubscribing: WhatsApp and Instagram from Settings → Atelier, then back-in-stock alerts. */
 export async function otherWays(): Promise<Card[]> {
   const links = contactLinks(await getSettings());
-  return [
+  // Two ways to follow along (channels first, then the journal), then alerts: three cards at most.
+  const follow = [
     links.whatsapp && { title: "WhatsApp", text: "Message us when you want something. We answer, and we don't send broadcasts.", href: links.whatsapp, cta: "Chat on WhatsApp", external: true },
     links.instagram && { title: "Instagram", text: `New batches go up there first${links.instagramHandle ? `, at ${links.instagramHandle}` : ""}. Follow along without any email.`, href: links.instagram, cta: "Open Instagram", external: true },
-    { title: "Back-in-stock alerts", text: "One email when a sold-out bottle you care about is back, and nothing else.", href: "/account/alerts", cta: "Your alerts" },
+    { title: "The journal", text: "Short guides from the atelier: how to layer, what oud is, how to make a scent last in the heat. Read them whenever you like.", href: "/journal", cta: "Read the journal" },
   ].filter(Boolean) as Card[];
+  return [...follow.slice(0, 2), { title: "Back-in-stock alerts", text: "One email when a sold-out bottle you care about is back, and nothing else.", href: "/account/alerts", cta: "Your alerts" }];
 }
 
 export { BTN_OUTLINE, BTN_SOLID };

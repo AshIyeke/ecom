@@ -3,6 +3,8 @@ import Link from "next/link";
 import { searchCatalogue } from "@/lib/data/search";
 import { applyFilters, getFamilies, parseFilters, SIZE_BUCKETS } from "@/lib/data/catalogue";
 import { getSettings } from "@/lib/data/settings";
+import { getJournal, type JournalPost } from "@/lib/data/journal";
+import { ProductPhoto } from "@/components/product/product-photo";
 import { ProductCard } from "@/components/product/product-card";
 import { FilterBar, type FilterGroup } from "@/components/catalogue/filter-bar";
 import { SearchPanel } from "@/components/search/search-panel";
@@ -11,6 +13,16 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Search", robots: { index: false } };
 
 type SP = Record<string, string | string[] | undefined>;
+
+/** Guides that mention the words searched for, or use one of the top matching bottles. */
+function matchGuides(posts: JournalPost[], q: string, productIds: string[]) {
+  const words = q.toLowerCase().split(/[^a-z0-9']+/).filter((w) => w.length >= 3);
+  const top = new Set(productIds.slice(0, 12));
+  return posts.filter((p) => {
+    const text = [p.title, p.summary, p.topic, p.intro, p.quote, ...p.steps.flatMap((s) => [s.title, s.text])].join(" ").toLowerCase();
+    return (words.length > 0 && words.every((w) => text.includes(w))) || p.productIds.some((id) => top.has(id));
+  });
+}
 
 const BTN_SOLID = "flex h-[52px] items-center justify-center bg-ink px-7 text-btn-lg text-on-ink hover:bg-[#33332f]";
 const BTN_OUTLINE = "flex h-[52px] items-center justify-center border border-ink px-7 text-btn-lg hover:bg-ink hover:text-on-ink";
@@ -30,7 +42,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const [families, settings] = await Promise.all([getFamilies(), getSettings()]);
+  const [families, settings, journal] = await Promise.all([getFamilies(), getSettings(), getJournal().catch(() => [])]);
+  const guides = matchGuides(journal, r.q, r.products.map((p) => p.id));
   const bands = settings.price_bands ?? [];
   const user = parseFilters(sp);
   const shelves = typeof sp.shelf === "string" ? sp.shelf.split(",").filter((s) => s === "own" || s === "designer") : [];
@@ -80,6 +93,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     { label: "Perfumes", count: r.products.length, href: "#results" },
     { label: "Brands", count: r.brands.length, href: "#matches" },
     { label: "Notes", count: r.notes.length, href: "#matches" },
+    { label: "Journal", count: guides.length, href: "#guides" },
   ];
   const total = r.products.length;
   // Fourth tile on desktop (Figma 251:1149); after a full row of two on the phone.
@@ -119,7 +133,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               </>
             );
             const cls = cn("flex gap-1.5 pb-4", i === 0 ? "-mb-px border-b-2 border-ink" : "text-soft");
-            return t.count > 0 && (i === 0 || matches.length > 0) ? (
+            const target = t.href === "#guides" ? guides.length > 0 : i === 0 || matches.length > 0;
+            return t.count > 0 && target ? (
               <a key={t.label} href={t.href} aria-current={i === 0 ? "true" : undefined} className={cn(cls, "hover:text-ink")}>{inner}</a>
             ) : (
               <span key={t.label} className={cls}>{inner}</span>
@@ -180,6 +195,28 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     <span className="text-[13px] text-soft">{m.text}</span>
                   </span>
                   <span aria-hidden className="text-[20px] font-light">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Journal guides that match (the design's Journal tab) */}
+      {guides.length > 0 && (
+        <section id="guides" aria-labelledby="guides-title" className={cn("flex scroll-mt-24 flex-col gap-6 px-4 pb-14 lg:px-12 lg:pb-24", matches.length ? "pt-0" : "mt-12 border-t border-line pt-10 lg:mt-24 lg:pt-16")}>
+          <h2 id="guides-title" className="text-[22px] leading-[1.05] font-light uppercase lg:text-[28px]">From the journal</h2>
+          <ul className="grid gap-3 lg:grid-cols-3 lg:gap-6">
+            {guides.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/journal/${g.slug}`} className="flex h-full gap-4 bg-panel p-4 hover:bg-[#f3eee5]">
+                  <span className="relative size-24 shrink-0 overflow-hidden bg-canvas">
+                    {g.cardImage && <ProductPhoto src={g.cardImage} alt="" fill sizes="96px" className={g.cardImage.startsWith("http") ? "object-contain p-2" : "object-cover"} />}
+                  </span>
+                  <span className="flex min-w-0 flex-col justify-center gap-1.5">
+                    <span className="text-[11px] font-medium tracking-[0.05em] text-caramel uppercase">{g.topic}{g.readMinutes ? ` · ${g.readMinutes} min read` : ""}</span>
+                    <span className="text-[17px] leading-[1.2] font-light uppercase">{g.title}</span>
+                  </span>
                 </Link>
               </li>
             ))}
