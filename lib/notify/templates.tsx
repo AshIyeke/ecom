@@ -197,6 +197,30 @@ const awaitingTransfer: Template = async ({ row, settings, baseSubject, shop }) 
   };
 };
 
+/** Pay by link (Figma 441:67): an order staff took on WhatsApp or by phone, waiting for the shopper to pay. */
+const paymentLink: Template = async ({ row, settings, baseSubject, shop }) => {
+  const o = await orderFor(row);
+  if (!o) return { skip: "order not found" };
+  if (o.status !== "awaiting_payment") return { skip: `order is ${o.status}` };
+  const url = `${siteUrl()}/pay/${o.number}?t=${orderToken(o.number)}`;
+  const until = o.expiresAt ? at(o.expiresAt) : null;
+  const items = await itemsOf(o, settings, { totalLabel: "To pay" });
+  return {
+    subject: subjectFor(baseSubject, o),
+    element: (
+      <EmailLayout preview={`Pay ${naira(o.total)} for order ${o.number}${until ? ` by ${until}` : ""} to keep your bottles.`} shop={shop} reason={ORDER_REASON}>
+        <H1>{o.firstName ? `${o.firstName}, thank` : "Thank"} you for your order.</H1>
+        <Lead>We&rsquo;re keeping it for you{until ? ` until ${until}` : ""}. Pay by card or bank transfer; there&rsquo;s nothing to fill in.</Lead>
+        <Cta href={url} link={{ href: orderUrl(o), label: "See your order" }}>{`Pay ${naira(o.total)}`}</Cta>
+        <Heading>In this order</Heading>
+        {items.block}
+        <Info items={[[o.deliveryMethod === "pickup" ? "Collecting from" : "Delivering to", addressLine(o, settings)]]} />
+      </EmailLayout>
+    ),
+    text: text(`Order ${o.number}: pay ${naira(o.total)}${until ? ` by ${until}` : ""}.`, url),
+  };
+};
+
 /** Order confirmed (515:131), or Transfer received (579:1028) when paid by bank transfer. */
 const orderConfirmed: Template = async ({ row, settings, baseSubject, shop }) => {
   const o = await orderFor(row);
@@ -785,6 +809,7 @@ const staffReturnRequested = staff(async (row) => ({
 
 export const TEMPLATES: Record<string, Template> = {
   awaiting_transfer: awaitingTransfer,
+  payment_link: paymentLink,
   order_confirmed: orderConfirmed,
   order_packed: orderPacked,
   out_for_delivery: outForDelivery,

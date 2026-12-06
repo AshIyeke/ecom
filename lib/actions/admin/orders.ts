@@ -122,6 +122,7 @@ export async function saveStaffNote(_: AdminFormState, form: FormData): Promise<
 const RESENDABLE: Record<string, OrderStatus[]> = {
   order_confirmed: ["paid", "packed", "with_rider", "ready_to_collect", "delivered"],
   awaiting_transfer: ["awaiting_payment"],
+  payment_link: ["awaiting_payment"],
   out_for_delivery: ["with_rider"],
   ready_to_collect: ["ready_to_collect"],
 };

@@ -553,6 +553,7 @@ export type Database = {
           id: string
           marketing_consent: boolean
           phone: string | null
+          staff_draft: boolean
           updated_at: string
           user_id: string | null
         }
@@ -569,6 +570,7 @@ export type Database = {
           id?: string
           marketing_consent?: boolean
           phone?: string | null
+          staff_draft?: boolean
           updated_at?: string
           user_id?: string | null
         }
@@ -584,6 +586,7 @@ export type Database = {
           id?: string
           marketing_consent?: boolean
           phone?: string | null
+          staff_draft?: boolean
           updated_at?: string
           user_id?: string | null
         }

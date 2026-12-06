@@ -3,6 +3,7 @@
 import { ActionForm } from "@/components/admin/action-form";
 import { useActionState, useState } from "react";
 import { moveOrder, refundCancelledOrder, resendMessage, saveDelivery, saveStaffNote, type AdminFormState } from "@/lib/actions/admin/orders";
+import { confirmPayment } from "@/lib/actions/admin/new-order";
 import type { StaffMove } from "@/lib/domain/order-status";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
@@ -126,5 +127,38 @@ export function ResendForm({ orderId, options }: { orderId: string; options: { v
       <Button size="sm" variant="secondary" disabled={pending}>Send</Button>
       <div className="basis-full"><FormMessage state={state} /></div>
     </ActionForm>
+  );
+}
+
+/** Unpaid orders: the pay-by-link page to send again, and "they paid us directly" (transfer to the shop's account, cash or card in person). */
+export function PaymentTools({ orderId, link, canConfirm }: { orderId: string; link: string; canConfirm: boolean }) {
+  const [state, action, pending] = useActionState(confirmPayment, {});
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="mt-4 flex flex-col gap-4 border-t border-line pt-4">
+      <div>
+        <Label htmlFor="pay-link">Payment link</Label>
+        <div className="flex">
+          <Input id="pay-link" readOnly value={link} className="h-11 min-w-0 flex-1 text-meta" onFocus={(e) => e.currentTarget.select()} />
+          <Button type="button" size="sm" variant="secondary" className="h-11 shrink-0 border-l-0" onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true))}>
+            {copied ? "Copied" : "Copy"}
+          </Button>
+        </div>
+      </div>
+      {canConfirm && (
+        <ActionForm action={action} className="flex flex-wrap items-end gap-3">
+          <input type="hidden" name="orderId" value={orderId} />
+          <div className="min-w-48 flex-1">
+            <Label htmlFor="how">They paid us directly</Label>
+            <Select id="how" name="how" className="h-11">
+              <option value="bank_transfer">Transfer to the shop&rsquo;s account</option>
+              <option value="in_person">Cash or card, in person</option>
+            </Select>
+          </div>
+          <Button size="sm" variant="primary" disabled={pending}>Mark as paid</Button>
+          <div className="basis-full"><FormMessage state={state} /></div>
+        </ActionForm>
+      )}
+    </div>
   );
 }

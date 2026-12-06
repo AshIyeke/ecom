@@ -13,7 +13,7 @@ export const metadata = { title: "Orders" };
 
 
 export default async function AdminOrders({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; page?: string }> }) {
-  await getStaff();
+  const staff = await getStaff();
   const sp = await searchParams;
   const q = (sp.q ?? "").slice(0, 80);
   const page = Math.max(1, Number(sp.page) || 1);
@@ -35,9 +35,10 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
       <AdminHeader
         eyebrow="Sell"
         title="Orders"
-        actions={printable && (
-          <Button asChild variant="secondary" size="sm"><Link href={`/admin/orders/pick-list?ids=${rows.map((r) => r.id).join(",")}`} target="_blank">Print pick lists ({rows.length})</Link></Button>
-        )}
+        actions={<>
+          {printable && <Button asChild variant="secondary" size="sm"><Link href={`/admin/orders/pick-list?ids=${rows.map((r) => r.id).join(",")}`} target="_blank">Print pick lists ({rows.length})</Link></Button>}
+          {staff.role !== "fulfilment" && <Button asChild variant="primary" size="sm"><Link href="/admin/orders/new">New order</Link></Button>}
+        </>}
       />
 
       <form action="/admin/orders" className="mb-6 flex max-w-xl gap-2" role="search">

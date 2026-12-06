@@ -6,7 +6,8 @@ import { getAdminOrder } from "@/lib/admin/data/orders";
 import { staffMoves } from "@/lib/domain/order-status";
 import { AdminHeader, Panel } from "@/components/admin/ui";
 import { StatusBadge, STATUS_LABEL } from "@/components/order/order-parts";
-import { DeliveryForm, OrderMoves, RefundCancelled, ResendForm, StaffNoteForm } from "@/components/admin/order-actions";
+import { DeliveryForm, OrderMoves, PaymentTools, RefundCancelled, ResendForm, StaffNoteForm } from "@/components/admin/order-actions";
+import { orderToken, siteUrl } from "@/lib/order-link";
 import { dateTime, naira, sizeLabel } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ number: string }> }) {
@@ -14,6 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<{ number: s
 }
 
 const PAY: Record<string, string> = { card: "Card", bank_transfer: "Bank transfer", ussd: "USSD" };
+const SOURCE: Record<string, string> = { web: "the shop", whatsapp: "WhatsApp", phone: "a phone call", pos: "in person", instagram: "Instagram", admin: "staff" };
+const PROVIDER: Record<string, string> = { paystack: "Paystack", manual: "Recorded by staff", none: "No payment needed" };
 
 export default async function AdminOrder({ params }: { params: Promise<{ number: string }> }) {
   const staff = await getStaff();
@@ -25,7 +28,8 @@ export default async function AdminOrder({ params }: { params: Promise<{ number:
   const refunded = o.refunds.filter((r) => r.status !== "failed").reduce((s, r) => s + r.amount_ngn, 0);
   const resend = [
     ...(["paid", "packed", "with_rider", "ready_to_collect", "delivered"].includes(o.status) ? [{ value: "order_confirmed", label: "Order confirmed" }] : []),
-    ...(o.status === "awaiting_payment" && o.paymentMethod === "bank_transfer" ? [{ value: "awaiting_transfer", label: "Transfer details" }] : []),
+    ...(o.status === "awaiting_payment" ? [{ value: "payment_link", label: "Payment link" }] : []),
+    ...(o.status === "awaiting_payment" && o.paymentMethod === "bank_transfer" && o.source === "web" ? [{ value: "awaiting_transfer", label: "Transfer details" }] : []),
     ...(o.status === "with_rider" ? [{ value: "out_for_delivery", label: "Out for delivery" }] : []),
     ...(o.status === "ready_to_collect" ? [{ value: "ready_to_collect", label: "Ready to collect" }] : []),
   ];
@@ -142,9 +146,13 @@ export default async function AdminOrder({ params }: { params: Promise<{ number:
 
           <Panel title="Payment">
             <p className="text-body">{PAY[o.paymentMethod ?? ""] ?? o.paymentMethod ?? "Not chosen"}{o.paidAt ? `, paid ${dateTime(o.paidAt)}` : ""}</p>
-            {paid && <p className="mt-1 text-meta font-normal break-all text-soft">Paystack {paid.channel ?? ""} · {paid.reference}</p>}
+            {o.source !== "web" && <p className="mt-1 text-meta font-normal text-soft">Taken by {SOURCE[o.source] ?? o.source}</p>}
+            {paid && <p className="mt-1 text-meta font-normal break-all text-soft">{PROVIDER[paid.provider] ?? paid.provider} {paid.channel?.replace("_", " ") ?? ""} · {paid.reference}</p>}
             {o.payments.filter((p) => p.status !== "success").length > 0 && (
               <p className="mt-1 text-meta font-normal text-soft">{o.payments.filter((p) => p.status !== "success").length} unfinished attempt(s)</p>
+            )}
+            {o.status === "awaiting_payment" && (
+              <PaymentTools orderId={o.id} link={`${siteUrl()}/pay/${o.number}?t=${orderToken(o.number)}`} canConfirm={isManager} />
             )}
             {o.refunds.length > 0 && (
               <ul className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
